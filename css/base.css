@@ -1,0 +1,30 @@
+/* Shared styles on top of Bootstrap. Page-specific styles go in review.css and schedule.css. */
+
+/* Bootstrap's .btn is 38 px and .nav-link 40 px; links and buttons must be at least 44 px tall at 360 px. */
+.btn,
+.nav-link,
+.form-control,
+.form-select {
+  min-height: 44px;
+}
+
+.btn,
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn {
+  justify-content: center;
+}
+
+/* Long names and titles wrap instead of widening the page. */
+main {
+  overflow-wrap: break-word;
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
