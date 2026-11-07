@@ -142,3 +142,14 @@ Requirements:
 - Footer with verified count summary and no boilerplate template text.
 - Full usability with JavaScript disabled; tap targets >= 44px; contrast >= 4.5:1.
 ```
+
+#### Prompt #2
+
+> **Tool:** Antigravity (Gemini 3.8 Flash)  
+> **Goal:** Match the visual layout, components, and content of Screen 3 shown on Page 9 of ClubFlow-final-project-brief.pdf while maintaining responsive and rubric constraints.
+
+**Prompt text:**
+
+```text
+Make the interface and content closely resemble the wireframe screenshot in the brief PDF (page 9, Screen 3 — Interview Scheduling). Include the top bar with SAB campaign tag and president profile, sidebar menu, breadcrumbs, 4 metric cards, amber conflict banner with ACTION NEEDED badge, automated parameters card with Auto-Assign Engine badge and 5 parameter boxes, search and filter toolbar, roster table with applicant initials avatars and pill status badges with colored dots, and table subfooter showing the 4 Proposed, 2 Conflict, 2 Unassigned breakdown.
+```
