@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview Scheduling — ClubFlow</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/schedule.css">
+</head>
+<body>
+
+  <!-- Landmark: header & main navigation -->
+  <header class="border-bottom bg-white">
+    <nav class="navbar navbar-expand navbar-light bg-light" aria-label="Main navigation">
+      <div class="container-xl">
+        <a class="navbar-brand fw-bold text-primary" href="index.html">ClubFlow</a>
+        <div class="navbar-nav me-auto">
+          <a class="nav-link" href="index.html">Campaign Setup</a>
+          <a class="nav-link" href="review.html">Application Review</a>
+          <a class="nav-link active fw-semibold" aria-current="page" href="schedule.html">Interview Scheduling</a>
+        </div>
+        <span class="navbar-text small text-secondary d-none d-md-inline">Fall 2026 Recruitment</span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Landmark: main content -->
+  <main class="container-xl py-4">
+
+    <!-- Breadcrumb & Top Bar -->
+    <nav aria-label="Breadcrumbs" class="mb-2">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="index.html">Recruitment Campaign</a></li>
+        <li class="breadcrumb-item"><a href="review.html">Application Review</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Interview Scheduling</li>
+      </ol>
+    </nav>
+
+    <!-- Header Section with single H1 -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-2 border-bottom">
+      <div>
+        <h1 class="h2 mb-1">Interview Scheduling</h1>
+        <p class="text-secondary mb-0">
+          Draft interview schedule for shortlisted candidates · Interview Date: 07/11/2026
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge bg-warning text-dark px-3 py-2 fs-6">Draft Mode</span>
+        <a href="review.html" class="btn btn-outline-secondary">Back to Application Review</a>
+      </div>
+    </div>
+
+    <!-- Fix item 5: Real Conflict Alert Banner -->
+    <section class="alert alert-danger d-flex align-items-start gap-3 mb-4 shadow-sm" role="alert" aria-labelledby="conflict-alert-heading">
+      <div class="flex-grow-1">
+        <h2 id="conflict-alert-heading" class="h5 alert-heading mb-1 text-danger fw-bold">
+          Scheduling Conflict Detected (1 Overlap)
+        </h2>
+        <p class="mb-0">
+          Interviewer <strong>ThS. Phan Thanh Hà</strong> has been assigned to two overlapping interview slots on <strong>07/11/2026</strong> from <strong>09:20 to 09:40</strong> with applicants <strong>Hoàng Thảo Vy</strong> (Room A101) and <strong>Phạm Quỳnh Nga</strong> (Room A102). Each interviewer can only conduct one interview at a time. Please reassign one interview before confirming the schedule.
+        </p>
+      </div>
+    </section>
+
+    <!-- Fix item 4: Schedule Summary Statistics (Counts add up: 4 Proposed + 2 Conflict + 2 Unassigned = 8) -->
+    <section class="mb-4" aria-labelledby="statistics-heading">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 id="statistics-heading" class="h5 mb-0 fw-bold">Schedule Summary</h2>
+        <span class="text-secondary small">3 Panelists Active · 3 Rooms Available · Single Day: 07/11/2026</span>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card h-100 shadow-sm border-primary-subtle">
+            <div class="card-body">
+              <h3 class="h6 card-subtitle text-secondary mb-2">Shortlisted Candidates</h3>
+              <div class="stat-number text-primary">8</div>
+              <p class="card-text small text-secondary mt-1 mb-0">Total candidates eligible for interview</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card h-100 shadow-sm border-success-subtle">
+            <div class="card-body">
+              <h3 class="h6 card-subtitle text-secondary mb-2">Scheduled (Proposed)</h3>
+              <div class="stat-number text-success">4</div>
+              <p class="card-text small text-secondary mt-1 mb-0">Valid draft slots ready to confirm</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card h-100 shadow-sm border-danger-subtle">
+            <div class="card-body">
+              <h3 class="h6 card-subtitle text-secondary mb-2">Scheduling Conflicts</h3>
+              <div class="stat-number text-danger">2</div>
+              <p class="card-text small text-secondary mt-1 mb-0">1 overlapping slot (2 candidates)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card h-100 shadow-sm border-secondary-subtle">
+            <div class="card-body">
+              <h3 class="h6 card-subtitle text-secondary mb-2">Unassigned</h3>
+              <div class="stat-number text-secondary">2</div>
+              <p class="card-text small text-secondary mt-1 mb-0">Awaiting available panelist or slot</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule Parameters Form -->
+    <section class="card mb-4 shadow-sm" aria-labelledby="param-heading">
+      <div class="card-header bg-white py-3">
+        <h2 id="param-heading" class="h5 mb-0 fw-bold">Interview Parameters & Auto-Schedule Settings</h2>
+      </div>
+      <div class="card-body">
+        <form action="schedule.html" method="get">
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-xl-3">
+              <label for="param-date" class="form-label fw-semibold">Interview Date</label>
+              <input type="date" id="param-date" name="interview_date" class="form-control" value="2026-11-07" readonly>
+              <div class="form-text">Unified date: 07/11/2026</div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+              <label for="param-time-window" class="form-label fw-semibold">Time Window</label>
+              <select id="param-time-window" name="time_window" class="form-select">
+                <option value="09:00-12:00" selected>09:00 – 12:00 (Morning)</option>
+                <option value="13:30-17:00">13:30 – 17:00 (Afternoon)</option>
+              </select>
+              <div class="form-text">Single interview session</div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+              <label for="param-duration" class="form-label fw-semibold">Slot Duration</label>
+              <select id="param-duration" name="slot_duration" class="form-select">
+                <option value="15">15 minutes</option>
+                <option value="20" selected>20 minutes</option>
+                <option value="30">30 minutes</option>
+              </select>
+              <div class="form-text">Duration per candidate interview</div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+              <label for="param-rooms" class="form-label fw-semibold">Assigned Interview Rooms</label>
+              <input type="text" id="param-rooms" name="rooms" class="form-control" value="Room A101, Room A102, Room B201" readonly>
+              <div class="form-text">3 available rooms (1 session / room)</div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 justify-content-end mt-4 pt-2 border-top">
+            <button type="submit" class="btn btn-outline-primary">Re-generate Draft Schedule</button>
+            <button type="button" class="btn btn-secondary" disabled aria-disabled="true">
+              Confirm Schedule (Resolve 1 Conflict First)
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Schedule Table Section -->
+    <section class="card shadow-sm mb-4" aria-labelledby="table-heading">
+      <div class="card-header bg-white py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <div>
+          <h2 id="table-heading" class="h5 mb-0 fw-bold">Interview Schedule Draft (8 Candidates)</h2>
+          <p class="text-secondary small mb-0">Review proposed slots, resolve conflicts, and assign pending candidates</p>
+        </div>
+        <div class="small text-secondary">
+          Displaying: <strong>4 Proposed</strong> · <strong class="text-danger">2 Conflict</strong> · <strong class="text-secondary">2 Unassigned</strong>
+        </div>
+      </div>
+
+      <!-- Responsive Table wrapper for mobile 360px without page overflow -->
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col" class="text-center" style="width: 5%;">#</th>
+              <th scope="col" style="width: 15%;">Time Slot</th>
+              <th scope="col" style="width: 20%;">Applicant</th>
+              <th scope="col" style="width: 20%;">Department & Position</th>
+              <th scope="col" style="width: 15%;">Interviewer</th>
+              <th scope="col" style="width: 10%;">Room</th>
+              <th scope="col" style="width: 10%;">Status</th>
+              <th scope="col" class="text-end" style="width: 10%;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Row 1: Proposed -->
+            <tr>
+              <td class="text-center fw-semibold">1</td>
+              <td>
+                <span class="fw-semibold">09:00 – 09:20</span>
+                <div class="text-secondary small">07/11/2026</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Nguyễn Minh Anh</span>
+                <div class="text-secondary small">ID: 24127001</div>
+              </td>
+              <td>
+                <div>Ban Kỹ thuật & Công nghệ</div>
+                <div class="text-secondary small">Frontend Developer</div>
+              </td>
+              <td>TS. Lê Hoàng Nam</td>
+              <td><span class="badge bg-light text-dark border">Room A101</span></td>
+              <td>
+                <span class="status-badge status-badge-proposed">Proposed</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-secondary btn-sm">Edit Slot</button>
+              </td>
+            </tr>
+
+            <!-- Row 2: Proposed (Applicant Trần Gia Huy - NOT interviewer!) -->
+            <tr>
+              <td class="text-center fw-semibold">2</td>
+              <td>
+                <span class="fw-semibold">09:00 – 09:20</span>
+                <div class="text-secondary small">07/11/2026</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Trần Gia Huy</span>
+                <div class="text-secondary small">ID: 21127300</div>
+              </td>
+              <td>
+                <div>Ban Sự kiện & Hậu cần</div>
+                <div class="text-secondary small">Logistics Coordinator</div>
+              </td>
+              <td>Đặng Quốc Tuấn</td>
+              <td><span class="badge bg-light text-dark border">Room A102</span></td>
+              <td>
+                <span class="status-badge status-badge-proposed">Proposed</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-secondary btn-sm">Edit Slot</button>
+              </td>
+            </tr>
+
+            <!-- Row 3: Conflict (Applicant Hoàng Thảo Vy - NOT interviewer!) -->
+            <!-- Same slot 09:20–09:40, same interviewer ThS. Phan Thanh Hà -->
+            <tr class="row-conflict table-danger">
+              <td class="text-center fw-semibold text-danger">3</td>
+              <td>
+                <span class="fw-semibold text-danger">09:20 – 09:40</span>
+                <div class="text-danger small fw-semibold">07/11/2026 (Overlap)</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Hoàng Thảo Vy</span>
+                <div class="text-secondary small">ID: 24127088</div>
+              </td>
+              <td>
+                <div>Ban Truyền thông & Đối ngoại</div>
+                <div class="text-secondary small">Content Creator</div>
+              </td>
+              <td>
+                <span class="fw-bold text-danger">ThS. Phan Thanh Hà</span>
+                <div class="text-danger small">Double-booked panelist</div>
+              </td>
+              <td><span class="badge bg-light text-dark border">Room A101</span></td>
+              <td>
+                <span class="status-badge status-badge-conflict">Conflict</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-danger btn-sm">Resolve</button>
+              </td>
+            </tr>
+
+            <!-- Row 4: Conflict (Applicant Phạm Quỳnh Nga) -->
+            <!-- Same slot 09:20–09:40, same interviewer ThS. Phan Thanh Hà -->
+            <tr class="row-conflict table-danger">
+              <td class="text-center fw-semibold text-danger">4</td>
+              <td>
+                <span class="fw-semibold text-danger">09:20 – 09:40</span>
+                <div class="text-danger small fw-semibold">07/11/2026 (Overlap)</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Phạm Quỳnh Nga</span>
+                <div class="text-secondary small">ID: 24127112</div>
+              </td>
+              <td>
+                <div>Ban Sự kiện & Hậu cần</div>
+                <div class="text-secondary small">Event Lead</div>
+              </td>
+              <td>
+                <span class="fw-bold text-danger">ThS. Phan Thanh Hà</span>
+                <div class="text-danger small">Double-booked panelist</div>
+              </td>
+              <td><span class="badge bg-light text-dark border">Room A102</span></td>
+              <td>
+                <span class="status-badge status-badge-conflict">Conflict</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-danger btn-sm">Resolve</button>
+              </td>
+            </tr>
+
+            <!-- Row 5: Proposed (Long Vietnamese name to verify responsive wrapping!) -->
+            <tr>
+              <td class="text-center fw-semibold">5</td>
+              <td>
+                <span class="fw-semibold">09:40 – 10:00</span>
+                <div class="text-secondary small">07/11/2026</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Nguyễn Công Hoàng Đình Bảo</span>
+                <div class="text-secondary small">ID: 24127356</div>
+              </td>
+              <td>
+                <div>Ban Kỹ thuật & Công nghệ</div>
+                <div class="text-secondary small">Fullstack Developer & Systems Lead</div>
+              </td>
+              <td>TS. Lê Hoàng Nam</td>
+              <td><span class="badge bg-light text-dark border">Room A101</span></td>
+              <td>
+                <span class="status-badge status-badge-proposed">Proposed</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-secondary btn-sm">Edit Slot</button>
+              </td>
+            </tr>
+
+            <!-- Row 6: Proposed -->
+            <tr>
+              <td class="text-center fw-semibold">6</td>
+              <td>
+                <span class="fw-semibold">10:00 – 10:20</span>
+                <div class="text-secondary small">07/11/2026</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Lê Hải Đăng</span>
+                <div class="text-secondary small">ID: 24127163</div>
+              </td>
+              <td>
+                <div>Ban Truyền thông & Đối ngoại</div>
+                <div class="text-secondary small">Video Editor & Graphic Designer</div>
+              </td>
+              <td>Đặng Quốc Tuấn</td>
+              <td><span class="badge bg-light text-dark border">Room B201</span></td>
+              <td>
+                <span class="status-badge status-badge-proposed">Proposed</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-secondary btn-sm">Edit Slot</button>
+              </td>
+            </tr>
+
+            <!-- Row 7: Unassigned (BR-12: reason clearly displayed) -->
+            <tr class="table-light">
+              <td class="text-center fw-semibold text-secondary">7</td>
+              <td>
+                <span class="text-secondary fst-italic">Not scheduled</span>
+                <div class="text-secondary small">07/11/2026</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Vũ Minh Khôi</span>
+                <div class="text-secondary small">ID: 24127204</div>
+              </td>
+              <td>
+                <div>Ban Kỹ thuật & Công nghệ</div>
+                <div class="text-secondary small">Frontend Developer</div>
+              </td>
+              <td><span class="text-secondary fst-italic">—</span></td>
+              <td><span class="text-secondary fst-italic">—</span></td>
+              <td>
+                <span class="status-badge status-badge-unassigned">Unassigned</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-primary btn-sm">Assign Slot</button>
+              </td>
+            </tr>
+
+            <!-- Row 8: Unassigned (BR-12: reason clearly displayed) -->
+            <tr class="table-light">
+              <td class="text-center fw-semibold text-secondary">8</td>
+              <td>
+                <span class="text-secondary fst-italic">Not scheduled</span>
+                <div class="text-secondary small">07/11/2026</div>
+              </td>
+              <td>
+                <span class="applicant-name fw-semibold">Đỗ Bích Ngọc</span>
+                <div class="text-secondary small">ID: 24127289</div>
+              </td>
+              <td>
+                <div>Ban Truyền thông & Đối ngoại</div>
+                <div class="text-secondary small">Content Creator</div>
+              </td>
+              <td><span class="text-secondary fst-italic">—</span></td>
+              <td><span class="text-secondary fst-italic">—</span></td>
+              <td>
+                <span class="status-badge status-badge-unassigned">Unassigned</span>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-outline-primary btn-sm">Assign Slot</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Section Footer (Counts match 8 rows = 4 Proposed + 2 Conflict + 2 Unassigned) -->
+      <div class="card-footer bg-light py-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <div class="text-secondary small">
+          <strong>Draft Verification:</strong> 8 candidates total · 4 Proposed slots · 2 Conflicting slots · 2 Unassigned candidates
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-danger small fw-semibold">Resolve 1 conflict to enable final confirmation</span>
+          <button type="button" class="btn btn-primary" disabled aria-disabled="true">
+            Confirm & Publish Schedule
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule Guidelines & Panelists Reference Section -->
+    <section class="card shadow-sm mb-4" aria-labelledby="guidelines-heading">
+      <div class="card-header bg-white py-3">
+        <h2 id="guidelines-heading" class="h6 mb-0 fw-bold">Active Panelists & Assignment Rules</h2>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <div class="border rounded p-3 h-100 bg-light">
+              <h3 class="h6 fw-bold mb-1">TS. Lê Hoàng Nam</h3>
+              <p class="small text-secondary mb-1">Lead Interviewer · Ban Kỹ thuật & Công nghệ</p>
+              <div class="small text-success fw-semibold">Available: 09:00 – 12:00 (Room A101)</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="border rounded p-3 h-100 bg-light">
+              <h3 class="h6 fw-bold mb-1">ThS. Phan Thanh Hà</h3>
+              <p class="small text-secondary mb-1">Panelist · Ban Truyền thông & Sự kiện</p>
+              <div class="small text-danger fw-semibold">Conflict: 09:20 – 09:40 assigned to 2 rooms</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="border rounded p-3 h-100 bg-light">
+              <h3 class="h6 fw-bold mb-1">Đặng Quốc Tuấn</h3>
+              <p class="small text-secondary mb-1">Panelist · Ban Sự kiện & Hậu cần</p>
+              <div class="small text-success fw-semibold">Available: 09:00 – 12:00 (Room A102, B201)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Landmark: footer without template text (Fix item 8) -->
+  <footer class="border-top bg-light py-4 mt-5">
+    <div class="container-xl d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-secondary small">
+      <div>
+        <strong>ClubFlow</strong> — Student Club Recruitment Management System
+      </div>
+      <div>
+        Screen 3: Interview Scheduling · Draft Status: 4 Proposed, 2 Conflict, 2 Unassigned (8 Shortlisted)
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
+

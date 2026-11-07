@@ -57,3 +57,11 @@ By hand: none so far.
 ---
 
 # Huy
+
+## 2026-11-07 — Screen 3 prototype (schedule.html, css/schedule.css)
+Tool: Antigravity (Gemini 3.8 Flash).
+Asked for: Build the responsive prototype for Screen 3 (schedule.html) and css/schedule.css adhering to AGENTS.md and the brief fixes assigned to Huy (fixing errors 1, 4, 5, 6, and 8).
+Kept: The mobile-first layout structure, parameter settings form, table inside table-responsive, semantic landmarks (<header>, <nav>, <main>, <footer>), breadcrumbs, single <h1>, and 8-row table composition (4 Proposed + 2 Conflict + 2 Unassigned = 8).
+Changed: The initial draft had generic conflict notification text that didn't specify both rooms and candidates involved in the overlap; I updated the banner to explicitly name panelist ThS. Phan Thanh Hà double-booked between Hoàng Thảo Vy (Room A101) and Phạm Quỳnh Nga (Room A102) at 09:20–09:40 on 07/11/2026. The small action buttons in the table cells were given explicit minimum heights of 44px in css/schedule.css to ensure tap targets are fully compliant on mobile (360px).
+Rejected: Using interactive JavaScript modals or scripts for conflict resolution (all content remains readable and forms functional with JavaScript disabled); template footer text ("© 2025 ClubFlow", Terms of Service, Privacy Policy).
+By hand: Checked that Trần Gia Huy and Hoàng Thảo Vy only appear as applicants and never as interviewers; verified that the counts in summary cards, table, and footer exactly match (8 shortlisted = 4 proposed + 2 conflict + 2 unassigned); ensured contrast ratios for status badges are at least 4.5:1.
