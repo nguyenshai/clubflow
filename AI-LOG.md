@@ -50,6 +50,13 @@ Changed: none so far.
 Rejected: none so far.
 By hand: none so far.
 
+## 2026-11-08 — index.html (Screen 1) and css/index.css
+Tool: Claude (claude.ai chat).  
+Asked for: index.html for Screen 1 from the ClubFlow brief, with Bootstrap, mobile first, semantic landmarks, a form whose Publish button submits to review.html, and no JavaScript.  
+Kept: the form structure (a label and required on every field, three positions with one long title), Publish as the submit button of a form with action="review.html", the heading outline (one h1, h2 sections, h3 positions), the timeline 15/09 to 30/10/2026, the fixes for the dates, the "verified" wording and the template footer, and the inline SVG icons.  
+Changed: the first version had a top navigation bar, a right-hand publish panel and a teal accent. I compared it with the wireframe screenshot and found it differed, so it was rebuilt with the menu on the left and the wireframe's colours and text. After that I listed what was still missing: the Dashboard item, the bell and help buttons in the top bar, "Club President" instead of "SAB Executive", the state bar coming before the breadcrumb, a three-level breadcrumb without "/", and the icons and logo; all were added. The page styles went into css/index.css (see the base.css entry). The Dashboard, bell and help controls are buttons that do nothing yet, so they do not link to a missing file.  
+Rejected: the top navigation bar and the right-hand panel; the assistant's edits to base.css; the line "leave out controls that lead outside the three screens" from my prompt, since those controls are allowed as long as they are listed under "Not wired yet".  
+By hand: comparing the page with the wireframe and listing what was missing; deciding to restore base.css. Browser checks (360, 768 and 1280 px with JavaScript off, W3C checker, Accessibility pane)
 ---
 
 # Trung
