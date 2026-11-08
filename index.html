@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Recruitment Campaign - ClubFlow</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <svg class="visually-hidden" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="currentColor" stroke="none"></rect><path d="M6.5 15.5l3.5-4 3 2.5 4.5-5.5" stroke="#fff" stroke-width="2"></path></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"></path><path d="M10 21h4"></path></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7"></path><path d="M12 17h.01"></path></symbol>
+    <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></symbol>
+    <symbol id="icon-megaphone" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6L7 10H4z"></path><path d="M17 9.5a3.5 3.5 0 0 1 0 5"></path></symbol>
+    <symbol id="icon-document" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v4h4"></path><path d="M10 12h5M10 16h5"></path></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"></path></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></symbol>
+    <symbol id="icon-rocket" viewBox="0 0 24 24"><path d="M12 3c3 2 5 5 5 9l-2 3H9l-2-3c0-4 2-7 5-9z"></path><circle cx="12" cy="10" r="1.5"></circle><path d="M9 15l-2 4 4-1M15 15l2 4-4-1"></path></symbol>
+    <symbol id="icon-pen" viewBox="0 0 24 24"><path d="M5 7h8M5 12h5M5 17h4"></path><path d="M14 18l5-5-2-2-5 5v2h2z"></path></symbol>
+    <symbol id="icon-stage" viewBox="0 0 24 24"><path d="M5 20V9l7-5 7 5v11"></path><path d="M5 20h14M9 20v-6h6v6"></path></symbol>
+    <symbol id="icon-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-6-4-11-8-11z"></path><path d="M8 11h.01M12 8h.01M16 10h.01"></path></symbol>
+  </svg>
+  <div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+
+      <div class="app-sidebar bg-white col-md-3 col-xl-2">
+        <div class="sticky-md-top p-3">
+          <a class="d-flex align-items-center gap-2 fs-5 fw-bold text-body text-decoration-none mb-3" href="index.html"><svg class="icon icon-logo text-primary" aria-hidden="true"><use href="#icon-logo"></use></svg>ClubFlow</a>
+          <nav aria-label="ClubFlow navigation">
+            <ul class="nav app-nav flex-md-column gap-1">
+              <li class="nav-item"><button type="button" class="nav-link gap-2 w-100 text-start"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg>Dashboard</button></li>
+              <li class="nav-item"><a class="nav-link active gap-2" href="index.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-megaphone"></use></svg>Recruitment Campaigns</a></li>
+              <li class="nav-item"><a class="nav-link gap-2" href="review.html"><svg class="icon" aria-hidden="true"><use href="#icon-document"></use></svg>Application Review</a></li>
+              <li class="nav-item"><a class="nav-link gap-2" href="schedule.html"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>Interview Scheduling</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      <div class="col-md-9 col-xl-10 d-flex flex-column">
+        <header class="bg-white border-bottom px-3 px-md-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <p class="mb-0 d-flex flex-wrap align-items-center gap-2"><strong>Create Recruitment Campaign</strong> <span class="badge chip">Draft mode</span></p>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-secondary border-0" aria-label="Notifications"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg></button>
+            <button type="button" class="btn btn-outline-secondary border-0" aria-label="Help"><svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg></button>
+            <p class="mb-0 d-flex align-items-center gap-2 ps-3 border-start"><span class="badge rounded-pill chip">MA</span> <span><strong>Minh Anh</strong> <span class="small text-body-secondary">Club President</span></span></p>
+          </div>
+        </header>
+
+        <main class="flex-grow-1 px-3 px-md-4 py-4">
+          <div class="bg-white border rounded-3 p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <p class="mb-0">Workflow state: <strong>Draft configuration mode</strong></p>
+            <ol class="list-inline mb-0">
+              <li class="list-inline-item"><span class="badge chip">1. Campaign Builder</span></li>
+              <li class="list-inline-item text-body-secondary">2. Published Campaign</li>
+            </ol>
+          </div>
+
+          <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">Dashboard</li>
+              <li class="breadcrumb-item">Recruitment Campaigns</li>
+              <li class="breadcrumb-item active" aria-current="page">New Campaign</li>
+            </ol>
+          </nav>
+
+          <form action="review.html" method="get" class="vstack gap-4">
+
+            <div class="card">
+              <div class="card-body d-flex flex-wrap justify-content-between gap-3">
+                <div>
+                  <p class="d-flex flex-wrap gap-2 mb-2"><span class="badge chip">Draft</span> <span class="badge chip">Student Activities Board (SAB)</span></p>
+                  <h1 class="fs-2 fw-bold mb-2">Create Recruitment Campaign</h1>
+                  <p class="text-body-secondary mb-0">Configure campaign details, departments, position requirements and the application timeline for your club.</p>
+                </div>
+                <div class="d-flex flex-wrap align-content-start gap-2">
+                  <button type="button" class="btn btn-outline-secondary gap-2"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>Save as Draft</button>
+                  <button type="button" class="btn btn-outline-secondary gap-2"><svg class="icon" aria-hidden="true"><use href="#icon-eye"></use></svg>Preview Campaign</button>
+                  <button type="submit" class="btn btn-primary gap-2"><svg class="icon" aria-hidden="true"><use href="#icon-rocket"></use></svg>Publish Campaign</button>
+                </div>
+              </div>
+            </div>
+
+            <section class="card" aria-labelledby="overview-heading">
+              <div class="card-body">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                  <div>
+                    <h2 class="fs-4 fw-bold mb-1" id="overview-heading">1. Campaign Overview &amp; Timeline</h2>
+                    <p class="text-body-secondary mb-0">General information, host club identifier and application schedule.</p>
+                  </div>
+                  <span class="badge chip">Required fields</span>
+                </div>
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                    <label for="campaign-name" class="form-label">Campaign Name <span class="required-mark" aria-hidden="true">*</span></label>
+                    <input type="text" class="form-control" id="campaign-name" name="campaign-name" value="SAB Recruitment 2026" required>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="host-club" class="form-label">Host Club / Organization <span class="required-mark" aria-hidden="true">*</span></label>
+                    <input type="text" class="form-control" id="host-club" name="host-club" value="Student Activities Board (SAB)" required>
+                  </div>
+                  <div class="col-12">
+                    <label for="description" class="form-label">Campaign Description &amp; Pitch <span class="required-mark" aria-hidden="true">*</span></label>
+                    <textarea class="form-control" id="description" name="description" rows="3" required>Join our student community to organize creative campus events, lead multimedia storytelling and keep campus life lively across all cohorts.</textarea>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+                      <label for="opening-date" class="form-label mb-0">Application Opening Date <span class="required-mark" aria-hidden="true">*</span></label>
+                      <span id="opening-help" class="form-text mt-0">Portal opens 00:00 AM</span>
+                    </div>
+                    <input type="date" class="form-control" id="opening-date" name="opening-date" value="2026-09-15" aria-describedby="opening-help" required>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+                      <label for="closing-date" class="form-label mb-0">Application Closing Date <span class="required-mark" aria-hidden="true">*</span></label>
+                      <span id="closing-help" class="badge text-bg-warning">45 days duration</span>
+                    </div>
+                    <input type="date" class="form-control" id="closing-date" name="closing-date" value="2026-10-30" min="2026-09-15" aria-describedby="closing-help" required>
+                  </div>
+                  <div class="col-12">
+                    <label for="instructions" class="form-label">Application Submission Instructions for Candidates <span class="required-mark" aria-hidden="true">*</span></label>
+                    <p id="instructions-help" class="form-text mt-0 mb-2">These instructions will be displayed at the top of candidate submission forms.</p>
+                    <textarea class="form-control" id="instructions" name="instructions" rows="3" aria-describedby="instructions-help" required>Candidates must complete their student information, submit a motivation statement (max 300 words), and provide an updated CV in PDF format (max 5 MB).</textarea>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="positions-heading">
+              <div class="card-body">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                  <div>
+                    <h2 class="fs-4 fw-bold mb-1" id="positions-heading">2. Recruitment Departments &amp; Positions</h2>
+                    <p class="text-body-secondary mb-0">Specify target departments, quota capacity and custom qualification requirements.</p>
+                  </div>
+                  <button type="button" class="btn btn-outline-primary">+ Add Position</button>
+                </div>
+
+                <div class="vstack gap-3">
+                  <section class="bg-white border rounded-3 p-3" aria-labelledby="position-1-heading">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                      <div class="d-flex align-items-start gap-3">
+                        <span class="icon-tile rounded-3 d-inline-flex p-2"><svg class="icon" aria-hidden="true"><use href="#icon-pen"></use></svg></span>
+                        <div>
+                          <h3 class="fs-5 fw-bold mb-1" id="position-1-heading">Content Team Specialist</h3>
+                          <p class="small text-body-secondary mb-0">Department: Media &amp; Communications</p>
+                        </div>
+                      </div>
+                      <span class="badge chip">3 Openings</span>
+                    </div>
+                    <div class="row g-3">
+                      <div class="col-12 col-xl-6">
+                        <label for="position-1-title" class="form-label">Role Title</label>
+                        <input type="text" class="form-control" id="position-1-title" name="position-1-title" value="Content Team Specialist" required>
+                      </div>
+                      <div class="col-12 col-md-8 col-xl-4">
+                        <label for="position-1-department" class="form-label">Department / Team</label>
+                        <input type="text" class="form-control" id="position-1-department" name="position-1-department" value="Media &amp; Communications" required>
+                      </div>
+                      <div class="col-12 col-md-4 col-xl-2">
+                        <label for="position-1-quota" class="form-label">Vacancies Quota</label>
+                        <input type="number" class="form-control" id="position-1-quota" name="position-1-quota" value="3" min="1" required>
+                      </div>
+                      <div class="col-12">
+                        <label for="position-1-description" class="form-label">Role Description</label>
+                        <textarea class="form-control" id="position-1-description" name="position-1-description" rows="2" required>Write engaging social media posts, press copy and thematic campaign narratives that bring the club's events to students.</textarea>
+                      </div>
+                      <div class="col-12">
+                        <label for="position-1-requirements" class="form-label">Requirements &amp; Skills</label>
+                        <textarea class="form-control" id="position-1-requirements" name="position-1-requirements" rows="2" required>Strong copywriting skills, familiarity with university channels, creative storytelling.</textarea>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="bg-white border rounded-3 p-3" aria-labelledby="position-2-heading">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                      <div class="d-flex align-items-start gap-3">
+                        <span class="icon-tile rounded-3 d-inline-flex p-2"><svg class="icon" aria-hidden="true"><use href="#icon-stage"></use></svg></span>
+                        <div>
+                          <h3 class="fs-5 fw-bold mb-1" id="position-2-heading">Event Operations Coordinator for Campus Venue Booking and On-site Stage Logistics</h3>
+                          <p class="small text-body-secondary mb-0">Department: Logistics &amp; Planning</p>
+                        </div>
+                      </div>
+                      <span class="badge chip">5 Openings</span>
+                    </div>
+                    <div class="row g-3">
+                      <div class="col-12 col-xl-6">
+                        <label for="position-2-title" class="form-label">Role Title</label>
+                        <input type="text" class="form-control" id="position-2-title" name="position-2-title" value="Event Operations Coordinator for Campus Venue Booking and On-site Stage Logistics" required>
+                      </div>
+                      <div class="col-12 col-md-8 col-xl-4">
+                        <label for="position-2-department" class="form-label">Department / Team</label>
+                        <input type="text" class="form-control" id="position-2-department" name="position-2-department" value="Logistics &amp; Planning" required>
+                      </div>
+                      <div class="col-12 col-md-4 col-xl-2">
+                        <label for="position-2-quota" class="form-label">Vacancies Quota</label>
+                        <input type="number" class="form-control" id="position-2-quota" name="position-2-quota" value="5" min="1" required>
+                      </div>
+                      <div class="col-12">
+                        <label for="position-2-description" class="form-label">Role Description</label>
+                        <textarea class="form-control" id="position-2-description" name="position-2-description" rows="2" required>Support on-ground logistics, venue booking coordination and stage management during events.</textarea>
+                      </div>
+                      <div class="col-12">
+                        <label for="position-2-requirements" class="form-label">Requirements &amp; Skills</label>
+                        <textarea class="form-control" id="position-2-requirements" name="position-2-requirements" rows="2" required>Teamwork, problem-solving under pressure, on-site event coordination experience.</textarea>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="bg-white border rounded-3 p-3" aria-labelledby="position-3-heading">
+                    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                      <div class="d-flex align-items-start gap-3">
+                        <span class="icon-tile rounded-3 d-inline-flex p-2"><svg class="icon" aria-hidden="true"><use href="#icon-palette"></use></svg></span>
+                        <div>
+                          <h3 class="fs-5 fw-bold mb-1" id="position-3-heading">Media &amp; Visual Designer</h3>
+                          <p class="small text-body-secondary mb-0">Department: Creative Arts</p>
+                        </div>
+                      </div>
+                      <span class="badge chip">2 Openings</span>
+                    </div>
+                    <div class="row g-3">
+                      <div class="col-12 col-xl-6">
+                        <label for="position-3-title" class="form-label">Role Title</label>
+                        <input type="text" class="form-control" id="position-3-title" name="position-3-title" value="Media &amp; Visual Designer" required>
+                      </div>
+                      <div class="col-12 col-md-8 col-xl-4">
+                        <label for="position-3-department" class="form-label">Department / Team</label>
+                        <input type="text" class="form-control" id="position-3-department" name="position-3-department" value="Creative Arts" required>
+                      </div>
+                      <div class="col-12 col-md-4 col-xl-2">
+                        <label for="position-3-quota" class="form-label">Vacancies Quota</label>
+                        <input type="number" class="form-control" id="position-3-quota" name="position-3-quota" value="2" min="1" required>
+                      </div>
+                      <div class="col-12">
+                        <label for="position-3-description" class="form-label">Role Description</label>
+                        <textarea class="form-control" id="position-3-description" name="position-3-description" rows="2" required>Produce poster designs, stage visuals and digital flyers, and assist with club event photography.</textarea>
+                      </div>
+                      <div class="col-12">
+                        <label for="position-3-requirements" class="form-label">Requirements &amp; Skills</label>
+                        <textarea class="form-control" id="position-3-requirements" name="position-3-requirements" rows="2" required>Proficiency in Canva or Adobe Creative Suite, basic photography, visual design portfolio.</textarea>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </section>
+
+            <div class="card">
+              <div class="card-body d-flex flex-wrap justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary gap-2"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>Save as Draft</button>
+                <button type="submit" class="btn btn-primary gap-2"><svg class="icon" aria-hidden="true"><use href="#icon-rocket"></use></svg>Publish Campaign</button>
+              </div>
+            </div>
+          </form>
+        </main>
+
+        <footer class="bg-white border-top px-3 px-md-4 py-3 small text-body-secondary">ClubFlow recruitment for the Student Activities Board</footer>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
