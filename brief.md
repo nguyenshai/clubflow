@@ -98,6 +98,30 @@ No separate prompt. After I chose static HTML with Bootstrap, the assistant prep
 ### index.html and css/base.css
 Prompts for these will be added here as they are sent.
 
+### Task 5: index.html and css/index.css
+ 
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Build Screen 1 (Create Recruitment Campaign) as a static Bootstrap page.
+ 
+**Prompt text:**
+ 
+```text
+[The ClubFlow brief with Screen 1 was already in the conversation.]
+ 
+Build index.html (Screen 1, Create Recruitment Campaign) for the ClubFlow PA#2 prototype. The screen is attached; it is a design to improve, not to copy.
+ 
+Constraints:
+- Static HTML with Bootstrap 5 (css/bootstrap.min.css) and css/base.css. No JavaScript needed: all content must show with JavaScript off. No other library.
+- Mobile first at 360 px; wider layouts with Bootstrap's md (768 px) and xl (1200 px) breakpoints. No fixed widths, no !important, no overflow-x: hidden.
+- Semantic: header, nav, main, footer; one h1; a visible label on every input; going to another page is an <a href> with a relative link.
+- Publish Campaign is the submit button of a form with action="review.html"; required fields have the required attribute. Save as Draft and Preview Campaign are buttons.
+- Header links: Application Review -> review.html, Interview Scheduling -> schedule.html. Leave out controls that lead outside the three screens.
+ 
+Content: campaign "SAB Recruitment 2026", host club Student Activities Board (SAB), a description, opens 15/09/2026 and closes 30/10/2026, submission instructions, and three positions (Content Team Specialist, Event Operations Coordinator, Media & Visual Designer) each with department, quota, description and requirements; one position title must be long. No wording about verified students or accounts. Footer without "© 2025 ClubFlow", Privacy Policy, Terms of Service or Support Center.
+ 
+Done means: at 360, 768 and 1280 px with JavaScript off, document.documentElement.scrollWidth > document.documentElement.clientWidth prints false; 0 errors in the W3C checker; the Accessibility pane shows the landmarks and one heading outline.
+```
 ---
 
 ## Trung — review.html, css/review.css
