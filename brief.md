@@ -124,18 +124,13 @@ Done means: at 360, 768 and 1280 px with JavaScript off, document.documentElemen
 ```
 ---
 
-## Trung — review.html, css/review.css
+## Trung — Application Review
 
-### Prompt #1
+Tool: ChatGPT / Codex.
 
-> **Tool:**  
-> **Goal:**
+Use Screen 2 of the ClubFlow final brief as the visual reference. Build Application Review with static HTML and local Bootstrap CSS. Keep the navigation, campaign statistics, labelled filter controls, six application rows and applicant profile visible at 360, 768 and 1280 px. Place the list and profile side by side on desktop and stack them on smaller screens. Use the agreed campaign dates, correct page title and ordinary relative links. The applicant profile must never cover the list.
 
-**Prompt text:**
-
-```text
-
-```
+Keep APP-001 selected and link to its local CV PDF. Show the screening controls as part of the prototype. The list, profile, notes and navigation must be available without JavaScript. Keep the mock records in data/review.json as a separate reference. Refresh the Review screenshots and W3C upload result for the final HTML.
 
 ---
 

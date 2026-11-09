@@ -61,6 +61,14 @@ By hand: comparing the page with the wireframe and listing what was missing; dec
 
 # Trung
 
+## 2026-11-08 — Static Application Review
+Tool: ChatGPT / Codex.
+Asked for: match Screen 2 of the final brief, fix the issues identified in the brief and deliver the Review screen without JavaScript.
+Kept: the application table, profile details, campaign dates and relative link to the APP-001 CV.
+Changed: kept the profile beside the table at 1280 px and below it at 768 and 360 px. The first tablet render split the statistics label mid-word, so the tablet grid was changed to three columns. Removed JavaScript and embedded runtime data. Search, filters, pagination and screening controls are static. Verified all three widths with JavaScript off, six visible rows, labelled controls, 44 px targets, no horizontal overflow, in-page navigation and a valid local PDF path. W3C File upload returned no errors or warnings. Refreshed screenshots/ and checks/ for Review.
+Rejected: the overlay drawer shown in the reference because it obscures the table.
+By hand: I selected the brief as the design reference and requested a static implementation.
+
 ---
 
 # Huy
