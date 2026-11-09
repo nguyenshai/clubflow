@@ -57,6 +57,14 @@ Kept: the form structure (a label and required on every field, three positions w
 Changed: the first version had a top navigation bar, a right-hand publish panel and a teal accent. I compared it with the wireframe screenshot and found it differed, so it was rebuilt with the menu on the left and the wireframe's colours and text. After that I listed what was still missing: the Dashboard item, the bell and help buttons in the top bar, "Club President" instead of "SAB Executive", the state bar coming before the breadcrumb, a three-level breadcrumb without "/", and the icons and logo; all were added. The page styles went into css/index.css (see the base.css entry). The Dashboard, bell and help controls are buttons that do nothing yet, so they do not link to a missing file.  
 Rejected: the top navigation bar and the right-hand panel; the assistant's edits to base.css; the line "leave out controls that lead outside the three screens" from my prompt, since those controls are allowed as long as they are listed under "Not wired yet".  
 By hand: comparing the page with the wireframe and listing what was missing; deciding to restore base.css. Browser checks (360, 768 and 1280 px with JavaScript off, W3C checker, Accessibility pane)
+
+## 2026-11-09 — updating CSS spacing and contrast in css/review.css and css/schedule.css
+Tool: Claude (claude.ai chat).
+Asked for: Self-assessment score review and optimizing styling for criterion 4 (Design) and responsiveness across the review and schedule pages.
+Kept: The unified spacing scale and text sizing.
+Changed: Updated `css/review.css` and `css/schedule.css` to ensure text is at least 16px, spacing follows a consistent Bootstrap scale, and color contrasts for interactive buttons/badges meet accessibility standards without using `!important`.
+Rejected: Automated styling suggestions that introduced hardcoded pixel widths or violated project constraints.
+By hand: Checked all layout widths (360px, 768px, 1280px) manually, verified contrast ratios using DevTools color picker, and updated the self-assessment report and prototype documentation.
 ---
 
 # Trung

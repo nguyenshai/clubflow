@@ -122,6 +122,21 @@ Content: campaign "SAB Recruitment 2026", host club Student Activities Board (SA
  
 Done means: at 360, 768 and 1280 px with JavaScript off, document.documentElement.scrollWidth > document.documentElement.clientWidth prints false; 0 errors in the W3C checker; the Accessibility pane shows the landmarks and one heading outline.
 ```
+
+### Task 6: Responsive & styling polish (css/review.css & css/schedule.css)
+
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Standardize font sizes, line heights, spacing scale, and contrast ratios across `css/review.css` and `css/schedule.css` to improve Criterion 4 (Design) and maintain full responsiveness.
+
+**Prompt text:**
+
+```text
+Review and update `css/review.css` and `css/schedule.css` to align with the final design criteria:
+- Enforce a minimum base font size of 16px and standard line height across primary text elements.
+- Apply a consistent Bootstrap-aligned spacing scale (`rem` units) without using `!important`.
+- Adjust button and status badge color contrast ratios to satisfy WCAG AA standards (minimum 4.5:1).
+- Ensure no horizontal scrolling (`scrollWidth == clientWidth`) and maintain tap targets (>= 44px) at 360px, 768px, and 1280px screen widths.
 ---
 
 ## Trung — Application Review
