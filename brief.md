@@ -136,13 +136,38 @@ Keep APP-001 selected and link to its local CV PDF. Show the screening controls 
 
 ## Huy — schedule.html, css/schedule.css
 
-### Prompt #1
+### Task 1: Screen 3 prototype (Interview Scheduling)
 
-> **Tool:**  
-> **Goal:**
+#### Prompt #1
+
+> **Tool:** Antigravity (Gemini 3.8 Flash)  
+> **Goal:** Create schedule.html and css/schedule.css following AGENTS.md, fixing brief errors 1, 4, 5, 6, and 8.
 
 **Prompt text:**
 
 ```text
+Build the initial prototype for Screen 3: schedule.html and css/schedule.css according to AGENTS.md and the team split plan for Milestone M3.
+Requirements:
+- Mobile-first responsive layout (360px, 768px, 1280px) using Bootstrap 5 CSS only and our own CSS.
+- Landmark structure (<header>, <nav>, <main>, <footer>) with exactly one <h1>.
+- Relative navigation links between index.html, review.html, and schedule.html; navbar-expand (always open).
+- Statistics overview cards: Shortlisted: 8, Scheduled: 6, Conflicts: 1 (2 overlapping slots), Unassigned: 2.
+- A prominent conflict banner detailing the overlap on 07/11/2026 at 09:20-09:40 with panelist ThS. Phan Thanh Hà and candidates Hoàng Thảo Vy (Room A101) and Phạm Quỳnh Nga (Room A102).
+- Interview parameters form with visible <label> for each control.
+- 8-row table wrapped in table-responsive: 4 Proposed, 2 Conflict, 2 Unassigned. All on 07/11/2026.
+- Fix person dual role: 3 active panelists (TS. Lê Hoàng Nam, ThS. Phan Thanh Hà, Đặng Quốc Tuấn); Trần Gia Huy and Hoàng Thảo Vy are candidates only.
+- Long Vietnamese name included ("Nguyễn Công Hoàng Đình Bảo") with word wrapping.
+- Unassigned rows clearly state the assignment reason.
+- Footer with verified count summary and no boilerplate template text.
+- Full usability with JavaScript disabled; tap targets >= 44px; contrast >= 4.5:1.
+```
+#### Prompt #2
 
+> **Tool:** Antigravity (Gemini 3.8 Flash)  
+> **Goal:** Match the visual layout, components, and content of Screen 3 shown on Page 9 of ClubFlow-final-project-brief.pdf while maintaining responsive and rubric constraints.
+
+**Prompt text:**
+
+```text
+Make the interface and content closely resemble the wireframe screenshot in the brief PDF (page 9, Screen 3 — Interview Scheduling). Include the top bar with SAB campaign tag and president profile, sidebar menu, breadcrumbs, 4 metric cards, amber conflict banner with ACTION NEEDED badge, automated parameters card with Auto-Assign Engine badge and 5 parameter boxes, search and filter toolbar, roster table with applicant initials avatars and pill status badges with colored dots, and table subfooter showing the 4 Proposed, 2 Conflict, 2 Unassigned breakdown.
 ```

@@ -72,3 +72,23 @@ By hand: I selected the brief as the design reference and requested a static imp
 ---
 
 # Huy
+<<<<<<< HEAD
+=======
+
+## 2026-11-07 — Screen 3 prototype (schedule.html, css/schedule.css)
+Tool: Antigravity (Gemini 3.8 Flash).
+Asked for: Build the responsive prototype for Screen 3 (schedule.html) and css/schedule.css adhering to AGENTS.md and the brief fixes assigned to Huy (fixing errors 1, 4, 5, 6, and 8).
+Kept: The mobile-first layout structure, parameter settings form, table inside table-responsive, semantic landmarks (<header>, <nav>, <main>, <footer>), breadcrumbs, single <h1>, and 8-row table composition (4 Proposed + 2 Conflict + 2 Unassigned = 8).
+Changed: The initial draft had generic conflict notification text that didn't specify both rooms and candidates involved in the overlap; I updated the banner to explicitly name panelist ThS. Phan Thanh Hà double-booked between Hoàng Thảo Vy (Room A101) and Phạm Quỳnh Nga (Room A102) at 09:20–09:40 on 07/11/2026. The small action buttons in the table cells were given explicit minimum heights of 44px in css/schedule.css to ensure tap targets are fully compliant on mobile (360px).
+Rejected: Using interactive JavaScript modals or scripts for conflict resolution (all content remains readable and forms functional with JavaScript disabled); template footer text ("© 2025 ClubFlow", Terms of Service, Privacy Policy).
+By hand: Checked that Trần Gia Huy and Hoàng Thảo Vy only appear as applicants and never as interviewers; verified that the counts in summary cards, table, and footer exactly match (8 shortlisted = 4 proposed + 2 conflict + 2 unassigned); ensured contrast ratios for status badges are at least 4.5:1.
+
+## 2026-11-07 — Screen 3 visual alignment with brief PDF (page 9)
+Tool: Antigravity (Gemini 3.8 Flash).
+Asked for: Realign the visual presentation, layout, and component styling of schedule.html and css/schedule.css to closely resemble the screenshot in ClubFlow-final-project-brief.pdf (page 9, Screen 3 — Interview Scheduling).
+Kept: The two-column desktop structure (sidebar menu + main workspace), the global top bar with SAB campaign tag and Minh Anh profile, the 4 overview cards with sub-labels, the amber conflict card with ACTION NEEDED badge, the Automated Scheduling Parameters box with 5 parameter boxes, the search and status filter toolbar, the roster table with round avatar badges, and the table subfooter.
+Changed: Initially the top bar used a plain div instead of a semantic navbar element, the search/filter toolbar used `.visually-hidden` on its two `<label>` tags, and `css/schedule.css` used `!important` on `.tr-conflict` and `#f59e0b` with white text (which failed the 4.5:1 contrast check). Caught by reviewing against `AGENTS.md` ("Never use !important", "Every input has a visible <label>", "at least 4.5:1 contrast"), I asked to replace the top bar with `<nav class="navbar navbar-expand">`, make all `<label>` elements visibly styled above their inputs, replace `!important` with a higher-specificity `.roster-table > tbody > tr.tr-conflict > td` selector, and darken the amber/warning colors (`#b45309`, `#92400e`) to exceed 4.5:1 contrast.
+Rejected: Using fixed pixel widths for the sidebar or main content (used responsive Bootstrap grid `col-12 col-md-3 col-xl-2` and `col-12 col-md-9 col-xl-10`); template footer text.
+By hand: Verified all 8 applicant rows map to the exact personas in the brief (Nguyễn Minh Anh, Lê Thu Hà, Trần Gia Huy, Phạm Quốc Bảo, Nguyễn Công Hoàng Đình Bảo, Vũ Mai Linh, Bùi Quang Huy, Hoàng Thảo Vy); confirmed that both conflict rows (Lê Thu Hà and Trần Gia Huy) accurately reflect the 09:20–09:40 overlap with panelist ThS. Phan Thanh Hà.
+
+>>>>>>> origin/huy

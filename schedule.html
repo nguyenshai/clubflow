@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview Scheduling — ClubFlow</title>
+  <link rel="stylesheet" href="css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/schedule.css">
+</head>
+<body>
+
+  <!-- Landmark: Top Header & Global Navigation -->
+  <header class="topbar sticky-top">
+    <nav class="navbar navbar-expand navbar-light px-3 px-xl-4 py-2" aria-label="Global header navigation">
+      <div class="container-fluid px-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+
+        <!-- Brand & Active Campaign Title -->
+        <div class="d-flex align-items-center gap-3">
+          <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark m-0 p-0" href="index.html">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </span>
+            <span class="fs-5">ClubFlow</span>
+          </a>
+
+          <div class="d-none d-md-flex align-items-center gap-2 border-start ps-3">
+            <span class="fw-bold text-dark small">SAB — Recruitment 2026</span>
+            <span class="campaign-pill">DRAFT SCHEDULE</span>
+          </div>
+        </div>
+
+        <!-- Right Status & Executive Profile -->
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+          <span class="icon-chip d-none d-sm-inline-flex" title="Campaign Notifications" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </span>
+          <span class="icon-chip d-none d-sm-inline-flex" title="Scheduling Guide" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </span>
+
+          <div class="d-flex align-items-center gap-2 border-start ps-2 ps-sm-3">
+            <span class="avatar-circle avatar-circle-sm">MA</span>
+            <div class="small lh-sm d-none d-sm-block">
+              <div class="fw-bold text-dark">Minh Anh</div>
+              <div class="text-secondary">Club President</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </nav>
+  </header>
+
+  <div class="container-fluid px-0">
+    <div class="row g-0">
+
+      <!-- Sidebar Navigation -->
+      <aside class="col-12 col-md-3 col-xl-2 sidebar p-3 d-flex flex-column justify-content-between" aria-label="Workspace sidebar">
+        <div>
+          <nav aria-label="Main workflow navigation">
+            <div class="sidebar-section-label px-2 mb-2">Recruitment Workspace</div>
+            <ul class="nav flex-row flex-md-column gap-1">
+              <li class="nav-item">
+                <a class="nav-link" href="index.html">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                  </svg>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="index.html">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>Recruitment Campaigns</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="review.html">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  <span>Applications</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="schedule.html">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>Interview Schedule</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="pt-3 border-top d-none d-md-block">
+          <div class="d-flex align-items-center gap-2 px-2 mb-3 text-secondary small">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Help &amp; Support</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 p-2 rounded bg-light border">
+            <span class="avatar-circle avatar-circle-sm">MA</span>
+            <div class="small lh-sm">
+              <div class="fw-bold text-dark">Minh Anh</div>
+              <div class="text-secondary">SAB Executive</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Landmark: Main Content Area -->
+      <main class="col-12 col-md-9 col-xl-10 p-3 p-xl-4">
+
+        <!-- Breadcrumb Navigation -->
+        <nav aria-label="Breadcrumb" class="mb-2">
+          <ol class="breadcrumb mb-1 small">
+            <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-secondary">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-secondary">Recruitment Campaigns</a></li>
+            <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-secondary">SAB — Recruitment 2026</a></li>
+            <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">Interview Scheduling</li>
+          </ol>
+        </nav>
+
+        <!-- Page Heading & Primary Actions -->
+        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-start gap-3 mb-4">
+          <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <h1 class="h3 fw-bold text-dark mb-0">Interview Scheduling</h1>
+              <span class="campaign-pill">● SAB — Recruitment 2026</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3 small text-secondary mb-1">
+              <span><strong>Status:</strong> Draft Mode</span>
+              <span>·</span>
+              <span><strong>Timeline:</strong> Applications 15/09/2026 – 30/10/2026 · Interviews 07/11/2026</span>
+            </div>
+            <p class="text-secondary small mb-0">
+              Generate a proposed schedule for shortlisted applicants, review assignments, resolve conflicts, and confirm the final schedule.
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-outline-secondary bg-white gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Export Timetable</span>
+            </button>
+            <button type="button" class="btn btn-primary gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <span>Approve &amp; Confirm Schedule</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fix #4: Metric Overview Cards (8 Shortlisted = 6 Scheduled [4 Proposed + 2 Conflict] + 2 Unassigned) -->
+        <section aria-labelledby="metrics-heading" class="mb-4">
+          <h2 id="metrics-heading" class="visually-hidden">Interview Schedule Summary Metrics</h2>
+          <div class="row g-3">
+
+            <!-- Card 1: Shortlisted Applications -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="metric-card h-100 p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="h6 fw-semibold text-secondary mb-0">Shortlisted Applications</h3>
+                    <span class="metric-icon metric-icon-blue" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-baseline mb-2">
+                    <span class="stat-number">8</span>
+                    <span class="stat-unit">candidates</span>
+                  </div>
+                </div>
+                <div class="metric-footer pt-2 d-flex justify-content-between align-items-center">
+                  <span class="text-secondary">From Stage 2 Review</span>
+                  <span class="fw-semibold text-green-strong">Ready for scheduling</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Scheduled Interviews -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="metric-card h-100 p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="h6 fw-semibold text-secondary mb-0">Scheduled Interviews</h3>
+                    <span class="metric-icon metric-icon-indigo" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-baseline mb-2">
+                    <span class="stat-number">6</span>
+                    <span class="stat-unit">sessions</span>
+                  </div>
+                </div>
+                <div class="metric-footer pt-2 d-flex justify-content-between align-items-center">
+                  <span class="text-secondary">4 Proposed · 2 Conflict</span>
+                  <span class="fw-semibold text-blue-strong">Slots allocated</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Unassigned Applications -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="metric-card h-100 p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="h6 fw-semibold text-secondary mb-0">Unassigned Applications</h3>
+                    <span class="metric-icon metric-icon-amber" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-baseline mb-2">
+                    <span class="stat-number">2</span>
+                    <span class="stat-unit">Unscheduled</span>
+                  </div>
+                </div>
+                <div class="metric-footer pt-2 d-flex justify-content-between align-items-center">
+                  <span class="text-secondary">Pending timetable fit</span>
+                  <span class="fw-semibold text-amber-strong">Needs allocation</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Scheduling Conflicts -->
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="metric-card metric-card-conflict h-100 p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="h6 fw-semibold text-red-strong mb-0">Scheduling Conflicts</h3>
+                    <span class="metric-icon metric-icon-red" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-baseline mb-2">
+                    <span class="stat-number text-red-strong">1</span>
+                    <span class="stat-unit text-red-strong">Overlap (2 rows)</span>
+                  </div>
+                </div>
+                <div class="metric-footer pt-2 d-flex justify-content-between align-items-center">
+                  <span class="text-secondary">Interviewer overlap</span>
+                  <span class="fw-semibold text-red-strong">Requires executive action</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Fix #5: Real Conflict Alert Box -->
+        <section class="conflict-banner p-3 mb-4 shadow-sm" role="alert" aria-labelledby="conflict-banner-heading">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div class="d-flex align-items-start gap-3">
+              <span class="conflict-icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </span>
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                  <h2 id="conflict-banner-heading" class="h6 mb-0 fw-bold text-dark">Scheduling conflict detected</h2>
+                  <span class="badge-action-needed">ACTION NEEDED</span>
+                </div>
+                <p class="mb-0 small text-dark">
+                  Interviewer <strong>ThS. Phan Thanh Hà</strong> has overlapping interviews on <strong>07/11/2026</strong> at <strong>09:20 – 09:40</strong> with <strong>Lê Thu Hà</strong> in <strong>Room A (Media Lab)</strong> and <strong>Trần Gia Huy</strong> in <strong>Room B (Conf Rm)</strong>.
+                </p>
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-resolve-banner gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                </svg>
+                <span>Resolve Conflict</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Automated Scheduling Parameters Card (Every input/select has a visible label) -->
+        <section class="param-card mb-4" aria-labelledby="param-heading">
+          <div class="param-header p-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="text-primary d-inline-flex align-items-center" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="21" x2="4" y2="14"></line>
+                  <line x1="4" y1="10" x2="4" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12" y2="3"></line>
+                  <line x1="20" y1="21" x2="20" y2="16"></line>
+                  <line x1="20" y1="12" x2="20" y2="3"></line>
+                  <line x1="1" y1="14" x2="7" y2="14"></line>
+                  <line x1="9" y1="8" x2="15" y2="8"></line>
+                  <line x1="17" y1="16" x2="23" y2="16"></line>
+                </svg>
+              </span>
+              <h2 id="param-heading" class="h6 mb-0 fw-bold text-dark">Automated Scheduling Parameters</h2>
+              <span class="param-engine-badge">Auto-Assign Engine</span>
+            </div>
+
+            <button type="submit" form="schedule-params-form" class="btn btn-outline-primary bg-white gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Regenerate Schedule</span>
+            </button>
+          </div>
+
+          <div class="p-3">
+            <form id="schedule-params-form" action="schedule.html" method="get">
+              <div class="row g-3">
+
+                <!-- 1. Target Date (Fix #1: unified date 07/11/2026) -->
+                <div class="col-12 col-sm-6 col-xl">
+                  <div class="param-box p-2">
+                    <label for="param-date" class="param-label d-block">Target Date</label>
+                    <input type="date" id="param-date" name="target_date" class="form-control param-control" value="2026-11-07">
+                  </div>
+                </div>
+
+                <!-- 2. Time Window -->
+                <div class="col-12 col-sm-6 col-xl">
+                  <div class="param-box p-2">
+                    <label for="param-time-window" class="param-label d-block">Time Window</label>
+                    <select id="param-time-window" name="time_window" class="form-select param-control">
+                      <option value="09:00-12:00" selected>09:00 AM – 12:00 PM</option>
+                      <option value="13:30-17:00">01:30 PM – 05:00 PM</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- 3. Slot Duration -->
+                <div class="col-12 col-sm-6 col-xl">
+                  <div class="param-box p-2">
+                    <label for="param-duration" class="param-label d-block">Slot Duration</label>
+                    <select id="param-duration" name="slot_duration" class="form-select param-control">
+                      <option value="15">15 min per session</option>
+                      <option value="20" selected>20 min per session</option>
+                      <option value="30">30 min per session</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- 4. Active Rooms -->
+                <div class="col-12 col-sm-6 col-xl">
+                  <div class="param-box p-2">
+                    <label for="param-rooms" class="param-label d-block">Active Rooms / Tables</label>
+                    <select id="param-rooms" name="active_rooms" class="form-select param-control">
+                      <option value="3-rooms" selected>3 Rooms: A, B, C</option>
+                      <option value="2-rooms">2 Rooms: A, B</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- 5. Assigned Panelists (Fix #6: 3 dedicated panelists) -->
+                <div class="col-12 col-sm-6 col-xl">
+                  <div class="param-box p-2">
+                    <label for="param-panelists" class="param-label d-block">Assigned Panelists</label>
+                    <select id="param-panelists" name="assigned_panelists" class="form-select param-control">
+                      <option value="3-panelists" selected>3 Panelists Active</option>
+                      <option value="2-panelists">2 Panelists Active</option>
+                    </select>
+                  </div>
+                </div>
+
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Search & Filter Toolbar (All labels visible as required by AGENTS.md) -->
+        <section class="toolbar-card p-3 mb-3 shadow-sm" aria-labelledby="toolbar-heading">
+          <h2 id="toolbar-heading" class="visually-hidden">Filter and Save Schedule Roster</h2>
+          <form action="schedule.html" method="get">
+            <div class="row g-3 align-items-end">
+
+              <div class="col-12 col-md-5">
+                <label for="search-input" class="toolbar-label d-block">Search Candidate, Interviewer, or Room</label>
+                <input type="search" id="search-input" name="q" class="form-control" placeholder="Search applicant, interviewer, or room...">
+              </div>
+
+              <div class="col-12 col-sm-6 col-md-3">
+                <label for="status-filter" class="toolbar-label d-block">Filter Slot Status</label>
+                <select id="status-filter" name="status" class="form-select">
+                  <option value="all" selected>All Slot Statuses (8)</option>
+                  <option value="proposed">Proposed (4)</option>
+                  <option value="conflict">Conflict (2)</option>
+                  <option value="unassigned">Unassigned (2)</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-sm-6 col-md-4 d-flex flex-wrap justify-content-md-end align-items-center gap-3">
+                <button type="submit" class="btn btn-outline-secondary bg-white gap-2">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Changes</span>
+                </button>
+                <span class="text-secondary small">Showing <strong class="text-dark">8</strong> candidates</span>
+              </div>
+
+            </div>
+          </form>
+        </section>
+
+        <!-- Candidate Schedule Roster Table -->
+        <section class="roster-card mb-4" aria-labelledby="roster-heading">
+          <div class="px-3 py-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 bg-white">
+            <div>
+              <h2 id="roster-heading" class="h6 mb-0 fw-bold text-dark">SAB Campaign Interview Roster</h2>
+              <p class="text-secondary small mb-0">Each room hosts at most one session per time slot · Active panelists: TS. Lê Hoàng Nam, ThS. Phan Thanh Hà, Đặng Quốc Tuấn</p>
+            </div>
+            <span class="badge bg-light text-dark border">Interview Date: 07/11/2026</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle roster-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="ps-3">Applicant Name &amp; ID</th>
+                  <th scope="col">Position Applied</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Time Slot</th>
+                  <th scope="col">Assigned Interviewer</th>
+                  <th scope="col">Assigned Room / Table</th>
+                  <th scope="col">Schedule Status</th>
+                  <th scope="col" class="text-end pe-3">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+
+                <!-- Row 1: Proposed — Nguyễn Minh Anh -->
+                <tr>
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle">MA</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Nguyễn Minh Anh</div>
+                        <div class="text-secondary small">S20241088</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Content Team</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td><span class="slot-pill">09:00 – 09:20</span></td>
+                  <td class="fw-semibold text-dark">TS. Lê Hoàng Nam</td>
+                  <td class="text-secondary">Room A (Media Lab)</td>
+                  <td>
+                    <span class="status-pill status-pill-proposed">
+                      <span class="status-dot"></span>
+                      <span>Proposed</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-outline-secondary bg-white">Edit</button>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Conflict #1 — Lê Thu Hà (09:20 – 09:40, ThS. Phan Thanh Hà, Room A) -->
+                <tr class="tr-conflict">
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle avatar-conflict">LH</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Lê Thu Hà</div>
+                        <div class="text-secondary small">S20240954</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Content Team</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td><span class="slot-pill slot-pill-conflict">09:20 – 09:40</span></td>
+                  <td>
+                    <div class="d-flex align-items-center gap-1 text-red-strong fw-bold">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                      </svg>
+                      <span>ThS. Phan Thanh Hà</span>
+                    </div>
+                    <div class="text-red-strong small">Overlaps with Trần Gia Huy</div>
+                  </td>
+                  <td class="text-secondary">Room A (Media Lab)</td>
+                  <td>
+                    <span class="status-pill status-pill-conflict">
+                      <span class="status-dot"></span>
+                      <span>Conflict</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-resolve-row">Resolve</button>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Conflict #2 — Trần Gia Huy (09:20 – 09:40, ThS. Phan Thanh Hà, Room B) -->
+                <tr class="tr-conflict">
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle avatar-conflict">GH</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Trần Gia Huy</div>
+                        <div class="text-secondary small">S20241102</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Event Operations</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td><span class="slot-pill slot-pill-conflict">09:20 – 09:40</span></td>
+                  <td>
+                    <div class="d-flex align-items-center gap-1 text-red-strong fw-bold">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                      </svg>
+                      <span>ThS. Phan Thanh Hà</span>
+                    </div>
+                    <div class="text-red-strong small">Overlaps with Lê Thu Hà</div>
+                  </td>
+                  <td class="text-secondary">Room B (Conf Rm)</td>
+                  <td>
+                    <span class="status-pill status-pill-conflict">
+                      <span class="status-dot"></span>
+                      <span>Conflict</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-resolve-row">Resolve</button>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Proposed — Phạm Quốc Bảo -->
+                <tr>
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle">QB</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Phạm Quốc Bảo</div>
+                        <div class="text-secondary small">S20241290</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Design &amp; Media</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td><span class="slot-pill">09:40 – 10:00</span></td>
+                  <td class="fw-semibold text-dark">Đặng Quốc Tuấn</td>
+                  <td class="text-secondary">Room C (Studio)</td>
+                  <td>
+                    <span class="status-pill status-pill-proposed">
+                      <span class="status-dot"></span>
+                      <span>Proposed</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-outline-secondary bg-white">Edit</button>
+                  </td>
+                </tr>
+
+                <!-- Row 5: Proposed — Nguyễn Công Hoàng Đình Bảo (Long Vietnamese Name) -->
+                <tr>
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle">NB</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Nguyễn Công Hoàng Đình Bảo</div>
+                        <div class="text-secondary small">S20240741</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Event Operations</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td><span class="slot-pill">10:00 – 10:20</span></td>
+                  <td class="fw-semibold text-dark">TS. Lê Hoàng Nam</td>
+                  <td class="text-secondary">Room B (Conf Rm)</td>
+                  <td>
+                    <span class="status-pill status-pill-proposed">
+                      <span class="status-dot"></span>
+                      <span>Proposed</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-outline-secondary bg-white">Edit</button>
+                  </td>
+                </tr>
+
+                <!-- Row 6: Proposed — Vũ Mai Linh -->
+                <tr>
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle">ML</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Vũ Mai Linh</div>
+                        <div class="text-secondary small">S20240512</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Content Team</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td><span class="slot-pill">10:20 – 10:40</span></td>
+                  <td class="fw-semibold text-dark">TS. Lê Hoàng Nam</td>
+                  <td class="text-secondary">Room A (Media Lab)</td>
+                  <td>
+                    <span class="status-pill status-pill-proposed">
+                      <span class="status-dot"></span>
+                      <span>Proposed</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-outline-secondary bg-white">Edit</button>
+                  </td>
+                </tr>
+
+                <!-- Row 7: Unassigned #1 — Bùi Quang Huy -->
+                <tr class="tr-unassigned">
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle avatar-unassigned">BH</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Bùi Quang Huy</div>
+                        <div class="text-secondary small">S20240323</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Design &amp; Media</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td>
+                    <div class="text-secondary fst-italic">Unassigned</div>
+                    <div class="text-secondary small">No shared free slot</div>
+                  </td>
+                  <td class="text-secondary fst-italic">Unassigned</td>
+                  <td class="text-secondary fst-italic">Unassigned</td>
+                  <td>
+                    <span class="status-pill status-pill-unassigned">
+                      <span class="status-dot"></span>
+                      <span>Unassigned</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-assign-row">+ Assign Slot</button>
+                  </td>
+                </tr>
+
+                <!-- Row 8: Unassigned #2 — Hoàng Thảo Vy (Applicant only, never interviewer) -->
+                <tr class="tr-unassigned">
+                  <td class="ps-3">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="avatar-circle avatar-unassigned">TV</span>
+                      <div>
+                        <div class="fw-bold text-dark applicant-name">Hoàng Thảo Vy</div>
+                        <div class="text-secondary small">S20240812</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="dept-tag">Content Team</span></td>
+                  <td class="text-secondary">07/11/2026</td>
+                  <td>
+                    <div class="text-secondary fst-italic">Unassigned</div>
+                    <div class="text-secondary small">Room capacity full</div>
+                  </td>
+                  <td class="text-secondary fst-italic">Unassigned</td>
+                  <td class="text-secondary fst-italic">Unassigned</td>
+                  <td>
+                    <span class="status-pill status-pill-unassigned">
+                      <span class="status-dot"></span>
+                      <span>Unassigned</span>
+                    </span>
+                  </td>
+                  <td class="text-end pe-3">
+                    <button type="button" class="btn btn-assign-row">+ Assign Slot</button>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Footer Summary (Fix #4: 8 candidates = 4 Proposed + 2 Conflict + 2 Unassigned) -->
+          <div class="px-3 py-3 border-top bg-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div class="text-secondary small">
+              Showing all <strong class="text-dark">8 candidates</strong> in SAB Campaign Interview Roster
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3 small">
+              <span class="d-inline-flex align-items-center gap-1 fw-semibold text-green-strong">
+                <span class="status-dot" style="background-color: #059669;"></span>
+                <span>4 Proposed</span>
+              </span>
+              <span class="d-inline-flex align-items-center gap-1 fw-semibold text-red-strong">
+                <span class="status-dot" style="background-color: #dc2626;"></span>
+                <span>2 Conflict</span>
+              </span>
+              <span class="d-inline-flex align-items-center gap-1 fw-semibold text-secondary">
+                <span class="status-dot" style="background-color: #64748b;"></span>
+                <span>2 Unassigned</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Landmark: Footer (Fix #8: No boilerplate template text) -->
+  <footer class="border-top bg-white py-3">
+    <div class="container-fluid px-3 px-xl-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-secondary small">
+      <div>
+        <strong class="text-dark">ClubFlow</strong> — Student Activities Board (SAB) Recruitment 2026
+      </div>
+      <div>
+        Screen 3: Interview Scheduling · Timeline: Open 15/09/2026 · Close 30/10/2026 · Interviews 07/11/2026
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
