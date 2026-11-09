@@ -34,7 +34,7 @@
         </div>
         <p class="muted mb-0">Application period: Sep 15–Oct 30, 2026 · Interviews: Nov 7, 2026</p>
       </section>
-      <div class="review-stats" role="group" aria-label="Campaign-wide statistics"><div class="panel review-stat"><strong data-stat="Applications">12</strong><span class="muted">Total applications</span></div><div class="panel review-stat"><strong data-stat="Unique applicants">10</strong><span class="muted">Unique applicants</span></div><div class="panel review-stat"><strong data-stat="Pending Review">2</strong><span class="muted">Pending Review</span></div><div class="panel review-stat"><strong data-stat="Shortlisted">8</strong><span class="muted">Shortlisted</span></div><div class="panel review-stat"><strong data-stat="Rejected">2</strong><span class="muted">Rejected</span></div></div>
+      <div class="review-stats" role="group" aria-label="Campaign-wide statistics"><div class="panel review-stat"><strong data-stat="Applications">12</strong><span class="muted">Total applications</span></div><div class="panel review-stat"><strong data-stat="Unique applicants">11</strong><span class="muted">Unique applicants</span></div><div class="panel review-stat"><strong data-stat="Pending Review">2</strong><span class="muted">Pending Review</span></div><div class="panel review-stat"><strong data-stat="Shortlisted">8</strong><span class="muted">Shortlisted</span></div><div class="panel review-stat"><strong data-stat="Rejected">2</strong><span class="muted">Rejected</span></div></div>
       <div class="review-columns">
         <section class="panel stack" id="application-list" aria-labelledby="list-title">
           <h2 id="list-title" class="mb-0">Applications</h2>
@@ -46,7 +46,7 @@
             <div><label class="form-label fw-semibold" for="sort">Sort applications</label><select class="form-select" id="sort" name="sort" disabled><option value="id">Application ID</option><option value="oldest">Submission: oldest first</option><option value="newest">Submission: newest first</option><option value="name">Applicant name</option></select></div>
           </form>
           <button class="btn btn-outline-secondary" type="button" id="export" disabled>Export application list</button>
-          <p class="muted mb-0" id="list-summary" aria-live="polite">Showing 1–6 of 12 applications</p>
+          <p class="muted mb-0" id="list-summary" aria-live="polite">Showing 1–12 of 12 applications</p>
           <div class="table-responsive" tabindex="0" role="region" aria-label="Application records">
             <table class="table review-table align-middle mb-0">
               <thead><tr><th scope="col">Applicant / ID</th><th scope="col">Position / Submitted</th><th scope="col">CV status</th><th scope="col">Action</th></tr></thead>
@@ -87,10 +87,46 @@
                 <td><span class="screening-status status-shortlisted">Shortlisted</span></td>
                 <td><button class="btn btn-outline-secondary" type="button" disabled>Review</button></td>
               </tr>
+              <tr data-application="APP-007">
+                <th scope="row"><span class="d-block">Ngô Thanh Hằng</span><span class="muted fw-normal">APP-007 · 24120007</span></th>
+                <td>Content Team Specialist<span class="muted d-block">Oct 27, 2026 at 15:10</span></td>
+                <td><span class="screening-status status-shortlisted">Shortlisted</span></td>
+                <td><button class="btn btn-outline-secondary" type="button" disabled>Review</button></td>
+              </tr>
+              <tr data-application="APP-008">
+                <th scope="row"><span class="d-block">Lê Thu Hà</span><span class="muted fw-normal">APP-008 · 24120008</span></th>
+                <td>Content Team Specialist<span class="muted d-block">Oct 28, 2026 at 09:30</span></td>
+                <td><span class="screening-status status-shortlisted">Shortlisted</span></td>
+                <td><button class="btn btn-outline-secondary" type="button" disabled>Review</button></td>
+              </tr>
+              <tr data-application="APP-009">
+                <th scope="row"><span class="d-block">Trần Gia Huy</span><span class="muted fw-normal">APP-009 · 24120009</span></th>
+                <td>Event Operations Coordinator<span class="muted d-block">Oct 28, 2026 at 11:45</span></td>
+                <td><span class="screening-status status-shortlisted">Shortlisted</span></td>
+                <td><button class="btn btn-outline-secondary" type="button" disabled>Review</button></td>
+              </tr>
+              <tr data-application="APP-010">
+                <th scope="row"><span class="d-block">Vũ Mai Linh</span><span class="muted fw-normal">APP-010 · 24120010</span></th>
+                <td>Content Team Specialist<span class="muted d-block">Oct 29, 2026 at 08:20</span></td>
+                <td><span class="screening-status status-shortlisted">Shortlisted</span></td>
+                <td><button class="btn btn-outline-secondary" type="button" disabled>Review</button></td>
+              </tr>
+              <tr data-application="APP-011">
+                <th scope="row"><span class="d-block">Hoàng Thảo Vy</span><span class="muted fw-normal">APP-011 · 24120011</span></th>
+                <td>Content Team Specialist<span class="muted d-block">Oct 29, 2026 at 17:05</span></td>
+                <td><span class="screening-status status-shortlisted">Shortlisted</span></td>
+                <td><button class="btn btn-outline-secondary" type="button" disabled>Review</button></td>
+              </tr>
+              <tr data-application="APP-012">
+                <th scope="row"><span class="d-block">Nguyễn Minh Anh</span><span class="muted fw-normal">APP-012 · 24120001</span></th>
+                <td>Media &amp; Visual Designer<span class="muted d-block">Oct 29, 2026 at 19:30</span></td>
+                <td><span class="screening-status status-rejected">Rejected</span></td>
+                <td><button class="btn btn-outline-secondary" type="button" disabled>Review</button></td>
+              </tr>
               </tbody>
             </table>
           </div>
-          <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Application pages"><button class="btn btn-outline-secondary" type="button" id="previous" disabled>Previous</button><span id="page-summary">Page 1 of 2</span><button class="btn btn-outline-secondary" type="button" id="next" disabled>Next</button></nav>
+          <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Application pages"><button class="btn btn-outline-secondary" type="button" id="previous" disabled>Previous</button><span id="page-summary">Page 1 of 1</span><button class="btn btn-outline-secondary" type="button" id="next" disabled>Next</button></nav>
         </section>
         <section class="panel stack" id="application-details" aria-labelledby="details-title" tabindex="-1">
           <h2 id="details-title" class="mb-0">Applicant Profile &amp; Submission</h2>
