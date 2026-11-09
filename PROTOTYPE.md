@@ -10,6 +10,8 @@ CSC13008 · 24KTPM1. Three static pages for the ClubFlow main flow: Create Recru
 | Nguyễn Sơn Hải (team leader) | 24127163 | `index.html`, `css/index.css`, `css/base.css` |
 | Châu Vũ Trung | 24127256 | `review.html`, `css/review.css` |
 
+Git author names in the history: Nguyễn Sơn Hải = "Nguyễn Sơn Hải", Châu Vũ Trung = "CVTrung", Nguyễn Cát Huy = "goby-fish".
+
 ## 2. How to open it
 
 Open `index.html` in a browser (double-click the file). No server and no network connection are needed: Bootstrap's CSS file is committed in `css/bootstrap.min.css` and is not loaded from a CDN. No page loads a script, so everything works with JavaScript turned off.
@@ -63,5 +65,6 @@ Open `index.html` in a browser (double-click the file). No server and no network
 
 - **Framework:** Bootstrap 5.3.3, CSS file only (`css/bootstrap.min.css`), no Bootstrap JavaScript and no other library.
 - **Own CSS:** `css/base.css` (shared: 44 px minimum height for buttons and fields, long names wrap, images stay inside their container), `css/index.css`, `css/review.css` and `css/schedule.css` (one per page).
-- **Spacing scale:** Bootstrap's spacing scale (0.25, 0.5, 1, 1.5 and 3 rem through the `p-*`, `m-*` and `gap-*` classes). The page stylesheets add some rem values outside this scale.
+- **Spacing scale:** Bootstrap's spacing scale (0.25, 0.5, 1, 1.5 and 3 rem) through the `p-*`, `m-*` and `gap-*` classes, and the same five values for every `padding`, `margin` and `gap` in `css/base.css`, `css/index.css`, `css/review.css` and `css/schedule.css`.
+- **Text and colour:** body text and table text are 16 px or larger, avatars and icon boxes are sized in rem, and our CSS has no `!important`. Colours set in our CSS were checked by calculation against 4.5:1 (for example white on `#b45309` is 5.0:1, helper grey `#475569` is 7.2:1, the accent `#2634c4` is 8.9:1).
 - **Breakpoints:** Bootstrap's `md` (768 px) and `xl` (1200 px, which applies at 1280 px); the base layout is for 360 px.
