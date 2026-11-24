@@ -96,3 +96,15 @@ Kept: The two-column desktop structure (sidebar menu + main workspace), the glob
 Changed: Initially the top bar used a plain div instead of a semantic navbar element, the search/filter toolbar used `.visually-hidden` on its two `<label>` tags, and `css/schedule.css` used `!important` on `.tr-conflict` and `#f59e0b` with white text (which failed the 4.5:1 contrast check). Caught by reviewing against `AGENTS.md` ("Never use !important", "Every input has a visible <label>", "at least 4.5:1 contrast"), I asked to replace the top bar with `<nav class="navbar navbar-expand">`, make all `<label>` elements visibly styled above their inputs, replace `!important` with a higher-specificity `.roster-table > tbody > tr.tr-conflict > td` selector, and darken the amber/warning colors (`#b45309`, `#92400e`) to exceed 4.5:1 contrast.
 Rejected: Using fixed pixel widths for the sidebar or main content (used responsive Bootstrap grid `col-12 col-md-3 col-xl-2` and `col-12 col-md-9 col-xl-10`); template footer text.
 By hand: Verified all 8 applicant rows map to the exact personas in the brief (Nguyễn Minh Anh, Lê Thu Hà, Trần Gia Huy, Phạm Quốc Bảo, Nguyễn Công Hoàng Đình Bảo, Vũ Mai Linh, Bùi Quang Huy, Hoàng Thảo Vy); confirmed that both conflict rows (Lê Thu Hà and Trần Gia Huy) accurately reflect the 09:20–09:40 overlap with panelist ThS. Phan Thanh Hà.
+
+---
+
+# PA#3 — Trung
+
+## 2026-11-24 — Applications contract (docs/api/04-applications.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: write the contract for every applications endpoint used by C5–C7 (apply with a PDF CV, my applications, review list with stats/search/filter/sort/pagination, CSV export, detail with CV, internal note, Shortlist/Reject, duplicate → 409 with the old id, closed campaign → 409), following the team decisions P1–P10.
+Kept: the three role views (ApplicantView without `note`, ListItem, ExecView), field limits copied from the brief (PDF ≤ 5242880 bytes, statement ≤ 300 words), 9 endpoints, and 26 examples written for contract-check (`{{token:…}}`, `…` for values that vary, curl blocks for multipart uploads, generated 6 MB and PNG files for the "too large" and "not a PDF" cases).
+Changed: the first draft put the apply (POST) examples at the top of the file. contract-check sends the examples top to bottom to one mock, so the new application A13 would have existed before the list examples, and their stated counts (12 applications, 5 submitted) would have been wrong. Caught by re-reading the example order against the contract-check README. Moved the POST section after the list, review and "my applications" sections. Also added a second decision example that shortlists A02 after checking that A02 was still `submitted`, because Huy's 05-schedule examples need both A01 and A02 shortlisted.
+Rejected: adding my rows straight into docs/api/README.md (Hải owns that file and had not pushed it yet). The rows were sent to him as a separate snippet instead.
+By hand: agreed the team decisions P1–P10 with the team and answered the assistant's questions (README rows, git identity, push).

@@ -186,3 +186,48 @@ Requirements:
 ```text
 Make the interface and content closely resemble the wireframe screenshot in the brief PDF (page 9, Screen 3 — Interview Scheduling). Include the top bar with SAB campaign tag and president profile, sidebar menu, breadcrumbs, 4 metric cards, amber conflict banner with ACTION NEEDED badge, automated parameters card with Auto-Assign Engine badge and 5 parameter boxes, search and filter toolbar, roster table with applicant initials avatars and pill status badges with colored dots, and table subfooter showing the 4 Proposed, 2 Conflict, 2 Unassigned breakdown.
 ```
+
+---
+
+# PA#3 — Trung (C5, C6, C7: applications)
+
+Tool: Claude Code (Claude Opus 5.5), run in the team repository. Prompts are in the order given. Choices made in the assistant's question dialogs are quoted as answers. Materials given to the assistant: the PA#3 assignment folder (PA3.txt, the PA#3 rubric PDF, the ClubFlow final brief PDF, contract-check.mjs and its README as PDFs) and the team split `ClubFlow-PA3-Phân-công-nhiệm-vụ-nhóm.docx`.
+
+### Task 0: Read the assignment, plan Trung's part, propose team decisions
+
+#### Prompt #1
+
+```text
+read @PA\PA3\ and summarize the task for this assignment
+```
+
+#### Prompt #2
+
+```text
+inspect my task (Trung) on @PA\PA3\ClubFlow-PA3-Phân-công-nhiệm-vụ-nhóm.docx . Then draft a plan step by step work to delivery these /superpowers:writing-plans
+```
+
+#### Prompt #3
+
+```text
+settle them in a doc/ folder yourself then it will be deliver to other member. Draft our your suggestion first
+i mean the P1-P10, you suggest solution for each one yourself first
+```
+
+The team agreed the proposed decisions P1–P10 (error shape, ids, slots, closing the campaign, read-only lock, mock structure, client foundation, application object, sample data, timeline) on 24/11/2026.
+
+### Task 1: Applications contract (docs/api/04-applications.md)
+
+#### Prompt #1
+
+```text
+ok now conduct my tasks, step by step and ask me if something need resolve
+```
+
+Answers given to the assistant's questions before it started:
+
+```text
+P1–P10: "Make this the final decisions for these problem, they all agreed"
+README rows: send the rows to Hải as a snippet, do not edit his README
+Git identity: "Châu Vũ Trung" with the student e-mail, for this repository only
+Next steps: write the mock handlers with their own tests after the contract; the assistant pushes to origin/trung
