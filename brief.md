@@ -235,3 +235,7 @@ Next steps: write the mock handlers with their own tests after the contract; the
 ### Task 2: Applications mock routes and data
 
 No new prompt: the assistant continued from "conduct my tasks, step by step" (Task 1) with the plan's Task 2, after the answer "write the mock handlers with their own tests after the contract".
+
+### Task 3: Client helpers (validation, review URL state, API calls)
+
+No new prompt: continued from the Task 1 request with the plan's Task 3.

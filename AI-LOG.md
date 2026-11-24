@@ -116,3 +116,11 @@ Kept: one handler per endpoint in the route shape of decision P6; three views (a
 Changed: (1) The plan's test command `node --test mock/tests/` fails on Node 24 ("Cannot find module …\mock\tests"), because Node 24 takes file globs, not folders. Changed it to `node --test "mock/tests/*.test.mjs"`. (2) The first run failed the export test: the CSV uses `\r\n` line ends (RFC 4180) but the test split lines on `\n`. The handler was right; the test was changed to split on `\r?\n`.
 Rejected: waiting for Hải's server before checking the contract. Instead the assistant extracted contract-check.mjs from its PDF, ran it against a throwaway server built to decision P6 (not committed), and got 27/27 examples answered as written, 0 FAIL, no value notes. Empty and error modes were checked with curl (empty: items [] and all stats 0; error: 500 with the agreed error shape).
 By hand: chose to let the assistant write the handlers before Hải's server exists, and to push to origin/trung.
+
+## 2026-11-24 — Client helpers for the applications screens (client/src/features/applications/)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the parts of the C5–C7 front end that do not need Hải's React foundation yet: form validation with the contract's limits, the review-list URL state, and the API calls.
+Kept: `validation.js` (countWords, validateCv with the 5242880-byte limit, validateApplication with one message per field, using the same wording as the mock); `reviewQuery.js` (filters, sort and page kept in the URL so they survive closing the drawer, Back and reload; invalid values fall back to the defaults; the API query never carries `open`); `api.js` (one function per endpoint, built on `apiFetch` from decision P7). 18 node:test tests, watched failing (module not found) before the code was written, then passing.
+Changed: the plan put the path builders in `api.js`. They moved to `reviewQuery.js`, so they can be tested without `apiFetch`, which does not exist yet. `api.js` re-exports them.
+Rejected: none so far.
+By hand: none yet. `api.js` cannot run until Hải's `client/src/api/client.js` lands, and it will be checked then.
