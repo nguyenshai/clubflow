@@ -1,0 +1,333 @@
+[
+  {
+    "id": "A01",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-studenta",
+      "name": "Student A",
+      "studentId": "24120001",
+      "email": "studenta@clubflow.test",
+      "phone": "0901234567",
+      "faculty": "Information Technology",
+      "studyYear": 2
+    },
+    "positionId": "p-content",
+    "status": "submitted",
+    "submittedAt": "2026-11-16T09:15:00+07:00",
+    "statement": "I run the writing column of my faculty newsletter and want to help SAB tell clearer stories about campus events.",
+    "availability": [
+      "s-0900",
+      "s-0940"
+    ],
+    "cv": {
+      "fileName": "student-a-content-cv.pdf",
+      "size": 245760
+    },
+    "note": "",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A02",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-studenta",
+      "name": "Student A",
+      "studentId": "24120001",
+      "email": "studenta@clubflow.test",
+      "phone": "0901234567",
+      "faculty": "Information Technology",
+      "studyYear": 2
+    },
+    "positionId": "p-comms",
+    "status": "submitted",
+    "submittedAt": "2026-11-16T09:40:00+07:00",
+    "statement": "I answer messages for my class page every week and want to keep students informed about SAB activities on time.",
+    "availability": [
+      "s-0900",
+      "s-0940"
+    ],
+    "cv": {
+      "fileName": "student-a-comms-cv.pdf",
+      "size": 245760
+    },
+    "note": "",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A03",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a03",
+      "name": "Nguyễn Hoàng Long",
+      "studentId": "24120003",
+      "email": "long.nguyen@clubflow.test",
+      "phone": "0912000003",
+      "faculty": "Journalism and Communication",
+      "studyYear": 3
+    },
+    "positionId": "p-content",
+    "status": "shortlisted",
+    "submittedAt": "2026-11-17T08:30:00+07:00",
+    "statement": "I have written event recaps for two student clubs and enjoy turning interviews into short articles.",
+    "availability": [
+      "s-0920",
+      "s-1000"
+    ],
+    "cv": {
+      "fileName": "nguyen-hoang-long-cv.pdf",
+      "size": 312400
+    },
+    "note": "Strong portfolio of event recaps.",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A04",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a04",
+      "name": "Lê Bảo Trâm",
+      "studentId": "24120004",
+      "email": "tram.le@clubflow.test",
+      "phone": "0912000004",
+      "faculty": "Linguistics",
+      "studyYear": 1
+    },
+    "positionId": "p-content",
+    "status": "rejected",
+    "submittedAt": "2026-11-17T14:05:00+07:00",
+    "statement": "I like writing and want to learn how a student club plans its content calendar.",
+    "availability": [
+      "s-1040"
+    ],
+    "cv": {
+      "fileName": "le-bao-tram-cv.pdf",
+      "size": 198000
+    },
+    "note": "No writing samples attached.",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A05",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a05",
+      "name": "Võ Minh Thư",
+      "studentId": "24120005",
+      "email": "thu.vo@clubflow.test",
+      "phone": "0912000005",
+      "faculty": "Business Administration",
+      "studyYear": 2
+    },
+    "positionId": "p-comms",
+    "status": "shortlisted",
+    "submittedAt": "2026-11-18T10:20:00+07:00",
+    "statement": "I coordinated sponsor messages for my faculty sports day and can keep many groups informed at once.",
+    "availability": [
+      "s-0920",
+      "s-1020"
+    ],
+    "cv": {
+      "fileName": "vo-minh-thu-cv.pdf",
+      "size": 287300
+    },
+    "note": "Good experience with partners.",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A06",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a06",
+      "name": "Đặng Gia Hân",
+      "studentId": "24120006",
+      "email": "han.dang@clubflow.test",
+      "phone": "0912000006",
+      "faculty": "Marketing",
+      "studyYear": 1
+    },
+    "positionId": "p-comms",
+    "status": "submitted",
+    "submittedAt": "2026-11-19T16:45:00+07:00",
+    "statement": "I manage the social media page of my high school alumni group and want to grow that skill at SAB.",
+    "availability": [
+      "s-1000"
+    ],
+    "cv": {
+      "fileName": "dang-gia-han-cv.pdf",
+      "size": 205600
+    },
+    "note": "",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A07",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a07",
+      "name": "Phan Tuấn Kiệt",
+      "studentId": "24120007",
+      "email": "kiet.phan@clubflow.test",
+      "phone": "0912000007",
+      "faculty": "Mechanical Engineering",
+      "studyYear": 3
+    },
+    "positionId": "p-events",
+    "status": "shortlisted",
+    "submittedAt": "2026-11-20T07:55:00+07:00",
+    "statement": "I set up sound and stage equipment for three faculty concerts and like solving problems on the spot.",
+    "availability": [
+      "s-0940",
+      "s-1040"
+    ],
+    "cv": {
+      "fileName": "phan-tuan-kiet-cv.pdf",
+      "size": 265100
+    },
+    "note": "Hands-on logistics experience.",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A08",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a08",
+      "name": "Bùi Khánh Linh",
+      "studentId": "24120008",
+      "email": "linh.bui@clubflow.test",
+      "phone": "0912000008",
+      "faculty": "Tourism Management",
+      "studyYear": 2
+    },
+    "positionId": "p-events",
+    "status": "submitted",
+    "submittedAt": "2026-11-21T11:10:00+07:00",
+    "statement": "I helped plan a volunteer trip for forty students and want to work on bigger campus events.",
+    "availability": [
+      "s-0900",
+      "s-1000"
+    ],
+    "cv": {
+      "fileName": "bui-khanh-linh-cv.pdf",
+      "size": 230900
+    },
+    "note": "",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A09",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a09",
+      "name": "Huỳnh Đức Tài",
+      "studentId": "24120009",
+      "email": "tai.huynh@clubflow.test",
+      "phone": "0912000009",
+      "faculty": "Graphic Design",
+      "studyYear": 2
+    },
+    "positionId": "p-design",
+    "status": "shortlisted",
+    "submittedAt": "2026-11-21T19:30:00+07:00",
+    "statement": "I design posters and short videos for my faculty and want to build a consistent visual style for SAB.",
+    "availability": [
+      "s-1020"
+    ],
+    "cv": {
+      "fileName": "huynh-duc-tai-cv.pdf",
+      "size": 402700
+    },
+    "note": "Portfolio is strong; only one free slot.",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A10",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a10",
+      "name": "Trương Mỹ Duyên",
+      "studentId": "24120010",
+      "email": "duyen.truong@clubflow.test",
+      "phone": "0912000010",
+      "faculty": "Architecture",
+      "studyYear": 1
+    },
+    "positionId": "p-design",
+    "status": "rejected",
+    "submittedAt": "2026-11-22T09:00:00+07:00",
+    "statement": "I enjoy drawing and want to learn digital design tools with an experienced team.",
+    "availability": [
+      "s-0900"
+    ],
+    "cv": {
+      "fileName": "truong-my-duyen-cv.pdf",
+      "size": 188200
+    },
+    "note": "Portfolio not related to the role yet.",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A11",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-a11",
+      "name": "Ngô Thành Đạt",
+      "studentId": "24120011",
+      "email": "dat.ngo@clubflow.test",
+      "phone": "0912000011",
+      "faculty": "Economics",
+      "studyYear": 4
+    },
+    "positionId": "p-events",
+    "status": "rejected",
+    "submittedAt": "2026-11-22T15:25:00+07:00",
+    "statement": "I want to help organise events before I graduate next year.",
+    "availability": [
+      "s-1040"
+    ],
+    "cv": {
+      "fileName": "ngo-thanh-dat-cv.pdf",
+      "size": 176500
+    },
+    "note": "Final-year schedule conflicts with event dates.",
+    "interview": null,
+    "result": null
+  },
+  {
+    "id": "A12",
+    "campaignId": "c-2026",
+    "applicant": {
+      "id": "u-studentb",
+      "name": "Student B",
+      "studentId": "24120012",
+      "email": "studentb@clubflow.test",
+      "phone": "0912000012",
+      "faculty": "Computer Science",
+      "studyYear": 1
+    },
+    "positionId": "p-content",
+    "status": "submitted",
+    "submittedAt": "2026-11-23T20:10:00+07:00",
+    "statement": "I write short technology explainers for my class blog and want to write for a wider student audience.",
+    "availability": [
+      "s-0920",
+      "s-1000"
+    ],
+    "cv": {
+      "fileName": "student-b-content-cv.pdf",
+      "size": 221400
+    },
+    "note": "",
+    "interview": null,
+    "result": null
+  }
+]

@@ -231,3 +231,7 @@ P1–P10: "Make this the final decisions for these problem, they all agreed"
 README rows: send the rows to Hải as a snippet, do not edit his README
 Git identity: "Châu Vũ Trung" with the student e-mail, for this repository only
 Next steps: write the mock handlers with their own tests after the contract; the assistant pushes to origin/trung
+
+### Task 2: Applications mock routes and data
+
+No new prompt: the assistant continued from "conduct my tasks, step by step" (Task 1) with the plan's Task 2, after the answer "write the mock handlers with their own tests after the contract".
