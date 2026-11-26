@@ -59,7 +59,7 @@ there, empty when they do not apply:
 | `401` | Not signed in, or the token is refused | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
 | `403` | Wrong role, or no access to that item | `FORBIDDEN` |
 | `404` | Not found, or hidden from this caller | `NOT_FOUND` |
-| `409` | The request conflicts with the state of the data | `POSITION_IN_USE`, `CAMPAIGN_NOT_OPEN`, `CAMPAIGN_CLOSED`, `DUPLICATE_APPLICATION`, `SCHEDULE_CONFIRMED` … (each file lists its own) |
+| `409` | The request conflicts with the state of the data | `POSITION_IN_USE`, `CAMPAIGN_NOT_DRAFT`, `CAMPAIGN_NOT_OPEN`, `CAMPAIGN_CLOSED`, `DUPLICATE_APPLICATION`, `SCHEDULE_CONFIRMED` … (each file lists its own) |
 | `500` | Server problem (the mock's `error` mode answers this for every request except sign-in) | `SERVER_ERROR` |
 
 ## Conventions
@@ -93,7 +93,7 @@ and updates this table in the same commit as his file.
 | `POST` | `/api/campaigns` | executive | `02-campaigns.md` |
 | `PUT` | `/api/campaigns/:id` | executive | `02-campaigns.md` |
 | `POST` | `/api/campaigns/:id/publish` | executive | `02-campaigns.md` |
-| `POST` | `/api/campaigns/:id/close` | executive | `02-campaigns.md` (example in `04-applications.md`) |
+| `POST` | `/api/campaigns/:id/close` | executive | 02-campaigns.md (example in `04-applications.md`) |
 | `GET` | `/api/rooms` | executive | `03-interview-setup.md` |
 | `GET` | `/api/interviewers` | executive | `03-interview-setup.md` |
 | `GET` | `/api/interview-setup` | executive | `03-interview-setup.md` |
@@ -143,3 +143,4 @@ what changed, and why.
 
 - 2026-11-25: first version of the contract (Hải).
 - 2026-11-25: aligned with `04-applications.md`: error shape with `fields` and `details` and upper-case codes, list key `items`, campaign `status` (`draft`, `open`, `closed`), paths `/api/me/applications`, `/api/applications/:id/decision`, `/api/interview-setup`, `/api/interview-setup/slots`, `POST /api/campaigns/:id/close`, application status `submitted`.
+- 2026-11-25: added `CAMPAIGN_NOT_DRAFT` to the `409` codes (see `02-campaigns.md`).
