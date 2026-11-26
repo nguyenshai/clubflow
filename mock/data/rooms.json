@@ -1,0 +1,14 @@
+[
+  {
+    "id": "room-a",
+    "name": "Room A (Media Lab)"
+  },
+  {
+    "id": "room-b",
+    "name": "Room B (Conference Room)"
+  },
+  {
+    "id": "room-c",
+    "name": "Room C (Studio)"
+  }
+]
