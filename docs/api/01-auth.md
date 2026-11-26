@@ -21,8 +21,8 @@ or `interviewer`).
 
 | Status | `code` | When |
 |---|---|---|
-| `400` | `validation_failed` | `email` or `password` missing or empty; `fields` names each one |
-| `401` | `invalid_credentials` | Wrong password or unknown e-mail (the same answer for both) |
+| `400` | `VALIDATION` | `email` or `password` missing or empty; `fields` names each one |
+| `401` | `INVALID_CREDENTIALS` | Wrong password or unknown e-mail (the same answer for both) |
 
 ```http
 POST /api/auth/login
@@ -37,7 +37,6 @@ Content-Type: application/json
 
 {"token": "…", "user": {"id": "u-studenta", "name": "Student A", "role": "applicant"}}
 ```
-
 A wrong password:
 
 ```http
@@ -51,9 +50,8 @@ Content-Type: application/json
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
 
-{"error": {"code": "invalid_credentials", "message": "E-mail or password is wrong."}}
+{"error": {"code": "INVALID_CREDENTIALS", "message": "E-mail or password is wrong.", "fields": {}, "details": {}}}
 ```
-
 Missing fields:
 
 ```http
@@ -67,16 +65,15 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "validation_failed", "message": "Some fields are invalid.", "fields": {"email": "E-mail is required.", "password": "Password is required."}}}
+{"error": {"code": "VALIDATION", "message": "Some fields are invalid.", "fields": {"email": "E-mail is required.", "password": "Password is required."}, "details": {}}}
 ```
-
 ## GET /api/auth/me
 
 **Who:** any signed-in role. The front end calls it after a reload to learn who the token belongs to.
 
 **Success `200`:** `user` with `id`, `name` and `role`.
 
-**Errors:** `401` `unauthorized` without a token or with a refused one.
+**Errors:** `401` `UNAUTHENTICATED` without a token or with a refused one.
 
 ```http
 GET /api/auth/me
@@ -87,9 +84,8 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"user": {"id": "u-exec", "name": "Minh Anh", "role": "executive"}}
+{"user": {"id": "u-exec", "name": "Phạm Ngọc Anh", "role": "executive"}}
 ```
-
 Without a token:
 
 ```http
@@ -100,9 +96,9 @@ GET /api/auth/me
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
 
-{"error": {"code": "unauthorized", "message": "Sign in first."}}
+{"error": {"code": "UNAUTHENTICATED", "message": "Sign in first.", "fields": {}, "details": {}}}
 ```
-
 ## Changes
 
 - 2026-11-25: first version (Hải).
+- 2026-11-25: error shape and codes aligned with `04-applications.md` (always `fields` and `details`, upper-case codes).
