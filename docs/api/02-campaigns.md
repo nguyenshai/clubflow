@@ -224,7 +224,7 @@ the Executive typed are not touched.
 
 **Success `200`:** `{"campaign": { … }}` with `status` `open`.
 
-**Errors:** `400` `VALIDATION`; `403`; `404` `NOT_FOUND`.
+**Errors:** `400` `VALIDATION`; `403`; `404` `NOT_FOUND`; `409` `CAMPAIGN_NOT_DRAFT` when the campaign is already open or closed.
 
 The draft above still has its closing date before its opening date:
 
@@ -284,3 +284,4 @@ application examples (which need an open campaign) and before `05-schedule.md`.
 
 - 2026-11-25: first version (Hải).
 - 2026-11-25: aligned with `04-applications.md`: campaign id `c-2026`, one `status` (`draft`, `open`, `closed`) instead of `status` plus `applicationsState`, position `title` instead of `name`, four positions, list key `items`, upper-case error codes with `fields` and `details`, `SCHEDULE_CONFIRMED` instead of `campaign_locked`, and `POST /api/campaigns/:id/close` instead of `close-applications`.
+- 2026-11-25: `POST /api/campaigns/:id/publish` can answer `409` `CAMPAIGN_NOT_DRAFT` (found while writing the mock: publishing an open campaign twice needed an answer).
