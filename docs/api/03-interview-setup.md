@@ -5,13 +5,16 @@ from the list that already exists, and sets the interview day, the time window a
 for the whole campaign (15, 20 or 30 minutes). Applicants read the club's slots to choose the times
 they are free (C5). Rooms are never created here (out of scope).
 
+The semester has one campaign at a time, so these endpoints have no campaign id: they work on the
+active campaign (`GET /api/campaigns/current`).
+
 ## Objects
 
 **Room** — `id`, `name`.
 
 **Interviewer** (an account with role `interviewer`) — `id`, `name`.
 
-**Setup** — one per campaign:
+**Setup:**
 
 | Field | Type | Limits |
 |---|---|---|
@@ -23,14 +26,14 @@ they are free (C5). Rooms are never created here (out of scope).
 | `interviewers` | list | each has `userId` (an interviewer from `GET /api/interviewers`), `name` (read-only), `positionIds` (at least one position of the campaign) and `availability` |
 | `interviewers[].availability` | list | `{start, end}` in `HH:mm`, inside the window, `start` before `end` |
 
-One interviewer may have several positions (BR in the business description, section 5.1).
+One interviewer may have several positions.
 
-**Slot** — `id` (`s-0900`), `start`, `end` (ISO date-times). The slots of a campaign are the window
-cut into pieces of `slotDuration`; the story data has nine slots, `s-0900` to `s-1120`.
+**Slot** — `id` (`s-0900`), `start`, `end` (ISO date-times). The slots are the window cut into pieces
+of `slotDuration`; the story data has six slots, `s-0900`, `s-0920`, `s-0940`, `s-1000`, `s-1020`, `s-1040`.
 
 ## GET /api/rooms
 
-**Who:** executive. **Success `200`:** `{"rooms": [ … ]}`.
+**Who:** executive. **Success `200`:** `{"items": [ … ]}`.
 
 ```http
 GET /api/rooms
@@ -41,12 +44,11 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"rooms": [{"id": "room-a", "name": "Room A (Media Lab)"}, {"id": "room-b", "name": "Room B (Conference Room)"}, {"id": "room-c", "name": "Room C (Studio)"}]}
+{"items": [{"id": "room-a", "name": "Room A (Media Lab)"}, {"id": "room-b", "name": "Room B (Conference Room)"}, {"id": "room-c", "name": "Room C (Studio)"}]}
 ```
-
 ## GET /api/interviewers
 
-**Who:** executive. **Success `200`:** `{"interviewers": [ … ]}`.
+**Who:** executive. **Success `200`:** `{"items": [ … ]}`.
 
 ```http
 GET /api/interviewers
@@ -57,16 +59,15 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"interviewers": [{"id": "u-int-content", "name": "Phạm Minh Đức"}, {"id": "u-int-comms", "name": "Đỗ Khánh An"}]}
+{"items": [{"id": "u-int-content", "name": "Trần Quốc Bảo"}, {"id": "u-int-comms", "name": "Lê Hải Yến"}]}
 ```
+## GET /api/interview-setup
 
-## GET /api/campaigns/:id/interview-setup
-
-**Who:** executive. **Success `200`:** `{"setup": { … }}`. **Errors:** `401`, `403`, `404` `not_found`
-(no such campaign). In `empty` mode the lists inside the setup are `[]`.
+**Who:** executive. **Success `200`:** `{"setup": { … }}`. **Errors:** `401`, `403`, `404` `NOT_FOUND`
+(no active campaign). In `empty` mode the lists inside the setup are `[]`.
 
 ```http
-GET /api/campaigns/c-sab-2026/interview-setup
+GET /api/interview-setup
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -74,13 +75,12 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"setup": {"campaignId": "c-sab-2026", "interviewDate": "2026-12-16", "windowStart": "09:00", "windowEnd": "12:00", "slotDuration": 20, "roomIds": ["room-a", "room-b", "room-c"], "interviewers": [{"userId": "u-int-content", "name": "Phạm Minh Đức", "positionIds": ["p-content"], "availability": [{"start": "09:00", "end": "11:00"}]}, {"userId": "u-int-comms", "name": "Đỗ Khánh An", "positionIds": ["p-comms"], "availability": [{"start": "09:00", "end": "12:00"}]}]}}
+{"setup": {"campaignId": "c-2026", "interviewDate": "2026-12-16", "windowStart": "09:00", "windowEnd": "11:00", "slotDuration": 20, "roomIds": ["room-a", "room-b", "room-c"], "interviewers": [{"userId": "u-int-content", "name": "Trần Quốc Bảo", "positionIds": ["p-content"], "availability": [{"start": "09:00", "end": "11:00"}]}, {"userId": "u-int-comms", "name": "Lê Hải Yến", "positionIds": ["p-comms"], "availability": [{"start": "09:00", "end": "11:00"}]}]}}
 ```
-
 A student may not read the setup:
 
 ```http
-GET /api/campaigns/c-sab-2026/interview-setup
+GET /api/interview-setup
 Authorization: Bearer {{token:studentA}}
 ```
 
@@ -88,43 +88,27 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "forbidden", "message": "Only the Executive can read the interview setup."}}
+{"error": {"code": "FORBIDDEN", "message": "Only the Executive can read the interview setup.", "fields": {}, "details": {}}}
 ```
-
-A campaign that does not exist:
-
-```http
-GET /api/campaigns/c-none/interview-setup
-Authorization: Bearer {{token:exec}}
-```
-
-```http
-HTTP/1.1 404 Not Found
-Content-Type: application/json
-
-{"error": {"code": "not_found", "message": "Campaign not found."}}
-```
-
-## PUT /api/campaigns/:id/interview-setup
+## PUT /api/interview-setup
 
 **Who:** executive. Saves the whole setup: the body replaces the stored one. **Body:** the setup
 without `campaignId` and without `interviewers[].name`.
 
 **Success `200`:** `{"setup": { … }}`.
 
-**Errors:** `400` `validation_failed` with one message per field (`slotDuration`, `roomIds`,
-`interviewDate`, `interviewers.0.positionIds`, `interviewers.0.availability.0.end` …); `401`; `403`;
-`404` `not_found`; `409` `campaign_locked` after the schedule is confirmed (BR-14; example in
-`07-after-close.md`).
+**Errors:** `400` `VALIDATION` with one message per field (`slotDuration`, `roomIds`, `interviewDate`,
+`interviewers.0.positionIds`, `interviewers.0.availability.0.end` …); `401`; `403`; `404` `NOT_FOUND`;
+`409` `SCHEDULE_CONFIRMED` after the schedule is confirmed (BR-14; example in `07-after-confirm.md`).
 
 Saving the story setup (no change):
 
 ```http
-PUT /api/campaigns/c-sab-2026/interview-setup
+PUT /api/interview-setup
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"interviewDate": "2026-12-16", "windowStart": "09:00", "windowEnd": "12:00", "slotDuration": 20, "roomIds": ["room-a", "room-b", "room-c"], "interviewers": [{"userId": "u-int-content", "positionIds": ["p-content"], "availability": [{"start": "09:00", "end": "11:00"}]}, {"userId": "u-int-comms", "positionIds": ["p-comms"], "availability": [{"start": "09:00", "end": "12:00"}]}]}
+{"interviewDate": "2026-12-16", "windowStart": "09:00", "windowEnd": "11:00", "slotDuration": 20, "roomIds": ["room-a", "room-b", "room-c"], "interviewers": [{"userId": "u-int-content", "positionIds": ["p-content"], "availability": [{"start": "09:00", "end": "11:00"}]}, {"userId": "u-int-comms", "positionIds": ["p-comms"], "availability": [{"start": "09:00", "end": "11:00"}]}]}
 ```
 
 ```http
@@ -133,32 +117,30 @@ Content-Type: application/json
 
 {"setup": {…}}
 ```
-
 A duration that is not allowed, no room, and an availability that ends before it starts:
 
 ```http
-PUT /api/campaigns/c-sab-2026/interview-setup
+PUT /api/interview-setup
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"interviewDate": "2026-12-16", "windowStart": "09:00", "windowEnd": "12:00", "slotDuration": 25, "roomIds": [], "interviewers": [{"userId": "u-int-content", "positionIds": ["p-content"], "availability": [{"start": "10:00", "end": "09:30"}]}]}
+{"interviewDate": "2026-12-16", "windowStart": "09:00", "windowEnd": "11:00", "slotDuration": 25, "roomIds": [], "interviewers": [{"userId": "u-int-content", "positionIds": ["p-content"], "availability": [{"start": "10:00", "end": "09:30"}]}]}
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "validation_failed", "message": "The interview setup has fields to fix.", "fields": {"slotDuration": "Choose 15, 20 or 30 minutes.", "roomIds": "Select at least one room.", "interviewers.0.availability.0.end": "End time must be after the start time."}}}
+{"error": {"code": "VALIDATION", "message": "The interview setup has fields to fix.", "fields": {"slotDuration": "Choose 15, 20 or 30 minutes.", "roomIds": "Select at least one room.", "interviewers.0.availability.0.end": "End time must be after the start time."}, "details": {}}}
 ```
-
-## GET /api/campaigns/:id/slots
+## GET /api/interview-setup/slots
 
 **Who:** applicant and executive. The club's slots, for the availability choice in the application
-form. **Success `200`:** `{"slots": [ … ]}`; a campaign with no setup answers `{"slots": []}`.
-**Errors:** `401`; `403` for an interviewer; `404` `not_found`.
+form. **Success `200`:** `{"items": [ … ]}`; with no setup it answers `{"items": []}`.
+**Errors:** `401`; `403` for an interviewer.
 
 ```http
-GET /api/campaigns/c-sab-2026/slots
+GET /api/interview-setup/slots
 Authorization: Bearer {{token:studentA}}
 ```
 
@@ -166,13 +148,12 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"slots": [{"id": "s-0900", "start": "2026-12-16T09:00:00+07:00", "end": "2026-12-16T09:20:00+07:00"}, {"id": "s-0920", "start": "2026-12-16T09:20:00+07:00", "end": "2026-12-16T09:40:00+07:00"}, …]}
+{"items": [{"id": "s-0900", "start": "2026-12-16T09:00:00+07:00", "end": "2026-12-16T09:20:00+07:00"}, {"id": "s-0920", "start": "2026-12-16T09:20:00+07:00", "end": "2026-12-16T09:40:00+07:00"}, …]}
 ```
-
 An interviewer does not choose slots here:
 
 ```http
-GET /api/campaigns/c-sab-2026/slots
+GET /api/interview-setup/slots
 Authorization: Bearer {{token:int-comms}}
 ```
 
@@ -180,9 +161,9 @@ Authorization: Bearer {{token:int-comms}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "forbidden", "message": "Only applicants and the Executive can read the slots."}}
+{"error": {"code": "FORBIDDEN", "message": "Only applicants and the Executive can read the slots.", "fields": {}, "details": {}}}
 ```
-
 ## Changes
 
 - 2026-11-25: first version (Hải).
+- 2026-11-25: aligned with `04-applications.md`: paths without a campaign id (`/api/interview-setup`, `/api/interview-setup/slots`), list key `items`, upper-case error codes with `fields` and `details`, six slots (09:00–11:00, 20 minutes), `SCHEDULE_CONFIRMED`.
