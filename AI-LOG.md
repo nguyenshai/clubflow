@@ -132,3 +132,11 @@ Kept: Hải's `index.css` palette as the single base (it sets Bootstrap's own `:
 Changed: the first palette reused the panel border `#dde4ef` for inputs too. The assistant computed its contrast against white as 1.3:1, below the 3:1 WCAG asks for form controls, so a separate input border `#7a869a` (3.7:1) was added. One sentence in the first draft also read "Nothing smaller than 16 px except none" and was rewritten.
 Rejected: drafting `client/src/styles/tokens.css` and the shared components on my branch. `client/` is Hải's base and does not exist yet, so only the guide is committed and I tell Hải.
 By hand: chose the palette, English and the scope (guide only).
+
+## 2026-11-27 — Move the PA#2 prototype to the PA2 branch
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: keep the PA#2 work (from every member's branch) on a branch named `PA2`, and remove it from my PA#3 branch.
+Kept: `origin/hai` and `origin/huy` had no commits missing from `origin/main` (checked with `git log origin/main..origin/<branch>`), so `PA2` points at `origin/main` (3206554) with nothing to merge, and was pushed. On `trung`, removed the PA#2 pages, `css/`, `checks/`, `screenshots/`, `PROTOTYPE.md`, `SELF_ASSESSMENT_REPORT.md`, `docs/pa/` and `assets/cv/` (only the prototype used that CV; the mock has its own). `docs/ui.md` now points to the `PA2` branch for the old palettes.
+Changed: none.
+Rejected: moving `AI-LOG.md` and `brief.md` (PA#3 entries continue in them and the PA#2 entries must stay unedited) and `AGENTS.md` (Hải's file; he rewrites it for PA#3).
+By hand: decided to keep PA#2 on its own branch rather than in a folder.

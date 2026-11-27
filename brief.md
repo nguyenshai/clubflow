@@ -262,3 +262,18 @@ Answers given to the assistant's questions about the outline:
 2. Language: English
 3. Only docs/ui.md now; Trung tells Hải about the tokens file and shared components
 ```
+
+### Task 5: Move the PA#2 prototype to its own branch
+
+#### Prompt #1
+
+```text
+and also clear or move old work from previous PA into somewhere and commit at initial base for PA3
+```
+
+Answer given to the assistant's question about where to move it:
+
+```text
+If you are able to retrieve and merge PA2 work from other members branches then create a new branch called "PA2" and leave it there. Then cleanup current branch for PA3
+```
+

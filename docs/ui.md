@@ -4,11 +4,11 @@ How every React screen looks and behaves, so the parts built by Hải, Trung and
 `FRONTEND.md` (Hải) covers setup, routing and code structure; this file covers only what the user sees.
 Draft by Trung, 27/11/2026. To change something here, message the group first, as with `TEAM-DECISIONS.md`.
 
-`AGENTS.md` still holds the PA#2 rules ("no JavaScript", "no React"). For PA#3 screens, this file and `TEAM-DECISIONS.md` §6 apply instead.
+The PA#2 static prototype (`index.html`, `review.html`, `schedule.html`, `css/`, screenshots) lives on the `PA2` branch and is no longer in the PA#3 tree. `AGENTS.md` still holds the PA#2 rules ("no JavaScript", "no React"); for PA#3 screens, this file and `TEAM-DECISIONS.md` §6 apply instead.
 
 ## 1. Palette
 
-The PA#2 pages used three palettes (`index.css`, `review.css`, `schedule.css`). PA#3 uses one: the `index.css` palette, set once as Bootstrap variables on `:root` in a single tokens file in Hải's client base (proposed: `client/src/styles/tokens.css`). Components use the variables or Bootstrap classes, never raw hex values.
+The PA#2 pages (branch `PA2`) used three palettes (`css/index.css`, `css/review.css`, `css/schedule.css`). PA#3 uses one: the `index.css` palette, set once as Bootstrap variables on `:root` in a single tokens file in Hải's client base (proposed: `client/src/styles/tokens.css`). Components use the variables or Bootstrap classes, never raw hex values.
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
@@ -130,3 +130,4 @@ Mobile first: base styles are for 360 px; wider layouts use Bootstrap's `md` (76
 ## Changes
 
 - 27/11/2026 — first draft (Trung).
+- 27/11/2026 — the PA#2 files moved to the `PA2` branch; references point there (Trung).
