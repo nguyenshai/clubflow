@@ -1,0 +1,36 @@
+/* TEMPORARY stand-in for Hải's client base (decision P7), by Trung. Replace with Hải's file.
+   Palette from docs/ui.md §1, set once on :root, mostly as Bootstrap's own variables. */
+:root {
+  --cf-ink: #1b2140;
+  --cf-page: #f4f6fb;
+  --cf-surface: #ffffff;
+  --cf-muted: #56657b;
+  --cf-accent: #2634c4;
+  --cf-accent-hover: #1c28a3;
+  --cf-accent-tint: #dfe6fb;
+  --cf-border: #dde4ef;
+  --cf-input-border: #7a869a;
+
+  --cf-neutral-fg: #334155;
+  --cf-neutral-bg: #f1f5f9;
+  --cf-pending-fg: #775700;
+  --cf-pending-bg: #fff4d6;
+  --cf-info-fg: #2634c4;
+  --cf-info-bg: #dfe6fb;
+  --cf-success-fg: #176344;
+  --cf-success-bg: #e8f5ef;
+  --cf-danger-fg: #9b2639;
+  --cf-danger-bg: #fbecee;
+
+  --bs-body-color: var(--cf-ink);
+  --bs-body-bg: var(--cf-page);
+  --bs-primary: var(--cf-accent);
+  --bs-primary-rgb: 38, 52, 196;
+  --bs-link-color: var(--cf-accent);
+  --bs-link-color-rgb: 38, 52, 196;
+  --bs-link-hover-color: var(--cf-accent-hover);
+  --bs-link-hover-color-rgb: 28, 40, 163;
+  --bs-border-color: var(--cf-border);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.5;
+}
