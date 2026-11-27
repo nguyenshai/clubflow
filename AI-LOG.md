@@ -96,3 +96,55 @@ Kept: The two-column desktop structure (sidebar menu + main workspace), the glob
 Changed: Initially the top bar used a plain div instead of a semantic navbar element, the search/filter toolbar used `.visually-hidden` on its two `<label>` tags, and `css/schedule.css` used `!important` on `.tr-conflict` and `#f59e0b` with white text (which failed the 4.5:1 contrast check). Caught by reviewing against `AGENTS.md` ("Never use !important", "Every input has a visible <label>", "at least 4.5:1 contrast"), I asked to replace the top bar with `<nav class="navbar navbar-expand">`, make all `<label>` elements visibly styled above their inputs, replace `!important` with a higher-specificity `.roster-table > tbody > tr.tr-conflict > td` selector, and darken the amber/warning colors (`#b45309`, `#92400e`) to exceed 4.5:1 contrast.
 Rejected: Using fixed pixel widths for the sidebar or main content (used responsive Bootstrap grid `col-12 col-md-3 col-xl-2` and `col-12 col-md-9 col-xl-10`); template footer text.
 By hand: Verified all 8 applicant rows map to the exact personas in the brief (Nguyễn Minh Anh, Lê Thu Hà, Trần Gia Huy, Phạm Quốc Bảo, Nguyễn Công Hoàng Đình Bảo, Vũ Mai Linh, Bùi Quang Huy, Hoàng Thảo Vy); confirmed that both conflict rows (Lê Thu Hà and Trần Gia Huy) accurately reflect the 09:20–09:40 overlap with panelist ThS. Phan Thanh Hà.
+
+---
+
+# PA#3 — Trung
+
+## 2026-11-24 — Applications contract (docs/api/04-applications.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: write the contract for every applications endpoint used by C5–C7 (apply with a PDF CV, my applications, review list with stats/search/filter/sort/pagination, CSV export, detail with CV, internal note, Shortlist/Reject, duplicate → 409 with the old id, closed campaign → 409), following the team decisions P1–P10.
+Kept: the three role views (ApplicantView without `note`, ListItem, ExecView), field limits copied from the brief (PDF ≤ 5242880 bytes, statement ≤ 300 words), 9 endpoints, and 26 examples written for contract-check (`{{token:…}}`, `…` for values that vary, curl blocks for multipart uploads, generated 6 MB and PNG files for the "too large" and "not a PDF" cases).
+Changed: the first draft put the apply (POST) examples at the top of the file. contract-check sends the examples top to bottom to one mock, so the new application A13 would have existed before the list examples, and their stated counts (12 applications, 5 submitted) would have been wrong. Caught by re-reading the example order against the contract-check README. Moved the POST section after the list, review and "my applications" sections. Also added a second decision example that shortlists A02 after checking that A02 was still `submitted`, because Huy's 05-schedule examples need both A01 and A02 shortlisted.
+Rejected: adding my rows straight into docs/api/README.md (Hải owns that file and had not pushed it yet). The rows were sent to him as a separate snippet instead.
+By hand: agreed the team decisions P1–P10 with the team and answered the assistant's questions (README rows, git identity, push).
+
+## 2026-11-24 — Applications mock routes and data (mock/routes/applications.mjs)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the mock handlers for every endpoint in 04-applications.md, the 12 seed applications from decision P9 and tests, using Node built-in modules only, before Hải's mock/server.mjs exists.
+Kept: one handler per endpoint in the route shape of decision P6; three views (applicant view without `note` and with unpublished results hidden, list item, executive view); every count computed from `ctx.list(...)`, so MOCK_MODE=empty answers `[]` and `0`; search that ignores Vietnamese diacritics ("nguyen hoang" finds Nguyễn Hoàng Long); CSV with a UTF-8 BOM for Excel; 29 node:test tests in mock/tests/.
+Changed: (1) The plan's test command `node --test mock/tests/` fails on Node 24 ("Cannot find module …\mock\tests"), because Node 24 takes file globs, not folders. Changed it to `node --test "mock/tests/*.test.mjs"`. (2) The first run failed the export test: the CSV uses `\r\n` line ends (RFC 4180) but the test split lines on `\n`. The handler was right; the test was changed to split on `\r?\n`.
+Rejected: waiting for Hải's server before checking the contract. Instead the assistant extracted contract-check.mjs from its PDF, ran it against a throwaway server built to decision P6 (not committed), and got 27/27 examples answered as written, 0 FAIL, no value notes. Empty and error modes were checked with curl (empty: items [] and all stats 0; error: 500 with the agreed error shape).
+By hand: chose to let the assistant write the handlers before Hải's server exists, and to push to origin/trung.
+
+## 2026-11-24 — Client helpers for the applications screens (client/src/features/applications/)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the parts of the C5–C7 front end that do not need Hải's React foundation yet: form validation with the contract's limits, the review-list URL state, and the API calls.
+Kept: `validation.js` (countWords, validateCv with the 5242880-byte limit, validateApplication with one message per field, using the same wording as the mock); `reviewQuery.js` (filters, sort and page kept in the URL so they survive closing the drawer, Back and reload; invalid values fall back to the defaults; the API query never carries `open`); `api.js` (one function per endpoint, built on `apiFetch` from decision P7). 18 node:test tests, watched failing (module not found) before the code was written, then passing.
+Changed: the plan put the path builders in `api.js`. They moved to `reviewQuery.js`, so they can be tested without `apiFetch`, which does not exist yet. `api.js` re-exports them.
+Rejected: none so far.
+By hand: none yet. `api.js` cannot run until Hải's `client/src/api/client.js` lands, and it will be checked then.
+
+## 2026-11-27 — Shared UI guide (docs/ui.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: a description of the current PA#2 style, then a UI guide so Hải, Huy and I build the PA#3 screens with one look: palette, type, app shell, shared components, loading/error/empty states, responsive rules, and a checklist before merging.
+Kept: Hải's `index.css` palette as the single base (it sets Bootstrap's own `:root` variables); one `StatusBadge` tone table that covers every status in TEAM-DECISIONS §3, with each text/background pair checked by calculation (all ≥ 6.1:1); a table of the error states (400 fields under inputs, 401 to login, 403/404 alerts, 409 keeps the form); the 360/768/1280 checklist.
+Changed: the first palette reused the panel border `#dde4ef` for inputs too. The assistant computed its contrast against white as 1.3:1, below the 3:1 WCAG asks for form controls, so a separate input border `#7a869a` (3.7:1) was added. One sentence in the first draft also read "Nothing smaller than 16 px except none" and was rewritten.
+Rejected: drafting `client/src/styles/tokens.css` and the shared components on my branch. `client/` is Hải's base and does not exist yet, so only the guide is committed and I tell Hải.
+By hand: chose the palette, English and the scope (guide only).
+
+## 2026-11-27 — Move the PA#2 prototype to the PA2 branch
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: keep the PA#2 work (from every member's branch) on a branch named `PA2`, and remove it from my PA#3 branch.
+Kept: `origin/hai` and `origin/huy` had no commits missing from `origin/main` (checked with `git log origin/main..origin/<branch>`), so `PA2` points at `origin/main` (3206554) with nothing to merge, and was pushed. On `trung`, removed the PA#2 pages, `css/`, `checks/`, `screenshots/`, `PROTOTYPE.md`, `SELF_ASSESSMENT_REPORT.md`, `docs/pa/` and `assets/cv/` (only the prototype used that CV; the mock has its own). `docs/ui.md` now points to the `PA2` branch for the old palettes.
+Changed: none.
+Rejected: moving `AI-LOG.md` and `brief.md` (PA#3 entries continue in them and the PA#2 entries must stay unedited) and `AGENTS.md` (Hải's file; he rewrites it for PA#3).
+By hand: decided to keep PA#2 on its own branch rather than in a folder.
+
+## 2026-11-27 — Repository structure for PA#3 (docs/structure.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: look for PA#3 documentation on the other branches, then design the base folder structure for the whole team and create the folders locally.
+Kept: a tree with an owner for every file, built from the rubric's hand-in list, decisions P6 (mock) and P7 (client base) and TEAM-DECISIONS; rules for feature folders and route arrays; the empty folders created on my machine only (git does not track empty folders).
+Changed: none in the file. The search itself found that `origin/hai` and `origin/huy` hold no PA#3 documentation yet (only PA#2 files), so there was nothing to copy.
+Rejected: none.
+By hand: while reading the rubric for the structure, found four problems for the team, listed under "Open items" in docs/structure.md: the PA#2 prompts still in brief.md (the rubric says the PA#3 brief replaces it), the AI-LOG headings (`## PA#3` with one `###` per member), the PA#2 AGENTS.md, and no .gitignore.
