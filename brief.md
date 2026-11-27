@@ -231,6 +231,7 @@ P1–P10: "Make this the final decisions for these problem, they all agreed"
 README rows: send the rows to Hải as a snippet, do not edit his README
 Git identity: "Châu Vũ Trung" with the student e-mail, for this repository only
 Next steps: write the mock handlers with their own tests after the contract; the assistant pushes to origin/trung
+```
 
 ### Task 2: Applications mock routes and data
 
@@ -239,3 +240,25 @@ No new prompt: the assistant continued from "conduct my tasks, step by step" (Ta
 ### Task 3: Client helpers (validation, review URL state, API calls)
 
 No new prompt: continued from the Task 1 request with the plan's Task 3.
+
+### Task 4: Shared UI guide (docs/ui.md)
+
+#### Prompt #1
+
+```text
+alright, C6 and C7 first. But first what is the current web style?
+```
+
+#### Prompt #2
+
+```text
+create a docs/ui.md plan to unify and inform other member work about creating a UI. Plan out here first
+```
+
+Answers given to the assistant's questions about the outline:
+
+```text
+1. Palette: your suggestion (Hải's index.css palette as the base)
+2. Language: English
+3. Only docs/ui.md now; Trung tells Hải about the tokens file and shared components
+```

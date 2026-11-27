@@ -124,3 +124,11 @@ Kept: `validation.js` (countWords, validateCv with the 5242880-byte limit, valid
 Changed: the plan put the path builders in `api.js`. They moved to `reviewQuery.js`, so they can be tested without `apiFetch`, which does not exist yet. `api.js` re-exports them.
 Rejected: none so far.
 By hand: none yet. `api.js` cannot run until Hải's `client/src/api/client.js` lands, and it will be checked then.
+
+## 2026-11-27 — Shared UI guide (docs/ui.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: a description of the current PA#2 style, then a UI guide so Hải, Huy and I build the PA#3 screens with one look: palette, type, app shell, shared components, loading/error/empty states, responsive rules, and a checklist before merging.
+Kept: Hải's `index.css` palette as the single base (it sets Bootstrap's own `:root` variables); one `StatusBadge` tone table that covers every status in TEAM-DECISIONS §3, with each text/background pair checked by calculation (all ≥ 6.1:1); a table of the error states (400 fields under inputs, 401 to login, 403/404 alerts, 409 keeps the form); the 360/768/1280 checklist.
+Changed: the first palette reused the panel border `#dde4ef` for inputs too. The assistant computed its contrast against white as 1.3:1, below the 3:1 WCAG asks for form controls, so a separate input border `#7a869a` (3.7:1) was added. One sentence in the first draft also read "Nothing smaller than 16 px except none" and was rewritten.
+Rejected: drafting `client/src/styles/tokens.css` and the shared components on my branch. `client/` is Hải's base and does not exist yet, so only the guide is committed and I tell Hải.
+By hand: chose the palette, English and the scope (guide only).
