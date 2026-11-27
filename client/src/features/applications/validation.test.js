@@ -38,6 +38,10 @@ test('validateApplication flags 301-word statement', () => {
   assert.deepEqual(validateApplication({ ...valid, statement: words(300) }), {});
 });
 
+test('validateApplication accepts exactly 300 words separated only by line breaks', () => {
+  assert.deepEqual(validateApplication({ ...valid, statement: Array.from({ length: 300 }, (_, i) => `w${i}`).join('\n') }), {});
+});
+
 test('validateApplication flags studentId not 8 digits and empty availability', () => {
   const errors = validateApplication({ ...valid, studentId: '1234567', availability: [] });
   assert.deepEqual(Object.keys(errors).sort(), ['availability', 'studentId']);
