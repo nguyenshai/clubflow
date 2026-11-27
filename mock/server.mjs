@@ -1,100 +1,115 @@
-// TEMPORARY stand-in for Hải's mock server (decision P6), written by Trung so the C6/C7 screens can run
-// before Hải's base lands. Replace this file with Hải's; do not build on it.
-//
-//   node mock/server.mjs                 PORT (default 3001), MOCK_MODE = normal | slow | error | empty
-//   MOCK_SCHEDULE=confirmed              local check of the read-only (409 SCHEDULE_CONFIRMED) state
-//
-// Server contract (P6): every mock/routes/*.mjs exports `routes = [{ method, path, roles, handler(ctx) }]`,
-// ctx = { params, query, body, form, user, db, mode, list }. The server answers 401/403/404 itself,
-// delays every request, and in `empty` mode replaces every array in a JSON answer with [].
+// ClubFlow mock API: `node mock/server.mjs` (Node 18+, built-in modules only, no npm install).
+//   PORT       port to listen on (default 3001)
+//   MOCK_MODE  normal (answers after ~150 ms) | slow (2 s) | error (500 for everything except sign-in) | empty (every list is [])
+// Routes live in mock/routes/*.mjs; each module exports `routes`:
+//   { method, path, roles?, forbiddenMessage?, handler(ctx) -> { status, body, headers? } }
+// `roles` left out means public. The server checks the token (401) and the role (403) before a handler runs.
+// ctx = { params, query, body, form, user, db, mode, list }.
 import http from 'node:http';
 import fs from 'node:fs';
-import { freshDb, users, findRoute } from './tests/helpers.mjs';
+import { freshDb } from './lib/db.mjs';
+import { findRoute } from './lib/router.mjs';
+import { error, forbidden, notFound, serverError, unauthenticated, invalid } from './lib/errors.mjs';
 
 const PORT = Number(process.env.PORT) || 3001;
-const MODE = ['normal', 'slow', 'error', 'empty'].includes(process.env.MOCK_MODE) ? process.env.MOCK_MODE : 'normal';
-const DELAY = { normal: 150, slow: 2000, error: 150, empty: 150 }[MODE];
-const MAX_BODY = 10 * 1024 * 1024;
+const MODES = ['normal', 'slow', 'error', 'empty'];
+const MODE = MODES.includes(process.env.MOCK_MODE) ? process.env.MOCK_MODE : 'normal';
+const DELAY = MODE === 'slow' ? 2000 : 150;
 
-const routes = [];
-for (const file of fs.readdirSync(new URL('./routes/', import.meta.url)).filter((f) => f.endsWith('.mjs')).sort()) {
-  routes.push(...(await import(new URL(`./routes/${file}`, import.meta.url))).routes);
+const db = freshDb(); // starts over when the mock restarts
+
+async function loadRoutes() {
+  const dir = new URL('./routes/', import.meta.url);
+  const all = [];
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).sort()) {
+    const mod = await import(new URL(file, dir));
+    all.push(...(mod.routes ?? []));
+  }
+  return all;
+}
+const routes = await loadRoutes();
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
 }
 
-const db = freshDb();
-db.users = Object.values(users);
-if (process.env.MOCK_SCHEDULE === 'confirmed') db.schedule = { status: 'confirmed' };
-const tokens = new Map(db.users.map((u) => [`token-${u.id}`, u]));
-
-const errorBody = (code, message, fields = {}, details = {}) => ({ error: { code, message, fields, details } });
-const emptyArrays = (v) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, emptyArrays(x)])) : v);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function send(res, status, body, headers = {}) {
-  if (Buffer.isBuffer(body) || typeof body === 'string') {
-    res.writeHead(status, headers);
-    res.end(body);
-    return;
-  }
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...headers });
-  res.end(JSON.stringify(body));
-}
-
-async function readBody(req) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > MAX_BODY) return null;
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
-}
-
-async function handle(req, res) {
-  const url = new URL(req.url, 'http://localhost');
-  await sleep(DELAY);
-  if (MODE === 'error' && !(req.method === 'POST' && url.pathname === '/api/auth/login')) {
-    return send(res, 500, errorBody('SERVER_ERROR', 'Something went wrong on the server.'));
-  }
-  const found = findRoute(routes, req.method, url.pathname);
-  if (!found) return send(res, 404, errorBody('NOT_FOUND', 'No such endpoint.'));
-  const { route, params } = found;
-
-  const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
-  const user = tokens.get(token) ?? null;
-  if (route.roles?.length) {
-    if (!user) return send(res, 401, errorBody('UNAUTHENTICATED', 'Sign in to continue.'));
-    if (!route.roles.includes(user.role)) return send(res, 403, errorBody('FORBIDDEN', "You don't have access to this."));
-  }
-
-  const raw = await readBody(req);
-  if (raw === null) return send(res, 400, errorBody('VALIDATION', 'The request body is larger than 10 MB.'));
+/** JSON -> body, multipart/form-data -> form (a FormData), anything else -> neither. */
+async function parseBody(req, buf) {
   const type = req.headers['content-type'] ?? '';
-  let body = null;
-  let form = null;
-  if (raw.length && type.includes('application/json')) {
-    try {
-      body = JSON.parse(raw.toString('utf8'));
-    } catch {
-      return send(res, 400, errorBody('VALIDATION', 'The body is not valid JSON.'));
+  if (buf.length === 0) return { body: null, form: null };
+  try {
+    if (type.includes('application/json')) return { body: JSON.parse(buf.toString('utf8')), form: null };
+    if (type.includes('multipart/form-data')) {
+      return { body: null, form: await new Response(buf, { headers: { 'content-type': type } }).formData() };
     }
-  } else if (raw.length && type.includes('multipart/form-data')) {
-    form = await new Request(url, { method: 'POST', headers: { 'content-type': type }, body: raw }).formData();
+  } catch {
+    return { bad: true };
   }
-
-  const ctx = { params, query: Object.fromEntries(url.searchParams), body, form, user, db, mode: MODE, list: (arr) => (MODE === 'empty' ? [] : arr) };
-  const out = await route.handler(ctx);
-  const isJson = !Buffer.isBuffer(out.body) && typeof out.body !== 'string';
-  send(res, out.status, MODE === 'empty' && isJson ? emptyArrays(out.body) : out.body, out.headers);
+  return { body: null, form: null };
 }
 
-http
-  .createServer((req, res) => {
-    res.on('finish', () => console.log(`${req.method} ${req.url.split('?')[0]} ${res.statusCode}`));
-    handle(req, res).catch((e) => {
-      console.error(e);
-      if (!res.headersSent) send(res, 500, errorBody('SERVER_ERROR', 'Something went wrong on the server.'));
-    });
-  })
-  .listen(PORT, () => console.log(`ClubFlow mock (TEMPORARY, Trung) on http://localhost:${PORT} · MOCK_MODE=${MODE}`));
+function whoIs(req) {
+  const header = req.headers.authorization ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const u = token.startsWith('token-') ? db.users.find((x) => `token-${x.id}` === token) : null;
+  return u ? { id: u.id, name: u.name, role: u.role } : null;
+}
+
+async function answer(req, url) {
+  const method = req.method;
+  const isLogin = method === 'POST' && url.pathname === '/api/auth/login';
+  if (MODE === 'error' && !isLogin) return serverError();
+  const found = findRoute(routes, method, url.pathname);
+  if (!found) return notFound('No such endpoint.');
+  const { route, params } = found;
+  const user = whoIs(req);
+  if (route.roles) {
+    if (!user) return unauthenticated();
+    if (!route.roles.includes(user.role)) return forbidden(route.forbiddenMessage);
+  }
+  const buf = await readBody(req);
+  const parsed = await parseBody(req, buf);
+  if (parsed.bad) return invalid({}, 'The request body could not be read.');
+  const ctx = {
+    params,
+    query: Object.fromEntries(url.searchParams),
+    body: parsed.body,
+    form: parsed.form,
+    user,
+    db,
+    mode: MODE,
+    list: (arr) => (MODE === 'empty' ? [] : arr),
+  };
+  return route.handler(ctx);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  let result;
+  try {
+    await sleep(DELAY);
+    result = await answer(req, url);
+  } catch (err) {
+    console.error(err);
+    result = serverError();
+  }
+  const headers = { 'Cache-Control': 'no-store', ...(result.headers ?? {}) };
+  let payload = result.body;
+  if (payload === undefined || payload === null) payload = Buffer.alloc(0);
+  else if (!Buffer.isBuffer(payload)) {
+    payload = Buffer.from(JSON.stringify(payload));
+    headers['Content-Type'] ??= 'application/json; charset=utf-8';
+  }
+  res.writeHead(result.status, headers);
+  res.end(payload);
+  console.log(`${req.method} ${req.url} ${result.status}`);
+});
+
+server.listen(PORT, () => console.log(`ClubFlow mock on http://localhost:${PORT} (mode: ${MODE})`));

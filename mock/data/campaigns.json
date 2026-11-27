@@ -1,0 +1,60 @@
+[
+  {
+    "id": "c-2026",
+    "name": "SAB Recruitment 2026",
+    "club": "Student Activities Board (SAB)",
+    "description": "Join our student community and help organize creative campus events, lead impactful multimedia storytelling, and foster campus life across university cohorts.",
+    "instructions": "Submit one application per position. Attach your CV as a PDF (at most 5 MB), write a motivation statement of at most 300 words, and choose the interview times you are free.",
+    "status": "open",
+    "opensAt": "2026-11-16T00:00:00+07:00",
+    "closesAt": "2026-12-14T23:59:00+07:00",
+    "departments": [
+      {
+        "id": "d-media",
+        "name": "Media & Communications",
+        "positions": [
+          {
+            "id": "p-content",
+            "title": "Content",
+            "quota": 3,
+            "description": "Write engaging social media posts, press copy, and thematic campaign narratives.",
+            "requirements": "Strong copywriting skills, familiarity with university channels, creative storytelling."
+          },
+          {
+            "id": "p-comms",
+            "title": "Communications",
+            "quota": 2,
+            "description": "Run the club's announcements and partner communication.",
+            "requirements": "Clear writing, reliable follow-up, comfortable speaking in public."
+          }
+        ]
+      },
+      {
+        "id": "d-events",
+        "name": "Logistics & Events",
+        "positions": [
+          {
+            "id": "p-events",
+            "title": "Event Operations",
+            "quota": 5,
+            "description": "Support on-ground logistics, venue booking coordination, and stage management during events.",
+            "requirements": "Teamwork, problem-solving under pressure, on-site event coordination experience."
+          }
+        ]
+      },
+      {
+        "id": "d-creative",
+        "name": "Creative Arts",
+        "positions": [
+          {
+            "id": "p-design",
+            "title": "Design & Media",
+            "quota": 2,
+            "description": "Produce poster designs, stage visuals, digital flyers, and event photography.",
+            "requirements": "Proficiency in Canva or Adobe Creative Suite, basic photography, a visual design portfolio."
+          }
+        ]
+      }
+    ]
+  }
+]
