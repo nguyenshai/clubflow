@@ -1,6 +1,6 @@
 // Interview setup (docs/api/03-interview-setup.md): rooms, interviewers, one setup for the active campaign, the slots.
 import { error, invalid, notFound } from '../lib/errors.mjs';
-import { toMinutes } from '../lib/db.mjs';
+import { slotsOf, toMinutes } from '../lib/db.mjs';
 
 const EXEC = ['executive'];
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -70,8 +70,8 @@ function validate(db, body) {
 }
 
 function getSetup(ctx) {
-  if (!ctx.db.campaign.id || !ctx.db.setup) return notFound('No interview setup yet.');
-  return { status: 200, body: { setup: view(ctx, ctx.db.setup) } };
+  if (!ctx.db.campaign.id || !ctx.db.activeSetup) return notFound('No interview setup yet.');
+  return { status: 200, body: { setup: view(ctx, ctx.db.activeSetup) } };
 }
 
 function putSetup(ctx) {
@@ -81,6 +81,14 @@ function putSetup(ctx) {
   const body = ctx.body && typeof ctx.body === 'object' ? ctx.body : {};
   const fields = validate(db, body);
   if (Object.keys(fields).length) return invalid(fields, 'The interview setup has fields to fix.');
+  // Slot ids come from the window and the duration: a change may not drop a slot that an application chose.
+  const kept = new Set(slotsOf(body).map((s) => s.id));
+  const lost = [...new Set(db.applications.filter((a) => a.campaignId === db.campaign.id).flatMap((a) => a.availability ?? []))]
+    .filter((id) => !kept.has(id))
+    .sort();
+  if (lost.length) {
+    return error(409, 'SLOTS_IN_USE', 'Applicants already chose interview times that this change would remove. Keep the window and slot duration that include them.', {}, { slotIds: lost });
+  }
   db.setup = {
     campaignId: db.campaign.id,
     interviewDate: body.interviewDate,

@@ -167,6 +167,21 @@ function detail(ctx) {
   return { status: 200, body: { application: execView(ctx.db, app) } };
 }
 
+/**
+ * Content-Disposition for any file name (RFC 6266): an ASCII `filename` for old clients and the real name,
+ * UTF-8 encoded, in `filename*`. Quotes and line breaks are dropped, so the header is always valid.
+ */
+export function inlineDisposition(name) {
+  const clean = String(name || 'cv.pdf').replace(/[\r\n"]/g, ' ').replace(/\s+/g, ' ').trim() || 'cv.pdf';
+  const ascii = clean
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // Nguyễn → Nguyen
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .replace(/[^\x20-\x7e]|\\/g, '_');
+  return `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(clean)}`;
+}
+
 function cv(ctx) {
   const app = ctx.db.applications.find((a) => a.id === ctx.params.id);
   if (!app) return notFound();
@@ -178,7 +193,7 @@ function cv(ctx) {
   if (!allowed) return forbidden();
   return {
     status: 200,
-    headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${app.cv.fileName}"` },
+    headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': inlineDisposition(app.cv.fileName) },
     body: fs.readFileSync(SAMPLE_CV),
   };
 }

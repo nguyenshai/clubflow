@@ -139,6 +139,8 @@ function save(ctx) {
   if (db.schedule?.status === 'confirmed') return error(409, 'SCHEDULE_CONFIRMED', 'The schedule is confirmed: the campaign is read-only.');
   const body = ctx.body && typeof ctx.body === 'object' ? ctx.body : {};
   const fields = checkShape(body);
+  // The body replaces the stored campaign, so departments must be sent ([] clears them).
+  if (body.departments === undefined) fields.departments = 'Send the departments ([] for none).';
   // An open or closed campaign must still pass the publish checks (BR-01).
   if (c.status !== 'draft') Object.assign(fields, checkComplete(body));
   if (Object.keys(fields).length) return invalid(fields);
@@ -148,6 +150,10 @@ function save(ctx) {
     for (const p of d.positions) {
       if (!kept.has(p.id) && db.applications.some((a) => a.positionId === p.id)) {
         return error(409, 'POSITION_IN_USE', `${p.title} already has applications, so it cannot be removed.`);
+      }
+      // A position an interviewer is assigned to in the interview setup cannot be removed either.
+      if (!kept.has(p.id) && db.activeSetup?.campaignId === c.id && db.activeSetup.interviewers.some((i) => i.positionIds.includes(p.id))) {
+        return error(409, 'POSITION_IN_USE', `${p.title} is assigned to an interviewer in the interview setup, so it cannot be removed.`);
       }
     }
   }
@@ -162,6 +168,10 @@ function publish(ctx) {
   if (c.status !== 'draft') return error(409, 'CAMPAIGN_NOT_DRAFT', 'Only a draft can be published.');
   const fields = { ...checkShape(c), ...checkComplete(c) };
   if (Object.keys(fields).length) return invalid(fields, 'The campaign cannot be published yet.');
+  // One campaign at a time: the open one must be closed first. Checked after the fields, so the
+  // Executive learns what to fix in the draft even while the other campaign is still open.
+  const open = db.campaigns.find((o) => o.status === 'open');
+  if (open) return error(409, 'CAMPAIGN_ALREADY_OPEN', `${open.name} is still open. Close it before publishing another campaign.`, {}, { campaignId: open.id });
   c.status = 'open';
   return { status: 200, body: { campaign: view(ctx, c) } };
 }

@@ -109,7 +109,15 @@ const server = http.createServer(async (req, res) => {
     payload = Buffer.from(JSON.stringify(payload));
     headers['Content-Type'] ??= 'application/json; charset=utf-8';
   }
-  res.writeHead(result.status, headers);
+  try {
+    res.writeHead(result.status, headers);
+  } catch (err) {
+    // A header Node refuses (e.g. a character it cannot send) must not stop the mock for everyone.
+    console.error(err);
+    result = serverError();
+    payload = Buffer.from(JSON.stringify(result.body));
+    res.writeHead(result.status, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' });
+  }
   res.end(payload);
   console.log(`${req.method} ${req.url} ${result.status}`);
 });
