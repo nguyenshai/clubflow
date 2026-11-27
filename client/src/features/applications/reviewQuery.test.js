@@ -37,3 +37,10 @@ test('withParams changes some params and keeps the others, including open', () =
   assert.equal(withParams(current, { open: null }).toString(), 'q=an&page=3');
   assert.equal(withParams(current, { status: 'submitted', page: null }).toString(), 'q=an&open=A01&status=submitted');
 });
+
+test('withQuery drops values equal to the defaults and keeps open', async () => {
+  const { withQuery } = await import('./reviewQuery.js');
+  const cur = new URLSearchParams('q=long&page=3&open=A01');
+  assert.equal(withQuery(cur, { sort: 'submittedAt', order: 'desc', page: '1' }).toString(), 'q=long&open=A01');
+  assert.equal(withQuery(cur, { status: 'shortlisted', page: null }).toString(), 'q=long&open=A01&status=shortlisted');
+});

@@ -164,3 +164,19 @@ Kept: one flow doc per screen (routes, flow, layout per width, requests, the tex
 Changed: (1) the sub-agent showed availability as slot ids until Hải's slots contract exists, instead of times. (2) Several Figma frames came out wrong at first and were fixed after checking them: table cells clipped (fixed height), filters wrapping one per line, the textarea showing the search placeholder, the states panels stuck at 10 px tall, and the C6 detail title row too wide at 360. (3) A scan for repeated hand-built parts added 12 components (PageHeader, TableHeader, Pagination, DetailRow, InfoBlock, ProgressStep, Alert, DataState Loading/Empty, ConfirmPrompt, FieldError, SkipLink) and swapped 29 parts in the frames for instances.
 Rejected: a Panel component (each panel holds different content, which a Figma component cannot take), kept as a frame style.
 By hand: approved the flow; decided that under 1200 px the C7 detail replaces the list with "← Back to list" (docs/ui.md §6 changed to match the flow doc).
+
+## 2026-11-27 — Temporary client base and mock server (TEMPORARY, replace with Hải's)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: a way to run C6/C7 before Hải's base exists; I chose to commit a temporary base on `trung`.
+Kept: files at the paths of decision P7 / docs/structure.md, each starting with "TEMPORARY stand-in for Hải's client base": `client/package.json` (React 18, React Router 6, Bootstrap 5.3.3, react-hook-form, Vite 5), `vite.config.js` (`/api` proxy for dev and preview), `src/api/client.js` (apiFetch + ApiError), `src/auth/` (AuthContext, LoginPage), `src/hooks/` (useApi, usePageTitle, useDebouncedValue), `src/lib/format.js` (+ test), `src/components/` (AppShell, PageHeader, Panel, StatCard, StatusBadge, DataState, Field, ConfirmButton), `src/routes/` (RequireRole, NotAllowed, NotFound), `src/styles/` (tokens from docs/ui.md, base). `mock/server.mjs` follows P6 (401/403/404, 4 modes, 10 MB limit, one log line per request) and loads every `mock/routes/*.mjs`. `.gitignore` has `node_modules/` only.
+Changed: sign-in does not call `/api/auth/login`: Hải's `01-auth.md` is not committed, and TEAM-DECISIONS §2.1 forbids calling an endpoint before its contract. It checks the demo accounts locally and builds the mock token `token-<user id>`.
+Rejected: a first smoke test that ended by killing every `node.exe` (blocked as too broad); the server was run as a background task and stopped by id instead.
+By hand: chose the temporary base over waiting; Hải replaces these files when his base lands.
+
+## 2026-11-27 — C6 My applications and C7 Application review (client/src/features/applications/)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the React screens for C6 and C7 following docs/flows/, docs/ui.md and the Figma preview, after a plan I approved.
+Kept: `routes.jsx` (/my/applications, /my/applications/:id, /review); C6 list of cards and detail (application, progress, interview, result; 404 for someone else's; "View my CV" opens the PDF in a new tab); C7 stats, search (300 ms, aborts the old request), status and sort filters, table that becomes cards below 768 px, pagination and rows per page, CSV export, "Continue to Interview Scheduling" enabled once one application is shortlisted; drawer beside the list from 1200 px and in its place below, with CV preview, note (n / 1000, 400 under the field, 409 → read-only, typed text kept), Reject behind a confirm and Shortlist Candidate; Esc and Close keep the filters and return focus to the row. Pure helpers `progress.js`, `labels.js` and `withQuery` in `reviewQuery.js`, each test watched failing first; 33 client tests pass; `vite build` passes.
+Changed: the Position filter is left out until Hải's campaigns contract lists the positions (the `position` URL parameter still works); availability shows slot ids for the same reason.
+Rejected: none.
+By hand: not yet checked in a browser — the 4 mock modes, 3 widths and keyboard pass are still to do.
