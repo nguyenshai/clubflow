@@ -1,6 +1,7 @@
 // ClubFlow mock API: `node mock/server.mjs` (Node 18+, built-in modules only, no npm install).
 //   PORT       port to listen on (default 3001)
 //   MOCK_MODE  normal (answers after ~150 ms) | slow (2 s) | error (500 for everything except sign-in) | empty (every list is [])
+//   MOCK_SCHEDULE=confirmed  start with the schedule confirmed, to check the read-only state (409 SCHEDULE_CONFIRMED, BR-14)
 // Routes live in mock/routes/*.mjs; each module exports `routes`:
 //   { method, path, roles?, forbiddenMessage?, handler(ctx) -> { status, body, headers? } }
 // `roles` left out means public. The server checks the token (401) and the role (403) before a handler runs.
@@ -17,6 +18,7 @@ const MODE = MODES.includes(process.env.MOCK_MODE) ? process.env.MOCK_MODE : 'no
 const DELAY = MODE === 'slow' ? 2000 : 150;
 
 const db = freshDb(); // starts over when the mock restarts
+if (process.env.MOCK_SCHEDULE === 'confirmed') db.schedule = { status: 'confirmed' };
 
 async function loadRoutes() {
   const dir = new URL('./routes/', import.meta.url);
