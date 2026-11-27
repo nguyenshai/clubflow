@@ -1,10 +1,10 @@
 // End-to-end mock tests for the C5 Apply screen: the requests the screen sends, built with the client's own
 // helpers (apply.js), against a freshly started mock/server.mjs. So client and mock cannot drift apart.
-// Run: node --test "mock/tests/*.test.mjs"
+// Follows docs/flows/c5-apply.md. Run: node --test "mock/tests/**/*.test.mjs"
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startMock, client, assertError } from './http.mjs';
-import { findPosition, slotLabel, slotDay, existingApplicationId, toApplicationFormData } from '../../client/src/features/applications/apply.js';
+import { startMock, client, assertError } from '../../lib/testing-http.mjs';
+import { findPosition, slotLabel, slotDay, existingApplicationId, toApplicationFormData } from '../../../client/src/features/applications/apply.js';
 
 const cv = new File([Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(2000, 0x20)])], 'student-a-cv.pdf', { type: 'application/pdf' });
 const form = (positionId, extra = {}) => toApplicationFormData({
@@ -95,5 +95,38 @@ describe('error mode', () => {
 
   test('submit is 500 SERVER_ERROR in the agreed shape', async () => {
     assertError(await req('/api/applications', { as: 'studentA', method: 'POST', body: form('p-events') }), 500, 'SERVER_ERROR');
+  });
+});
+
+describe('slow mode', () => {
+  let mock;
+  let req;
+  before(async () => { mock = await startMock({ MOCK_MODE: 'slow' }); req = client(mock.base); });
+  after(() => mock.stop());
+
+  test('the form data takes about 2 s, long enough to see "Loading the application form…"', async () => {
+    const t = Date.now();
+    const [current, slots] = await Promise.all([req('/api/campaigns/current'), req('/api/interview-setup/slots', { as: 'studentA' })]);
+    assert.equal(current.status, 200);
+    assert.equal(slots.status, 200);
+    assert.ok(Date.now() - t >= 1900, `took ${Date.now() - t} ms`);
+  });
+});
+
+describe('guards', () => {
+  let mock;
+  let req;
+  before(async () => { mock = await startMock({ MOCK_MODE: 'normal' }); req = client(mock.base); });
+  after(() => mock.stop());
+
+  test('submit without a token is 401; the Executive and an interviewer get 403', async () => {
+    assertError(await req('/api/applications', { method: 'POST', body: form('p-events') }), 401, 'UNAUTHENTICATED');
+    assertError(await req('/api/applications', { as: 'exec', method: 'POST', body: form('p-events') }), 403, 'FORBIDDEN');
+    assertError(await req('/api/applications', { as: 'intContent', method: 'POST', body: form('p-events') }), 403, 'FORBIDDEN');
+  });
+
+  test('the slots are 401 without a token and 403 for an interviewer', async () => {
+    assertError(await req('/api/interview-setup/slots'), 401, 'UNAUTHENTICATED');
+    assertError(await req('/api/interview-setup/slots', { as: 'intContent' }), 403, 'FORBIDDEN');
   });
 });

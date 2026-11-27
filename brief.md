@@ -522,3 +522,13 @@ change the code to handle those important part. Coordinate them in the docs no n
 ```
 
 Purpose: fix the five Important findings of `/code-review medium` (four in the shared mock, one in my temporary sign-in files), record the contract changes in `docs/api`, and flag only the change to the temporary files for whoever replaces them.
+
+### Task 17: Restructure and refine the mock tests
+
+#### Prompt #1
+
+```text
+the mock test rearrange the structure following branch hai-contract-core structure (you may add more if missing) and refine our mock test (separate them with each flow rather than combining)
+```
+
+Purpose: lay out `mock/tests/` like Hải's `mock/` (`lib/`, `routes/`), one HTTP test file per flow doc, and refine the C6/C7 flow tests.

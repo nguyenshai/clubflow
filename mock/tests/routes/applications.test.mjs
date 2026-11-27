@@ -1,8 +1,9 @@
-// Tests for mock/routes/applications.mjs — run: node --test mock/tests/
+// mock/routes/applications.mjs, handler by handler (no server). Run: node --test "mock/tests/**/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { routes } from '../routes/applications.mjs';
-import { call, makeCtx, findRoute, freshDb, users, applicationForm, pdf, words } from './helpers.mjs';
+import { routes } from '../../routes/applications.mjs';
+import { call, makeCtx, findRoute, freshDb, users } from '../../lib/testing.mjs';
+import { applicationForm, pdf, words } from '../fixtures/applications.mjs';
 
 const exec = { user: users.exec };
 
@@ -272,4 +273,16 @@ test('routes declare the roles from the contract', () => {
     'PUT /api/applications/:id/note': ['executive'],
     'POST /api/applications/:id/decision': ['executive'],
   });
+});
+
+test('CV Content-Disposition has an ASCII filename and a UTF-8 filename*, without quotes or line breaks', async () => {
+  const db = freshDb();
+  db.applications.find((a) => a.id === 'A01').cv.fileName = 'CV-Nguyễn "Văn"\r\nA.pdf';
+  const r = await call(routes, 'GET', '/api/applications/A01/cv', { ...exec, db });
+  assert.equal(r.status, 200);
+  const value = r.headers['Content-Disposition'];
+  assert.match(value, /^inline; filename="[\x20-\x7e]+"; filename\*=UTF-8''\S+$/);
+  assert.ok(!/[\r\n]/.test(value));
+  assert.ok(value.includes('filename="CV-Nguyen Van A.pdf"'), value);
+  assert.ok(value.includes(`filename*=UTF-8''${encodeURIComponent('CV-Nguyễn Văn A.pdf')}`), value);
 });

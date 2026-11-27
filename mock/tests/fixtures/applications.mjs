@@ -1,8 +1,5 @@
-// Test helpers for the applications route handlers (node:test, built-in modules only).
-// The db, users, ctx and router are Hải's shared ones (mock/lib/testing.mjs, team decision P6),
-// so these tests run on the same data as `node mock/server.mjs`.
-// Only the application-form builders below are specific to the applications tests.
-export { freshDb, findRoute, users, makeCtx, call } from '../lib/testing.mjs';
+// Builders for application requests, shared by the applications route tests and the C5 flow.
+// The db, users, ctx and router helpers are Hải's (mock/lib/testing.mjs, team decision P6).
 
 /** A valid multipart application; override fields with `fields`, the CV with `cv`. */
 export function applicationForm(fields = {}, cv = pdf(200 * 1024)) {

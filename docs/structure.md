@@ -33,17 +33,23 @@ clubflow/
 ├─ mock/                      Node built-in modules only; `node mock/server.mjs`, PORT or 3001
 │  ├─ server.mjs              http, token → user, roles, MOCK_MODE (normal/slow/error/empty), one log line per request Hải
 │  ├─ lib/
-│  │  ├─ state.mjs            loadDb(), isLocked(db), listSource()                                                     Hải
-│  │  └─ testing.mjs          makeCtx() for route tests                                                                Hải
+│  │  ├─ db.mjs  errors.mjs  router.mjs                shared data, error shape, route matching                       Hải
+│  │  ├─ testing.mjs          makeCtx(), call() for route tests without a server                                       Hải
+│  │  └─ testing-http.mjs     startMock() on a free port, client(), assertError() for tests over HTTP                  Trung
 │  ├─ routes/
 │  │  ├─ auth.mjs  campaigns.mjs  interview-setup.mjs                                                                  Hải
 │  │  ├─ applications.mjs                                                                                              Trung
 │  │  └─ schedule.mjs  assessments.mjs                                                                                 Huy
 │  ├─ data/
-│  │  ├─ users.json  campaign.json  interview-setup.json                                                               Hải
+│  │  ├─ users.json  campaigns.json  rooms.json  setup.json                                                            Hải
 │  │  ├─ applications.json  cv/sample-cv.pdf                                                                           Trung
 │  │  └─ schedule.json  assessments.json  notifications.json                                                           Huy
-│  └─ tests/                  <name>.test.mjs, run with node --test "mock/tests/*.test.mjs"                            each
+│  └─ tests/                  node --test "mock/tests/**/*.test.mjs"; the folders mirror mock/ and docs/flows/        each
+│     ├─ server.test.mjs      what every route shares: 401/403, unknown path, bad body, modes                          each
+│     ├─ lib/<name>.test.mjs  one per mock/lib file (db.test.mjs)                                                     each
+│     ├─ routes/<name>.test.mjs  one per mock/routes file, handlers called directly (no server)                       owner of the route
+│     ├─ flows/<flow>.test.mjs   one per docs/flows/<flow>.md, the screen's requests over HTTP in every mode         owner of the screen
+│     └─ fixtures/<area>.mjs  request builders shared by the tests of one area                                         owner of the area
 │
 └─ client/                    React + Vite
    ├─ package.json  package-lock.json   lock file committed, so `npm ci` works                                          Hải
@@ -93,3 +99,4 @@ clubflow/
 ## Changes
 
 - 27/11/2026 — first draft (Trung).
+- 27/11/2026 — mock tests split by what they test: `lib/`, `routes/`, `flows/` (one per flow doc), `server.test.mjs`; HTTP helpers moved to `mock/lib/testing-http.mjs`; the real `mock/lib` files listed (Trung).

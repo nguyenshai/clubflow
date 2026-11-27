@@ -228,3 +228,11 @@ Kept: each finding has a test that failed first (`mock/tests/mock-integrity.test
 Changed: the "Publishing again" example of `02-campaigns.md` now answers 409 (c-2026 is still open there), and publish checks the fields before the one-open-campaign rule so the first example still answers 400.
 Rejected: picking "the newest open campaign" instead of refusing a second open one: with two open, `04`'s applications and `05`'s schedule would move to the new campaign.
 By hand: asked to flag only the change to the temporary files (`AuthContext`, `LoginPage`, `NotFound`, `NotAllowed`, `AppShell`); they now read `homeOf()`/`isRegistered()` from `routes/appRoutes.jsx`.
+
+## 2026-11-27 — Mock tests restructured by what they test (mock/tests/, mock/lib/testing-http.mjs)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: the mock tests laid out like `hai-contract-core`'s `mock/` and split per flow.
+Kept: `mock/tests/lib/` (one file per `mock/lib` file, new `db.test.mjs`), `mock/tests/routes/` (one per `mock/routes` file, handlers called without a server; new `campaigns.test.mjs` and `interview-setup.test.mjs` from the review-fix tests), `mock/tests/flows/` (one per `docs/flows/*.md`: `c5-apply`, `c6-my-applications`, `c7-application-review`, each in every mode it needs), `mock/tests/server.test.mjs` (what every route shares), `mock/tests/fixtures/` (request builders). The HTTP helpers moved next to Hải's `testing.mjs` as `mock/lib/testing-http.mjs`. The C6/C7 flow tests no longer copy the helpers (their URL-to-path code broke under a folder with a space). The mock starts with `PORT=0` in tests and prints the port it got, so test files running at once never share a port. Added: C5 slow mode and guards, C6 unknown id, a new application on C6, empty/error/slow per flow, C7 diacritics search, note hidden from the applicant, guards on detail/note/decision. 101/101 mock tests pass, three runs in a row. Run: `node --test "mock/tests/**/*.test.mjs"`.
+Changed: (1) my first C7 decision test shortlisted A03, which the seed already has shortlisted; it now uses A06 (submitted). (2) an interviewer-403 check on the slots was written as a handler test, but the role check is in `server.mjs`; it moved to the C5 HTTP guards.
+Rejected: none.
+By hand: none.
