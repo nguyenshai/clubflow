@@ -191,7 +191,16 @@ Make the interface and content closely resemble the wireframe screenshot in the 
 
 # PA#3 — Trung (C5, C6, C7: applications)
 
-Tool: Claude Code (Claude Opus 5.5), run in the team repository. Prompts are in the order given. Choices made in the assistant's question dialogs are quoted as answers. Materials given to the assistant: the PA#3 assignment folder (PA3.txt, the PA#3 rubric PDF, the ClubFlow final brief PDF, contract-check.mjs and its README as PDFs) and the team split `ClubFlow-PA3-Phân-công-nhiệm-vụ-nhóm.docx`.
+## How to read this section
+
+- **Tool:** Claude Code (Claude Opus 5.5), run in the team repository.
+- **Materials given to the assistant:** the PA#3 assignment folder (`PA3.txt`, the PA#3 rubric PDF, the ClubFlow final brief PDF, `contract-check.mjs` and its README as PDFs), the team split `ClubFlow-PA3-Phân-công-nhiệm-vụ-nhóm.docx`, and `TEAM-DECISIONS.md`.
+- **Prompts are copied exactly as typed**, typos included, in the order given. They are not rewritten afterwards. A short line under each prompt says what it was for.
+- **Answers** typed into the assistant's question dialogs are quoted under the prompt they belong to. Where the dialog offered fixed options, the chosen option is given.
+- **Sessions.** The work ran in separate Claude Code sessions. A new session starts without the previous conversation, so the first prompts of a session re-read the team documents and re-state the task (for example "my task on this PA" in Session 2 repeats what Session 1 had already planned). These repeated prompts are kept, because they are what the assistant was actually given.
+- **Skills.** Some prompts name a Claude Code skill (`/superpowers:writing-plans`); others made the tool load one by itself (assignment workflow, executing plans, test-driven development, docx). The skill text is the tool's, not ours, so it is not copied here.
+
+## Session 1 — 24/11/2026: plan, team decisions, contract, mock, client helpers
 
 ### Task 0: Read the assignment, plan Trung's part, propose team decisions
 
@@ -201,18 +210,37 @@ Tool: Claude Code (Claude Opus 5.5), run in the team repository. Prompts are in 
 read @PA\PA3\ and summarize the task for this assignment
 ```
 
+Purpose: get a summary of the PA#3 assignment and rubric.
+
 #### Prompt #2
 
 ```text
 inspect my task (Trung) on @PA\PA3\ClubFlow-PA3-Phân-công-nhiệm-vụ-nhóm.docx . Then draft a plan step by step work to delivery these /superpowers:writing-plans
 ```
 
+Purpose: turn Trung's share of the team split into a step-by-step plan.
+
 #### Prompt #3
 
 ```text
 settle them in a doc/ folder yourself then it will be deliver to other member. Draft our your suggestion first
+```
+
+#### Prompt #4
+
+```text
 i mean the P1-P10, you suggest solution for each one yourself first
 ```
+
+Purpose (#3–#4): have the assistant propose a solution for each open team question P1–P10 and write them into a document for the other members.
+
+#### Prompt #5
+
+```text
+ok
+```
+
+Purpose: approve the proposed P1–P10 document (written as `.md` and `.docx`).
 
 The team agreed the proposed decisions P1–P10 (error shape, ids, slots, closing the campaign, read-only lock, mock structure, client foundation, application object, sample data, timeline) on 24/11/2026.
 
@@ -221,8 +249,10 @@ The team agreed the proposed decisions P1–P10 (error shape, ids, slots, closin
 #### Prompt #1
 
 ```text
-ok now conduct my tasks, step by step and ask me if something need resolve
+ok now conduct my tasks, step by step and ask me if  something need resolve
 ```
+
+Purpose: carry out the plan task by task, asking before any decision that is ours to make.
 
 Answers given to the assistant's questions before it started:
 
@@ -241,6 +271,24 @@ No new prompt: the assistant continued from "conduct my tasks, step by step" (Ta
 
 No new prompt: continued from the Task 1 request with the plan's Task 3.
 
+## Session 2 — 27/11/2026: UI guide, repository clean-up and structure
+
+### Re-reading the team context (start of a new session)
+
+#### Prompt #1
+
+```text
+read and summarize @resources\TEAM-DECISIONS.md
+```
+
+#### Prompt #2
+
+```text
+my task on this PA
+```
+
+Purpose (#1–#2): the new session had no memory of Session 1, so these re-load the team decisions and Trung's remaining tasks (repeats Session 1, Task 0). The answer also showed that Hải's and Huy's branches had no PA#3 work yet.
+
 ### Task 4: Shared UI guide (docs/ui.md)
 
 #### Prompt #1
@@ -249,19 +297,25 @@ No new prompt: continued from the Task 1 request with the plan's Task 3.
 alright, C6 and C7 first. But first what is the current web style?
 ```
 
+Purpose: describe the PA#2 style before building the C6/C7 screens.
+
 #### Prompt #2
 
 ```text
 create a docs/ui.md plan to unify and inform other member work about creating a UI. Plan out here first
 ```
 
-Answers given to the assistant's questions about the outline:
+Purpose: one UI guide for the whole team, outlined in chat before writing it.
+
+Answer given to the assistant's questions about the outline:
 
 ```text
-1. Palette: your suggestion (Hải's index.css palette as the base)
-2. Language: English
-3. Only docs/ui.md now; Trung tells Hải about the tokens file and shared components
+1. Your suggest
+2. English
+3. only docs/ui.md now, ill inform him
 ```
+
+(1: Hải's `index.css` palette as the base; 2: write the guide in English; 3: no `client/` files yet, Trung tells Hải.)
 
 ### Task 5: Move the PA#2 prototype to its own branch
 
@@ -270,6 +324,8 @@ Answers given to the assistant's questions about the outline:
 ```text
 and also clear or move old work from previous PA into somewhere and commit at initial base for PA3
 ```
+
+Purpose: keep only PA#3 work on the branch. Sent while the assistant was finishing Task 4.
 
 Answer given to the assistant's question about where to move it:
 
@@ -297,3 +353,87 @@ A and setup those folder (empty if no PA3 related work exist) on my local too
 ok, if no initial work left then commit and push to brannch
 ```
 
+Purpose (#1–#3): a folder layout with owners for the whole team, built from the rubric and decisions P6/P7; empty folders created locally; committed only after approval.
+
+### Task 7: Merge the PA#3 base into main
+
+#### Prompt #1
+
+```text
+marge the PA2 branch to main first, then merge the current base PA3 branch to main
+```
+
+Purpose: put the PA#3 base on `main` so every member starts from the same layout (`git merge --no-ff`; PA2 was already part of `main`).
+
+### Task 8: Make this brief easier to read
+
+#### Prompt #1
+
+```text
+i want to adjust the brief.md to be more formal rather than my plain prompt
+```
+
+The assistant advised against rewording the prompts (the rubric asks for what was actually given) and proposed tidying the text around them instead, plus a formal brief for the next screen task.
+
+#### Prompt #2
+
+```text
+then clarify fact that there are different session that may cause repetive prompt
+```
+
+Purpose: explain the sessions and repeated prompts (the "How to read this section" notes above).
+
+### Task 9: C6 and C7 flows and Figma design preview
+
+#### Prompt #1
+
+```text
+no not yet, now work on C6 and C7. Follow the principal written in @docs/ui.md and PA3 requirement. Draft our the flow for the C6 C7 and related setting then when i approved design preview UI in Figma
+```
+
+Purpose: agree the screen flow for C6 (my applications) and C7 (application review) before any design or code. "no not yet" answers the assistant's offer to commit the brief changes from Task 8.
+
+#### Prompt #2
+
+```text
+1. OK 2. Yes, create a new one call "clubflow" Also use parralel agent to work on generating docs/flows/ for C6 and C7 feature
+```
+
+Purpose: approve the flow (1), create a new Figma file named "clubflow" for the preview (2), and write `docs/flows/c6-my-applications.md` and `docs/flows/c7-application-review.md` in parallel.
+
+#### Prompt #3
+
+```text
+remuse your work
+```
+
+Purpose: continue after the session's context was compacted (see "How to read this section").
+
+### Task 10: More widths and components in Figma
+
+#### Prompt #1
+
+```text
+add 768 frames for C6 and C7, and a 360 frame for the C6 detail. Scan for missing component and provide addition ones
+```
+
+Purpose: cover all three rubric widths for both screens and turn repeated hand-built parts into components.
+
+### Task 11: Plan the React screens for C6 and C7
+
+#### Prompt #1
+
+```text
+Ok resolve conflict as your suggestions
+In mean time work on React and coding work. Draft out a plan first and ask me if you needed smthing unclear
+```
+
+Purpose: settle the `docs/ui.md` / flow-doc conflict (under 1200 px the detail replaces the list) and plan the React work before writing it.
+
+Answers given to the assistant's questions:
+
+```text
+Client base: Commit a temporary base on trung
+C5 scope: C6 + C7 only
+Commit docs: Yes, one docs commit on trung
+```

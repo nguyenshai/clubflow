@@ -148,3 +148,19 @@ Kept: a tree with an owner for every file, built from the rubric's hand-in list,
 Changed: none in the file. The search itself found that `origin/hai` and `origin/huy` hold no PA#3 documentation yet (only PA#2 files), so there was nothing to copy.
 Rejected: none.
 By hand: while reading the rubric for the structure, found four problems for the team, listed under "Open items" in docs/structure.md: the PA#2 prompts still in brief.md (the rubric says the PA#3 brief replaces it), the AI-LOG headings (`## PA#3` with one `###` per member), the PA#2 AGENTS.md, and no .gitignore.
+
+## 2026-11-27 — Brief restructure (brief.md, my section only)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: make my brief "more formal", then explain why some prompts repeat.
+Kept: the prompts exactly as sent (typos included); a "How to read this section" block; my prompts grouped by session and task, with one "Purpose" line under each; a note that a new session re-reads the team files, so the first prompts repeat.
+Changed: two prompts had been merged or tidied when first copied ("i mean the P1-P10…" and a double space in Task 1); both were restored to the exact text.
+Rejected: rewording the prompts themselves. The rubric marks the brief as what was actually given, so a "formal" rewrite would misreport it.
+By hand: chose to keep the plain prompts and add the session note.
+
+## 2026-11-27 — C6/C7 flows (docs/flows/) and Figma design preview
+Tool: Claude Code (Claude Opus 5.5), with a parallel sub-agent for the two flow docs; Figma through the Figma MCP connector.
+Asked for: the flow of C6 and C7 following docs/ui.md and the PA#3 rubric, then after my approval a design preview in a new Figma file "clubflow", and the flow docs written in parallel.
+Kept: one flow doc per screen (routes, flow, layout per width, requests, the text of every state, accessibility, dependencies on Hải and Huy, a checklist); a Figma file whose colours are variables taken from docs/ui.md and whose repeated parts are components; C7 at 1280, 768 and 360 plus a board of states (loading, error + Retry, empty, no match, reject confirm, read-only after the schedule is confirmed); C6 list and detail at 1280, 768 and 360.
+Changed: (1) the sub-agent showed availability as slot ids until Hải's slots contract exists, instead of times. (2) Several Figma frames came out wrong at first and were fixed after checking them: table cells clipped (fixed height), filters wrapping one per line, the textarea showing the search placeholder, the states panels stuck at 10 px tall, and the C6 detail title row too wide at 360. (3) A scan for repeated hand-built parts added 12 components (PageHeader, TableHeader, Pagination, DetailRow, InfoBlock, ProgressStep, Alert, DataState Loading/Empty, ConfirmPrompt, FieldError, SkipLink) and swapped 29 parts in the frames for instances.
+Rejected: a Panel component (each panel holds different content, which a Figma component cannot take), kept as a frame style.
+By hand: approved the flow; decided that under 1200 px the C7 detail replaces the list with "← Back to list" (docs/ui.md §6 changed to match the flow doc).

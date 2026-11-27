@@ -107,7 +107,7 @@ Never clear a form after an error. Buttons that send a request are disabled with
 Mobile first: base styles are for 360 px; wider layouts use Bootstrap's `md` (768 px) and `xl` (1200 px, applies at 1280 px).
 
 - **Tables** turn into stacked rows below 768 px (each row a small card, header cells hidden visually but kept for screen readers), or scroll inside `table-responsive` when columns must stay aligned (the schedule grid).
-- **List + detail** (review drawer, schedule details): detail beside the list from 1200 px, below the list under 1200 px. No overlay that hides the list.
+- **List + detail** (review drawer, schedule details): detail beside the list from 1200 px. Under 1200 px the detail takes the list's place below the page header and stats, with a "← Back to list" button at its top; filters and page stay in the URL, so going back shows the same list. No overlay or modal.
 - **Forms**: one column at 360 px; two columns from 768 px where fields are short.
 - **Long text** (Vietnamese names such as "Trần Nguyễn Hoàng Bảo Ngọc", position titles) wraps; it never widens the page.
 
@@ -131,3 +131,4 @@ Mobile first: base styles are for 360 px; wider layouts use Bootstrap's `md` (76
 
 - 27/11/2026 — first draft (Trung).
 - 27/11/2026 — the PA#2 files moved to the `PA2` branch; references point there (Trung).
+- 27/11/2026 — list + detail under 1200 px: the detail replaces the list (with "← Back to list") instead of sitting below it, as in `docs/flows/c7-application-review.md` and the Figma frames (Trung).
