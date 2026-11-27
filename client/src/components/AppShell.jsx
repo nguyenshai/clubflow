@@ -3,6 +3,7 @@
 // top bar with "Name · Role" and Log out, then <main id="main">.
 import { NavLink, useNavigate } from 'react-router-dom';
 import { ROLE_LABEL, useAuth } from '../auth/AuthContext.jsx';
+import { isRegistered } from '../routes/appRoutes.jsx';
 
 const NAV = {
   executive: [
@@ -22,7 +23,8 @@ const NAV = {
 export default function AppShell({ children }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const links = NAV[user?.role] ?? [];
+  // Only pages that are in the build: a link to a screen nobody has built yet would end on "Page not found".
+  const links = (NAV[user?.role] ?? []).filter(([to]) => isRegistered(to));
 
   return (
     <div className="cf-shell">

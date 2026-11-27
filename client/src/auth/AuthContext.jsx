@@ -1,4 +1,7 @@
 // TEMPORARY stand-in for Hải's client base (decision P7), by Trung. Replace with Hải's file.
+// When replacing it (and LoginPage, NotFound, NotAllowed, AppShell): keep sending people to homeOf(role)
+// and listing only isRegistered(path) links, from routes/appRoutes.jsx. ROLE_HOME is only the preferred home;
+// a role whose home page is not built yet lands on the first page it may open (2026-11-27 review fix).
 //
 // useAuth() → { user, token, signIn(email, password), signOut() }; { token, user } kept in localStorage.
 // signIn calls POST /api/auth/login (docs/api/01-auth.md); the mock answers the demo accounts of docs/data-story.md.

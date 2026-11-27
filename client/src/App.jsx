@@ -15,33 +15,31 @@
 // - Duplicate paths, bad paths and unknown roles are printed in the browser console while developing
 //   (routes/routeTable.js); the first registration wins.
 // - `/` sends a signed-in user to their role's home (ROLE_HOME) until a feature registers "/" itself (C1).
+//   While a role's home page is not in the build yet, they land on the first page their role may open.
+// - The merged list lives in routes/appRoutes.jsx (sign-in, the error pages and the menu read it too).
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, ROLE_HOME, useAuth } from './auth/AuthContext.jsx';
+import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
 import LoginPage from './auth/LoginPage.jsx';
 import AppShell from './components/AppShell.jsx';
 import RequireRole from './routes/RequireRole.jsx';
 import NotFound from './routes/NotFound.jsx';
-import { collectRoutes } from './routes/routeTable.js';
-import { campaignRoutes } from './features/campaigns/routes.jsx';
-import { interviewSetupRoutes } from './features/interview-setup/routes.jsx';
-import { applicationRoutes } from './features/applications/routes.jsx';
-import { scheduleRoutes } from './features/schedule/routes.jsx';
-import { assessmentRoutes } from './features/assessments/routes.jsx';
-
-const { routes, problems } = collectRoutes([
-  { owner: 'campaigns (Hải)', routes: campaignRoutes },
-  { owner: 'interview-setup (Hải)', routes: interviewSetupRoutes },
-  { owner: 'applications (Trung)', routes: applicationRoutes },
-  { owner: 'schedule (Huy)', routes: scheduleRoutes },
-  { owner: 'assessments (Huy)', routes: assessmentRoutes },
-]);
+import { homeOf, problems, routes } from './routes/appRoutes.jsx';
 if (import.meta.env.DEV) problems.forEach((p) => console.error(`[routes] ${p}`));
 
 const hasRoot = routes.some((r) => r.path === '/');
 
 function Home() {
   const { user } = useAuth();
-  return <Navigate to={user ? ROLE_HOME[user.role] : '/login'} replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  const home = homeOf(user.role);
+  if (home) return <Navigate to={home} replace />;
+  // Signed in, but no screen for this role is in the build yet (e.g. an interviewer before C10).
+  return (
+    <AppShell>
+      <h1 className="mb-3">Nothing here yet</h1>
+      <p className="mb-0">The screens for your role are not in this build yet.</p>
+    </AppShell>
+  );
 }
 
 function Screen({ route }) {

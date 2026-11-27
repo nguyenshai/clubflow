@@ -36,3 +36,14 @@ export function collectRoutes(groups) {
   }
   return { routes, problems };
 }
+
+/**
+ * Where a signed-in role lands: `preferred` (ROLE_HOME) when that page is registered for the role,
+ * else the first page without parameters the role may open, else null (nothing for this role yet).
+ * Keeps sign-in working while a feature's home page (C3's /campaign, C10's /interviews) is not in the build.
+ */
+export function homeFor(role, routes, preferred) {
+  const opens = (r) => Array.isArray(r.roles) && r.roles.includes(role) && !r.path.includes(':');
+  if (routes.some((r) => r.path === preferred && opens(r))) return preferred;
+  return routes.find(opens)?.path ?? null;
+}

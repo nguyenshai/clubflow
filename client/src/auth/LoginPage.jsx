@@ -1,7 +1,8 @@
 // TEMPORARY stand-in for Hải's client base (decision P7), by Trung. Replace with Hải's file.
 import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ROLE_HOME, useAuth } from './AuthContext.jsx';
+import { useAuth } from './AuthContext.jsx';
+import { homeOf } from '../routes/appRoutes.jsx';
 import Field from '../components/Field.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
 
@@ -16,14 +17,14 @@ export default function LoginPage() {
   const next = params.get('next');
   const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
 
-  if (user) return <Navigate to={safeNext ?? ROLE_HOME[user.role]} replace />;
+  if (user) return <Navigate to={safeNext ?? homeOf(user.role) ?? '/'} replace />;
 
   async function onSubmit(e) {
     e.preventDefault();
     setError(null);
     try {
       const u = await signIn(email, password);
-      navigate(safeNext ?? ROLE_HOME[u.role], { replace: true });
+      navigate(safeNext ?? homeOf(u.role) ?? '/', { replace: true });
     } catch (err) {
       setError(err.message);
     }

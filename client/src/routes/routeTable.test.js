@@ -1,7 +1,7 @@
 // Run: npm --prefix client test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { collectRoutes } from './routeTable.js';
+import { collectRoutes, homeFor } from './routeTable.js';
 
 const el = (name) => ({ name }); // stands in for a JSX element
 
@@ -46,4 +46,28 @@ test('a path without a leading slash or an unknown role is reported and dropped'
     'Route /interviews (schedule) has an unknown role "interviewr"; use executive, applicant or interviewer.',
   ]);
   assert.deepEqual(routes, []);
+});
+
+test('homeFor keeps the preferred home when it is registered for that role', () => {
+  const { routes } = collectRoutes([{ owner: 'x', routes: [
+    { path: '/review', roles: ['executive'], element: el('Review') },
+    { path: '/campaign', roles: ['executive'], element: el('C3') },
+  ] }]);
+  assert.equal(homeFor('executive', routes, '/campaign'), '/campaign');
+});
+
+test('homeFor falls back to the first page the role may open when the preferred home is missing', () => {
+  // Before C3 lands, /campaign does not exist: the Executive must land on /review, not on "Page not found".
+  const { routes } = collectRoutes([{ owner: 'x', routes: [
+    { path: '/apply/:positionId', roles: ['applicant'], element: el('Apply') },
+    { path: '/review/:id', roles: ['executive'], element: el('Detail') },
+    { path: '/review', roles: ['executive'], element: el('Review') },
+  ] }]);
+  assert.equal(homeFor('executive', routes, '/campaign'), '/review');
+});
+
+test('homeFor ignores a preferred home that the role may not open, and answers null when nothing fits', () => {
+  const { routes } = collectRoutes([{ owner: 'x', routes: [{ path: '/my/applications', roles: ['applicant'], element: el('C6') }] }]);
+  assert.equal(homeFor('interviewer', routes, '/my/applications'), null);
+  assert.equal(homeFor('interviewer', routes, '/interviews'), null);
 });

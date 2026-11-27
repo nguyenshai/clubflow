@@ -512,3 +512,13 @@ ok, work on the coding part
 ```
 
 Purpose: carry out the code tasks of the approved C5 plan: year of study 0–6 (contract → mock → client), apply helpers with tests, App.jsx as the team's routing baseline, and the C5 Apply screen, checked in a browser at 360, 768 and 1280.
+
+### Task 16: Fix the important findings of the code review
+
+#### Prompt #1
+
+```text
+change the code to handle those important part. Coordinate them in the docs no notify about this changing (except the temporary one)
+```
+
+Purpose: fix the five Important findings of `/code-review medium` (four in the shared mock, one in my temporary sign-in files), record the contract changes in `docs/api`, and flag only the change to the temporary files for whoever replaces them.
