@@ -180,3 +180,27 @@ Kept: `routes.jsx` (/my/applications, /my/applications/:id, /review); C6 list of
 Changed: the Position filter is left out until Hải's campaigns contract lists the positions (the `position` URL parameter still works); availability shows slot ids for the same reason.
 Rejected: none.
 By hand: not yet checked in a browser — the 4 mock modes, 3 widths and keyboard pass are still to do.
+
+## 2026-11-27 — C6/C7 flow tests against the mock (mock/tests/c6-c7-flows.test.mjs)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: mock tests for C6 and C7.
+Kept: 24 node:test tests that start `mock/server.mjs` over HTTP in each mode (normal, empty, error, slow, and `MOCK_SCHEDULE=confirmed`) and send the requests the screens send, with paths built by the client's own `reviewQuery.js` (so client and mock cannot drift). They cover: only my own applications and no `note` (C6), 404 for someone else's, own CV 200 / other 403, 401/403 guards, default list and seed stats, filter + sort + page, stats unaffected by filters, no-match and past-the-end pages, CSV with the same filters across pages, drawer detail and 404, note save and the 1000-character 400, a decision changing only that application with the stats following, empty mode at 0, 500 in the agreed error shape, the ~2 s slow delay, and 409 SCHEDULE_CONFIRMED read-only. 53/53 mock tests pass.
+Changed: none.
+Rejected: none.
+By hand: these run against my TEMPORARY server; rerun them when Hải's server replaces it.
+
+## 2026-11-27 — Hải's contract core merged into `trung` (docs/api 01–03, mock core)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: how `hai-contract-core` fits C5, then the merge and push.
+Kept: the fit check, run rather than only read. My applications routes and data on top of Hải's server pass 29/29 unit tests on his real `freshDb`/`findRoute`, and a live run (login, current campaign open with the four positions, six slots, 201 A13, 409 duplicate, close, 409 closed, interviewer 403 on slots) matches the contract. Merge commit with Hải's `mock/server.mjs` kept over my temporary one; `mock/tests/helpers.mjs` now re-exports `mock/lib/testing.mjs`.
+Changed: Hải's server did not read `MOCK_SCHEDULE=confirmed`, so one C6/C7 flow test failed; I added the switch to `mock/server.mjs` myself (two lines) and all 53 mock tests pass again.
+Rejected: asking Hải to add the switch (we own that test, so we made the change).
+By hand: chose to do the server change ourselves; pushed `trung`.
+
+## 2026-11-27 — C5 plan and Figma design preview (Figma file "clubflow", page "C5 Apply")
+Tool: Claude Code (Claude Opus 5.5); Figma through the Figma MCP connector.
+Asked for: a C5 plan, then after my approval a Figma preview, then the code.
+Kept: plan `PA/PA3/plans/2026-11-27-trung-c5-apply.md` (flow doc → Figma → year 0–6 as contract → mock → client → helpers + HTTP test → App.jsx baseline → screen). In Figma: two new components, `SlotCheckbox` (Unchecked/Checked) and `FileField` (Empty/Chosen/Error); the screen at 1280, 768 and 360 built from the existing Sidebar, TopBar, MobileHeader, PageHeader, Field, Button and InfoBlock with the file's colour variables; a board of ten states (loading, error + Retry, not open, closed on open, already applied, errors after submit, submitting, 409 closed after submit with values kept, no slots, the success notice on C6 detail).
+Changed: (1) slot labels show the time only ("09:00–09:20") with the day in the hint, because the date on every slot wrapped to two lines at 1280; the plan's `slotLabel` changed and `slotDay` was added. (2) the h1 was cut off at 360; the title now takes the full row and the badge wraps under it. (3) filled values were in the placeholder grey; set to ink. (4) the existing `FieldError` message was 12 px Regular, under the 16 px rule of docs/ui.md; the main component is now 16 px SemiBold, which also fixes it in C7. (5) the loading label was clipped.
+Rejected: nothing yet.
+By hand: asked for year of study 0–6 (a contract change, planned as contract → mock → client) and App.jsx as the routing baseline for Hải and Huy.

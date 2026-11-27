@@ -437,3 +437,68 @@ Client base: Commit a temporary base on trung
 C5 scope: C6 + C7 only
 Commit docs: Yes, one docs commit on trung
 ```
+
+### Task 12: Commit the build and add mock tests for C6 and C7
+
+#### Prompt #1
+
+```text
+commit current one (dont push) and then create mock test for C6 and C7
+```
+
+Purpose: commit the current `client/dist` without pushing, then test the C6/C7 request flows against the mock.
+
+### Task 13: Review Hải's contract core and merge it into `trung`
+
+#### Prompt #1
+
+```text
+review the docs from branch "hai-..." and see how will it fit with the C5
+```
+
+Purpose: check that `hai-contract-core` (auth, campaigns, interview setup, mock core) gives C5 what it needs.
+
+#### Prompt #2
+
+```text
+ok
+```
+
+Purpose: merge `hai-contract-core` into `trung` and switch the test helpers to Hải's shared db and router.
+
+#### Prompt #3
+
+```text
+1. do it your self, this is our responsible task
+```
+
+Purpose: add `MOCK_SCHEDULE=confirmed` to Hải's `mock/server.mjs` ourselves, so the read-only flow test runs again.
+
+#### Prompt #4
+
+```text
+ok push work to branch
+```
+
+Purpose: push `trung` to origin.
+
+### Task 14: Plan C5 and design it in Figma
+
+#### Prompt #1
+
+```text
+draft a plan for C5. After i approve work on Figma. Finally code it
+```
+
+Purpose: plan C5 (Apply), then a Figma preview, then the code.
+
+#### Prompt #2
+
+```text
+c6-c7 test will be refined so dont commit it yet, leave it there. Brief and AI-LOG.md will be commit along with the C5
+The plan sound good, Do the Figma design
+Year of study include 0
+Also conduct coding App.jsx too, it will server as an baseline for other member to follow
+```
+
+Purpose: approve the plan with three changes (year of study 0–6, App.jsx as the team's routing baseline, leave the C6/C7 flow test uncommitted) and build the C5 Figma preview.
