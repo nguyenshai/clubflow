@@ -6,7 +6,8 @@ for the whole campaign (15, 20 or 30 minutes). Applicants read the club's slots 
 they are free (C5). Rooms are never created here (out of scope).
 
 The semester has one campaign at a time, so these endpoints have no campaign id: they work on the
-active campaign (`GET /api/campaigns/current`).
+active campaign (`GET /api/campaigns/current`). A setup saved for an older campaign does not carry
+over: until the Executive saves one for the new campaign, there is no setup and no slot.
 
 ## Objects
 
@@ -99,7 +100,10 @@ without `campaignId` and without `interviewers[].name`.
 
 **Errors:** `400` `VALIDATION` with one message per field (`slotDuration`, `roomIds`, `interviewDate`,
 `interviewers.0.positionIds`, `interviewers.0.availability.0.end` …); `401`; `403`; `404` `NOT_FOUND`;
-`409` `SCHEDULE_CONFIRMED` after the schedule is confirmed (BR-14; example in `07-after-confirm.md`).
+`409` `SCHEDULE_CONFIRMED` after the schedule is confirmed (BR-14; example in `07-after-confirm.md`);
+`409` `SLOTS_IN_USE` when the new window or slot duration would remove a slot that an application
+chose (`details.slotIds` lists them). Slot ids come from the times (`s-0900`), so a wider window is
+fine, but a new duration usually is not once applications exist.
 
 Saving the story setup (no change):
 
@@ -167,3 +171,4 @@ Content-Type: application/json
 
 - 2026-11-25: first version (Hải).
 - 2026-11-25: aligned with `04-applications.md`: paths without a campaign id (`/api/interview-setup`, `/api/interview-setup/slots`), list key `items`, upper-case error codes with `fields` and `details`, six slots (09:00–11:00, 20 minutes), `SCHEDULE_CONFIRMED`.
+- 2026-11-27: `PUT /api/interview-setup` answers `409` `SLOTS_IN_USE` instead of leaving applications pointing at slots that no longer exist; a setup of an older campaign is not used for a new one.

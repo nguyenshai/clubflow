@@ -192,7 +192,9 @@ Content-Type: application/json
 - applicant: their own applications only;
 - interviewer: only applications assigned to them in the confirmed schedule.
 
-**Success:** `200 OK`, `Content-Type: application/pdf`, with `Content-Disposition: inline; filename="<cv.fileName>"`.
+**Success:** `200 OK`, `Content-Type: application/pdf`, with `Content-Disposition: inline; filename="<ASCII name>"; filename*=UTF-8''<encoded cv.fileName>`
+(RFC 6266: `CV-Nguyễn.pdf` is sent as `filename="CV-Nguyen.pdf"; filename*=UTF-8''CV-Nguy%E1%BB%85n.pdf`;
+quotes and line breaks in the name are dropped).
 
 | Status | `error.code` | When |
 |---|---|---|
@@ -648,3 +650,4 @@ Once front-end code calls an endpoint in this file, every change to it gets a li
 | Date | Change | Why |
 |---|---|---|
 | 2026-11-27 | `studyYear` accepts 0–6 instead of 1–6 | year-0 (foundation year) students may apply; agreed by Trung |
+| 2026-11-27 | CV `Content-Disposition` has an ASCII `filename` plus a UTF-8 `filename*` | a Vietnamese file name made the header invalid and crashed the mock |
