@@ -140,3 +140,11 @@ Kept: `origin/hai` and `origin/huy` had no commits missing from `origin/main` (c
 Changed: none.
 Rejected: moving `AI-LOG.md` and `brief.md` (PA#3 entries continue in them and the PA#2 entries must stay unedited) and `AGENTS.md` (Hải's file; he rewrites it for PA#3).
 By hand: decided to keep PA#2 on its own branch rather than in a folder.
+
+## 2026-11-27 — Repository structure for PA#3 (docs/structure.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: look for PA#3 documentation on the other branches, then design the base folder structure for the whole team and create the folders locally.
+Kept: a tree with an owner for every file, built from the rubric's hand-in list, decisions P6 (mock) and P7 (client base) and TEAM-DECISIONS; rules for feature folders and route arrays; the empty folders created on my machine only (git does not track empty folders).
+Changed: none in the file. The search itself found that `origin/hai` and `origin/huy` hold no PA#3 documentation yet (only PA#2 files), so there was nothing to copy.
+Rejected: none.
+By hand: while reading the rubric for the structure, found four problems for the team, listed under "Open items" in docs/structure.md: the PA#2 prompts still in brief.md (the rubric says the PA#3 brief replaces it), the AI-LOG headings (`## PA#3` with one `###` per member), the PA#2 AGENTS.md, and no .gitignore.

@@ -1,0 +1,95 @@
+# ClubFlow PA#3 — repository structure
+
+Where every PA#3 file lives and who owns it. Built from the PA#3 rubric, decisions P6 (mock) and P7 (client base) and `TEAM-DECISIONS.md`.
+Draft by Trung, 27/11/2026. To change it, message the group first. The PA#2 static prototype is on the `PA2` branch.
+
+## Tree
+
+```
+clubflow/
+├─ AGENTS.md                  rules file the assistant reads — rewrite for React + the contract (rubric criterion 7)   Hải
+├─ FRONTEND.md                team, how to run, demo accounts, routes, product-owner decisions, libraries, not done    all (Hải collects)
+├─ brief.md                   PA#3 prompts only, one "## <name>" section each (replaces the PA#2 brief)                 all
+├─ AI-LOG.md                  PA#2 entries kept, then "## PA#3" → "### Hải" / "### Trung" / "### Huy"                  all
+├─ SELF_ASSESSMENT_REPORT.md  PA#3 version, written last                                                                all
+├─ .gitignore                 node_modules/ only — client/dist/ must stay tracked                                      Hải
+├─ tools/
+│  └─ contract-check.mjs      optional copy of the grader's checker                                                    —
+│
+├─ docs/
+│  ├─ api/                    the contract; checked as README.md, then files in name order, on a fresh mock
+│  │  ├─ README.md            base path, auth header, error shape, status codes, table of every endpoint                Hải
+│  │  ├─ 01-auth.md                                                                                                    Hải
+│  │  ├─ 02-campaigns.md                                                                                               Hải
+│  │  ├─ 03-interview-setup.md                                                                                         Hải
+│  │  ├─ 04-applications.md                                                                                            Trung
+│  │  ├─ 05-schedule.md                                                                                                Huy
+│  │  ├─ 06-assessments-results.md                                                                                     Huy
+│  │  └─ 07-after-confirm.md                                                                                           Huy + Trung
+│  ├─ data-story.md           the demo story: campaign, timeline, accounts, applications                               Hải
+│  ├─ structure.md            this file                                                                                Trung
+│  └─ ui.md                   UI guide                                                                                 Trung
+│
+├─ mock/                      Node built-in modules only; `node mock/server.mjs`, PORT or 3001
+│  ├─ server.mjs              http, token → user, roles, MOCK_MODE (normal/slow/error/empty), one log line per request Hải
+│  ├─ lib/
+│  │  ├─ state.mjs            loadDb(), isLocked(db), listSource()                                                     Hải
+│  │  └─ testing.mjs          makeCtx() for route tests                                                                Hải
+│  ├─ routes/
+│  │  ├─ auth.mjs  campaigns.mjs  interview-setup.mjs                                                                  Hải
+│  │  ├─ applications.mjs                                                                                              Trung
+│  │  └─ schedule.mjs  assessments.mjs                                                                                 Huy
+│  ├─ data/
+│  │  ├─ users.json  campaign.json  interview-setup.json                                                               Hải
+│  │  ├─ applications.json  cv/sample-cv.pdf                                                                           Trung
+│  │  └─ schedule.json  assessments.json  notifications.json                                                           Huy
+│  └─ tests/                  <name>.test.mjs, run with node --test "mock/tests/*.test.mjs"                            each
+│
+└─ client/                    React + Vite
+   ├─ package.json  package-lock.json   lock file committed, so `npm ci` works                                          Hải
+   ├─ vite.config.js          /api → http://localhost:3001 in BOTH server.proxy and preview.proxy                       Hải
+   ├─ index.html                                                                                                        Hải
+   ├─ dist/                   built after the last change and committed — this is what is graded                       all
+   └─ src/
+      ├─ main.jsx             imports bootstrap CSS, styles/tokens.css, styles/base.css                                Hải
+      ├─ App.jsx              BrowserRouter; merges each feature's route array; `*` → NotFound                         Hải
+      ├─ styles/              tokens.css (palette from docs/ui.md), base.css (from PA#2: 44 px targets, wrapping)      Hải
+      ├─ api/client.js        apiFetch(path, {method, body, signal, responseType}), ApiError                           Hải
+      ├─ auth/                AuthContext.jsx (AuthProvider, useAuth), LoginPage.jsx                                   Hải
+      ├─ hooks/               useApi.js, usePageTitle.js, useDebouncedValue.js                                         Hải
+      ├─ lib/                 format.js (formatDate, formatTime)                                                       Hải
+      ├─ components/          AppShell, PageHeader, Panel, StatCard, StatusBadge, DataState, Field, ConfirmButton      Hải
+      ├─ routes/              RequireRole.jsx, NotFound.jsx, NotAllowed.jsx                                            Hải
+      └─ features/            one folder per area; each exports its own route array
+         ├─ campaigns/        C1 public campaign, C3 create / preview / publish                                       Hải
+         ├─ interview-setup/  C4                                                                                       Hải
+         ├─ applications/     C5 apply, C6 my applications, C7 review list + drawer                                    Trung
+         ├─ schedule/         C8 draft schedule, C9 confirm                                                            Huy
+         └─ assessments/      C10 interviewer assessments, C11 results + notifications                                Huy
+```
+
+## Rules for the tree
+
+- **Shared code is Hải's** (`client/src/` outside `features/`, `mock/server.mjs`, `mock/lib/`). Need a change there? Message him; don't edit it.
+- **A feature folder holds everything for that area**: `routes.jsx`, pages, `api.js` (one function per endpoint, built on `apiFetch`), pure helpers, their `*.test.js` (run with `node --test`, no Vitest), and one `<feature>.css` for styles that `docs/ui.md` does not cover.
+- **Routes**: each feature exports an array, and `App.jsx` only imports it (P7), so nobody edits the same lines:
+  ```js
+  // client/src/features/applications/routes.jsx
+  export const applicationRoutes = [
+    { path: '/apply/:positionId', roles: ['applicant'], element: <ApplyPage /> },
+  ];
+  ```
+- **Role homes** (C2): executive `/campaign`, applicant `/my/applications`, interviewer `/interviews`.
+- **Mock routes** follow the P6 shape: `export const routes = [{ method, path, roles, handler(ctx) }]`; static paths before `/:id`; every count computed from `ctx.list(...)` so `empty` mode shows 0.
+- **Nothing outside this tree** without telling the group (no new top-level folders, no second `package.json`).
+
+## Open items for the team
+
+1. `brief.md` still starts with the PA#2 prompts. The rubric says the PA#3 brief replaces it (PA#2 stays in git history). Proposal: one commit that removes the PA#2 part, then each member keeps their own `## <name>` section.
+2. `AI-LOG.md` needs one `## PA#3` heading with `### Hải`, `### Trung`, `### Huy` under it (rubric + `TEAM-DECISIONS.md` §2.5).
+3. `AGENTS.md` is still the PA#2 static-page rules file; the rubric scores a React + contract rules file (criterion 7).
+4. `.gitignore` does not exist yet; it must ignore `node_modules/` and keep `client/dist/`.
+
+## Changes
+
+- 27/11/2026 — first draft (Trung).

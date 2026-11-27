@@ -277,3 +277,23 @@ Answer given to the assistant's question about where to move it:
 If you are able to retrieve and merge PA2 work from other members branches then create a new branch called "PA2" and leave it there. Then cleanup current branch for PA3
 ```
 
+### Task 6: Repository structure for PA#3 (docs/structure.md)
+
+#### Prompt #1
+
+```text
+retrieve other branch documentation and design base folder structure. Don't commit yet without asking me
+```
+
+#### Prompt #2
+
+```text
+A and setup those folder (empty if no PA3 related work exist) on my local too
+```
+
+#### Prompt #3
+
+```text
+ok, if no initial work left then commit and push to brannch
+```
+
