@@ -42,7 +42,9 @@ export function toApplicationFormData(values) {
 
 /** What the screen does with an ApiError from POST /api/applications. */
 export function readSubmitError(err) {
-  if (err.status === 400) return { kind: 'fields', fields: err.fields ?? {} };
+  // A 400 that names no field (unreadable body, a proxy) would otherwise show nothing at all.
+  if (err.status === 400 && Object.keys(err.fields ?? {}).length) return { kind: 'fields', fields: err.fields };
+  if (err.status === 400) return { kind: 'failed', message: err.message || 'Something went wrong. Please try again.' };
   if (err.status === 409 && err.code === 'DUPLICATE_APPLICATION') return { kind: 'duplicate', applicationId: err.details?.applicationId };
   if (err.status === 409 && err.code === 'CAMPAIGN_CLOSED') return { kind: 'closed', message: err.message };
   if (err.status === 404) return { kind: 'notFound' };

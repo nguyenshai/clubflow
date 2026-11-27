@@ -71,6 +71,7 @@ function ApplyForm({ positionId, slots, defaultName, onGone }) {
   };
   const [summaryOnly, setSummaryOnly] = useState({}); // 400 fields with no input (positionId)
   const [closed, setClosed] = useState(null); // 409 CAMPAIGN_CLOSED message
+  const closedRef = useRef(null);
   const [failed, setFailed] = useState(null); // 500 / network message
 
   const { register, control, handleSubmit, watch, setError, formState } = useForm({
@@ -85,6 +86,11 @@ function ApplyForm({ positionId, slots, defaultName, onGone }) {
     },
   });
   const { errors, isSubmitting, submitCount } = formState;
+
+  // The closed warning sits above the form, far from Submit on a phone: move focus (and the view) to it.
+  useEffect(() => {
+    if (closed) closedRef.current?.focus();
+  }, [closed]);
 
   useEffect(() => {
     if (focusSummary.current && summaryRef.current) {
@@ -137,7 +143,7 @@ function ApplyForm({ positionId, slots, defaultName, onGone }) {
 
   return (
     <form noValidate onSubmit={handleSubmit(onValid, requestSummaryFocus)} className="d-grid gap-4">
-      {closed && <div className="alert alert-warning mb-0" role="alert">{closed}</div>}
+      {closed && <div className="alert alert-warning mb-0" role="alert" tabIndex={-1} ref={closedRef}>{closed}</div>}
       {submitCount > 0 && problems.length > 0 && (
         <div className="alert alert-danger mb-0" role="alert" tabIndex={-1} ref={summaryRef} aria-labelledby="apply-summary-title">
           <p id="apply-summary-title" className="fw-semibold mb-2">Please fix the highlighted fields.</p>

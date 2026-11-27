@@ -84,3 +84,8 @@ test('positionId has no input, so it is summary-only; every other contract field
 test('notices are the copy of the flow doc', () => {
   assert.deepEqual(NOTICE, { submitted: 'Application submitted. You can follow it here.', duplicate: 'You already applied for this position.' });
 });
+
+test('readSubmitError turns a 400 without field errors into a visible failure', () => {
+  assert.deepEqual(readSubmitError({ status: 400, code: 'VALIDATION', message: 'The request body could not be read.', fields: {} }), { kind: 'failed', message: 'The request body could not be read.' });
+  assert.deepEqual(readSubmitError({ status: 400, code: 'VALIDATION' }), { kind: 'failed', message: 'Something went wrong. Please try again.' });
+});

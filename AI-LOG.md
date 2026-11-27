@@ -212,3 +212,11 @@ Kept: year of study 0–6 in three commits (contract, then mock, then client; em
 Changed: (1) after a failed Submit the error summary did not take focus, because react-hook-form calls the invalid handler before the summary is on screen; focus now moves on the first render where the summary exists. (2) Signing in with the demo password failed: my temporary `AuthContext` compared `studentA-demo` case-sensitively. It now calls `POST /api/auth/login` from Hải's contract, as `docs/api/01-auth.md` says.
 Rejected: none.
 By hand: checks M1–M12 of the flow doc run in headless Edge (Playwright) at 360, 768 and 1280, 24/24: sign-in returns to the form, field errors and the summary, the 6 MB and PNG files are refused with nothing sent, 301 words, a double click sends one POST, the notice is gone after a reload, already applied, unknown position, closed campaign after filling (everything kept), slow, error with Retry, empty mode, no sideways scroll, keyboard order. Screenshots compared with the Figma frames.
+
+## 2026-11-27 — C5 final review fixes (client/src/features/applications/apply.js, ApplyPage.jsx)
+Tool: Claude Code (Claude Opus 5.5), a separate reviewer session over the whole branch.
+Asked for: the plan's final review of the C5 branch.
+Kept: two Important findings, each fixed with a check that failed first. (1) A 400 naming no field (the mock's "The request body could not be read.", or a proxy error) showed nothing: `readSubmitError` now turns it into a visible failure alert (unit test). (2) The 409 "Applications for this campaign are closed." warning sat above the form, out of sight of the Submit button on a phone; it now takes focus, which also scrolls it into view (browser check M8-focus). 51 client and 63 mock tests pass; browser checks 25/25.
+Changed: my first browser check for (2) passed before the fix, because it read the text of `<body>`; it now requires the focused element to be the warning itself.
+Rejected: none. Seven Minor findings were left for later (listed in my report).
+By hand: none.
