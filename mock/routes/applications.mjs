@@ -234,8 +234,8 @@ async function validateForm(db, form) {
   if (!/^0\d{9}$/.test(get('phone'))) fields.phone = 'Phone must be 10 digits starting with 0.';
   const faculty = get('faculty');
   if (faculty.length < 1 || faculty.length > 100) fields.faculty = 'Faculty must be 1–100 characters.';
-  const year = Number(get('studyYear'));
-  if (!Number.isInteger(year) || year < 1 || year > 6) fields.studyYear = 'Year of study must be 1–6.';
+  // One digit 0–6 (0 is the foundation year). A regex, not Number(), so an empty value is not read as 0.
+  if (!/^[0-6]$/.test(get('studyYear'))) fields.studyYear = 'Year of study must be 0–6.';
   const words = countWords(get('statement'));
   if (words < 1) fields.statement = 'Write a motivation statement.';
   else if (words > MAX_WORDS) fields.statement = 'The statement must be at most 300 words.';

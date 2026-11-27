@@ -219,6 +219,23 @@ test('every invalid field gets its own message', async () => {
   assert.deepEqual(Object.keys(r.body.error.fields).sort(), ['availability', 'cv', 'email', 'fullName', 'phone', 'studentId', 'studyYear']);
 });
 
+test('studyYear 0 (foundation year) is accepted', async () => {
+  const r = await call(routes, 'POST', '/api/applications', {
+    user: users.studentA, form: applicationForm({ positionId: 'p-design', studyYear: '0' }),
+  });
+  assert.equal(r.status, 201);
+});
+
+test('studyYear empty or 7 is 400 with the 0–6 message', async () => {
+  for (const studyYear of ['', '7']) {
+    const r = await call(routes, 'POST', '/api/applications', {
+      user: users.studentA, form: applicationForm({ positionId: 'p-design', studyYear }),
+    });
+    assert.equal(r.status, 400, `studyYear=${JSON.stringify(studyYear)}`);
+    assert.deepEqual(r.body.error.fields, { studyYear: 'Year of study must be 0–6.' });
+  }
+});
+
 test('unknown slot id in availability is 400 fields.availability', async () => {
   const r = await call(routes, 'POST', '/api/applications', {
     user: users.studentA, form: applicationForm({ positionId: 'p-design', availability: ['s-2300'] }),
