@@ -55,3 +55,16 @@
   .cf-review-table td[data-label="Action"]::before { content: none; }
   .cf-review-table td[data-label="Action"] .btn { width: 100%; }
 }
+
+/* C5 apply */
+.cf-apply-about dt { font-weight: 600; }
+.cf-apply-about dd { margin: 0 0 1rem; }
+.cf-apply-about dd:last-child { margin-bottom: 0; }
+.cf-slots { display: grid; gap: .75rem; }
+@media (min-width: 768px) { .cf-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .cf-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cf-slot { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .75rem 1rem; border: 1px solid var(--cf-border); border-radius: .5rem; background: var(--cf-surface); cursor: pointer; }
+.cf-slot .form-check-input { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; border-color: var(--cf-input-border); }
+.cf-slot-checked { border-color: var(--cf-accent); background: var(--cf-accent-tint); }
+.cf-apply-actions { display: grid; gap: .75rem; }
+@media (min-width: 768px) { .cf-apply-actions { display: flex; flex-wrap: wrap; } }

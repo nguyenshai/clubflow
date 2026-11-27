@@ -1,6 +1,6 @@
 // C6 — one of my applications: application, progress, interview and result (docs/flows/c6-my-applications.md).
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useApi from '../../hooks/useApi.js';
 import usePageTitle from '../../hooks/usePageTitle.js';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -116,6 +116,13 @@ function Detail({ app }) {
 export default function MyApplicationDetailPage() {
   const { id } = useParams();
   usePageTitle(`Application ${id}`);
+  // C5 sends a notice ("Application submitted…") in the history state. Show it once, then drop it so a reload does not.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [notice] = useState(location.state?.notice ?? null);
+  useEffect(() => {
+    if (location.state?.notice) navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
   const { data, error, loading, reload } = useApi(myApplicationPath(id));
   const app = data?.application;
   const crumbs = [{ to: BACK, label: 'My applications' }, { label: id }];
@@ -133,6 +140,7 @@ export default function MyApplicationDetailPage() {
   return (
     <>
       <PageHeader crumbs={crumbs} title={app ? `${app.position.title} — ${app.id}` : `Application ${id}`} />
+      {notice && <div className="alert alert-success" role="status">{notice}</div>}
       <DataState loading={loading} error={error} onRetry={reload} loadingText={`Loading application ${id}…`}>
         {app && <Detail app={app} />}
       </DataState>

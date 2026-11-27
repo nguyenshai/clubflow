@@ -502,3 +502,13 @@ Also conduct coding App.jsx too, it will server as an baseline for other member 
 ```
 
 Purpose: approve the plan with three changes (year of study 0–6, App.jsx as the team's routing baseline, leave the C6/C7 flow test uncommitted) and build the C5 Figma preview.
+
+### Task 15: Code C5
+
+#### Prompt #1
+
+```text
+ok, work on the coding part
+```
+
+Purpose: carry out the code tasks of the approved C5 plan: year of study 0–6 (contract → mock → client), apply helpers with tests, App.jsx as the team's routing baseline, and the C5 Apply screen, checked in a browser at 360, 768 and 1280.
