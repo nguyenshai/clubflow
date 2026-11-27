@@ -43,6 +43,17 @@ test('validateApplication flags studentId not 8 digits and empty availability', 
   assert.deepEqual(Object.keys(errors).sort(), ['availability', 'studentId']);
 });
 
+test('validateApplication accepts studyYear 0 (foundation year)', () => {
+  assert.deepEqual(validateApplication({ ...valid, studyYear: '0' }), {});
+  assert.deepEqual(validateApplication({ ...valid, studyYear: 0 }), {});
+});
+
+test('validateApplication refuses an empty studyYear and 7 with the 0–6 message', () => {
+  for (const studyYear of ['', undefined, '7']) {
+    assert.deepEqual(validateApplication({ ...valid, studyYear }), { studyYear: 'Year of study must be 0–6.' }, `studyYear=${studyYear}`);
+  }
+});
+
 test('validateApplication gives one message per invalid field', () => {
   const errors = validateApplication({
     positionId: '', fullName: 'A', studentId: 'x', email: 'nope', phone: '123', faculty: '', studyYear: '7', statement: '', availability: [], cv: null,
