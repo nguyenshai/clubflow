@@ -1,0 +1,38 @@
+{
+  "campaignId": "c-2026",
+  "interviewDate": "2026-12-16",
+  "windowStart": "09:00",
+  "windowEnd": "11:00",
+  "slotDuration": 20,
+  "roomIds": [
+    "room-a",
+    "room-b",
+    "room-c"
+  ],
+  "interviewers": [
+    {
+      "userId": "u-int-content",
+      "positionIds": [
+        "p-content"
+      ],
+      "availability": [
+        {
+          "start": "09:00",
+          "end": "11:00"
+        }
+      ]
+    },
+    {
+      "userId": "u-int-comms",
+      "positionIds": [
+        "p-comms"
+      ],
+      "availability": [
+        {
+          "start": "09:00",
+          "end": "11:00"
+        }
+      ]
+    }
+  ]
+}

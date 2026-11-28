@@ -1,0 +1,42 @@
+[
+  {
+    "key": "exec",
+    "id": "u-exec",
+    "name": "Phạm Ngọc Anh",
+    "role": "executive",
+    "email": "exec@clubflow.test",
+    "password": "exec-demo"
+  },
+  {
+    "key": "studentA",
+    "id": "u-studenta",
+    "name": "Student A",
+    "role": "applicant",
+    "email": "studenta@clubflow.test",
+    "password": "studenta-demo"
+  },
+  {
+    "key": "studentB",
+    "id": "u-studentb",
+    "name": "Student B",
+    "role": "applicant",
+    "email": "studentb@clubflow.test",
+    "password": "studentb-demo"
+  },
+  {
+    "key": "int-content",
+    "id": "u-int-content",
+    "name": "Trần Quốc Bảo",
+    "role": "interviewer",
+    "email": "int-content@clubflow.test",
+    "password": "int-content-demo"
+  },
+  {
+    "key": "int-comms",
+    "id": "u-int-comms",
+    "name": "Lê Hải Yến",
+    "role": "interviewer",
+    "email": "int-comms@clubflow.test",
+    "password": "int-comms-demo"
+  }
+]
