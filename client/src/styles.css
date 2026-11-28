@@ -1,0 +1,31 @@
+/* Tap targets of at least 44 px (rubric, criterion 6) and a visible skip link. */
+.btn,
+.form-control,
+.form-select,
+.nav-link {
+  min-height: 44px;
+}
+.btn,
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: #fff;
+  padding: 0.75rem 1rem;
+  z-index: 1100;
+}
+.skip-link:focus {
+  left: 0;
+}
+/* A wide table scrolls inside its own wrapper, never the page. */
+.table-wrap {
+  overflow-x: auto;
+}
+main {
+  padding-block: 1.5rem;
+}
