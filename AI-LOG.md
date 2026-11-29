@@ -160,3 +160,11 @@ Kept: the 8 endpoint paths and role restrictions already proposed in `docs/api/R
 Changed: first draft returned `404 Conflict` in the unknown interview id example and missed screening the remaining `submitted` applications (`A06`, `A08`, `A12`, `A13`) before calling `POST /api/schedule/confirm`; fixed the status text to `404 Not Found` and added the four decision calls right before confirm so `05-schedule.md` passes sequential `contract-check` execution cleanly.
 Rejected: introducing a separate `/api/schedule/unassign` endpoint not listed in `README.md`; kept all manual slot edits on `PUT /api/interviews/:id` and conflict fixes on `POST /api/interviews/:id/resolve`.
 By hand: verified that `A01` and `A02` stay two separate applications in the schedule, checked that adjacent slots (`09:00–09:20` and `09:20–09:40`) do not count as overlaps, and confirmed the `05-schedule.md` rows in `docs/api/README.md`.
+
+## 2026-11-30 — Assessments, results and notifications contract (docs/api/06-assessments-results.md)
+Tool: Antigravity.
+Asked for: write `docs/api/06-assessments-results.md` covering C10 and C11 (interviewer assessment submission/read, executive pass/fail result recording and publishing, and applicant in-app notifications) aligned with `04-applications.md` and `05-schedule.md`.
+Kept: the 5 endpoint paths from `docs/api/README.md`, single assessment per confirmed interview (`409 ASSESSMENT_EXISTS`), strict assigned-interviewer check (`403 FORBIDDEN`), and keeping unpublished `result` hidden in `ApplicantView` until `/result/publish` runs.
+Changed: added explicit checks and examples for `GET /api/me/applications/A01` both right after `PUT /api/applications/A01/result` (still `null`) and after `POST /api/applications/A01/result/publish` (visible), plus `409 APPLICATION_NOT_SHORTLISTED` on `A04` and `409 RESULT_NOT_SET` on `A03`, so the contract verifies visibility boundaries directly.
+Rejected: adding a `PATCH /api/notifications/:id/read` endpoint not listed in `README.md`; kept notifications read-only for PA#3 as specified.
+By hand: verified `A01` (pass, published) and `A02` (fail, unpublished) remain completely independent for Student A, and confirmed the `06-assessments-results.md` rows in `docs/api/README.md`.

@@ -80,8 +80,7 @@ there, empty when they do not apply:
 
 ## Every endpoint
 
-Rows for `01`–`05` are final. Rows for `06` are first proposals: Huy confirms or changes them
-and updates this table in the same commit as his file.
+Rows for `01`–`06` are final.
 
 | Method | Path | Roles | File |
 |---|---|---|---|
