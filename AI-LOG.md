@@ -148,3 +148,85 @@ Kept: a tree with an owner for every file, built from the rubric's hand-in list,
 Changed: none in the file. The search itself found that `origin/hai` and `origin/huy` hold no PA#3 documentation yet (only PA#2 files), so there was nothing to copy.
 Rejected: none.
 By hand: while reading the rubric for the structure, found four problems for the team, listed under "Open items" in docs/structure.md: the PA#2 prompts still in brief.md (the rubric says the PA#3 brief replaces it), the AI-LOG headings (`## PA#3` with one `###` per member), the PA#2 AGENTS.md, and no .gitignore.
+
+### Hải
+
+#### 2026-11-25 — reading the PA#3 to PA#5 documents, planning the work
+Tool: Claude (claude.ai chat).
+Asked for: a read of the PA#3, PA#4 and PA#5 rubrics, the ClubFlow brief and the business description, and a split of PA#3 for our three members with a schedule, branch rules and a commit order.
+Kept: the split by role (Hải C1–C4 and the shared foundation, Trung C5–C7, Huy C8–C11), the order contract, then mock, then client code, one branch per person merged with `git merge --no-ff`, and one file for the team's shared decisions (TEAM-DECISIONS.md).
+Changed: the first plan was dated one day early (it took the day for 24/11); the dates were corrected when I compared them with our calendar, and the `## Changes` lines of the contract files were corrected too.
+Rejected: a team meeting to agree the shared decisions (I told it to decide from what we had); squash merge, because it would erase the one-commit-per-file history that the rubric reads.
+By hand: who owns which steps, the decision not to hold a meeting, creating the branches.
+
+#### 2026-11-25 — API contract: README, 01-auth, 02-campaigns, 03-interview-setup, data story
+Tool: Claude (claude.ai chat).
+Asked for: `docs/api/README.md`, `01-auth.md`, `02-campaigns.md`, `03-interview-setup.md` and a shared data file, with examples that `contract-check.mjs` can send, following the rubric and BR-01 to BR-14 of the business description.
+Kept: the layout of every endpoint (who may call it, body table, success, errors, examples, `## Changes`); no `http` examples in the README so that contract-check does not send them; BR-01 (publish refused with a message per field), BR-02 (a draft is hidden from students with 404), BR-04 (removing a position that has applications gives 409); examples ordered so that they run on a freshly started mock.
+Changed: after I read Trung's contract (next entry) the conventions of these files changed; the first versions are still in the history as separate commits.
+Rejected: none in this entry.
+By hand: reading `git diff` of every file, committing them one by one (five commits), checking the author name and e-mail with `git log --format`.
+
+#### 2026-11-26 — aligning my contract with Trung's 04-applications.md
+Tool: Claude (claude.ai chat).
+Asked for: a comparison of my four contract files with Trung's `04-applications.md`, `applications.mjs` and `helpers.mjs`, which I exported from his branch with `git show origin/trung:<path>`, and a version of mine that fits his.
+Kept: Trung's conventions as the standard, because his mock routes, tests and client code were already built on them: an error body that always has `code`, `message`, `fields` and `details`, upper-case codes, lists as `{"items": [...]}`, campaign id `c-2026`, position `title`, application status `submitted`, `/api/me/applications`, `/api/applications/:id/decision` and `POST /api/campaigns/:id/close`.
+Changed: Claude's first version of my files used other conventions (lower-case codes, a plural key for every list, `c-sab-2026`, three positions, `close-applications`, `applicationsState`) and its endpoint table for file 04 had `/shortlist`, `/reject` and `/stats`, which Trung's contract does not have. The difference showed when it read Trung's real files from his branch. It rewrote README, 01, 02, 03 and the data story, and I committed each as its own "align" commit.
+Rejected: asking Trung to change his finished mock and tests; keeping the first conventions.
+By hand: exporting Trung's files (the first export was UTF-16 and unreadable, so I exported again with `Out-File -Encoding utf8`), running `git diff --stat main...origin/trung`, reading the README diff before committing.
+
+#### 2026-11-26 — mock core (mock/server.mjs, lib, routes for 01–03, data)
+Tool: Claude (claude.ai chat).
+Asked for: the mock server for my part and for Trung's routes to plug into: four modes, token check, roles, one log line per request, using only Node's built-in modules.
+Kept: the route shape of Trung's file (`{method, path, roles, handler(ctx)}`), the four modes, `mock/lib/testing.mjs` (the helper his `helpers.mjs` was waiting for), routes in `mock/routes/` so each member adds a file and does not edit a shared one.
+Changed: Claude ran `contract-check.mjs` on a copy: 24 of 27 examples passed at first. The three failures came from missing application data (the example that removes a position with applications got 200 instead of 409); with test data all 27 passed. While writing the mock it also found that publishing an open campaign twice had no answer in the contract, so `409 CAMPAIGN_NOT_DRAFT` was added to `02-campaigns.md` and the README, committed before the mock.
+Rejected: none in this entry.
+By hand: starting the mock, opening `/api/campaigns/current` in the browser, committing the contract change first and the mock after.
+
+#### 2026-11-27 — client foundation (Vite, router, auth context, API client, hooks)
+Tool: Claude (claude.ai chat).
+Asked for: the React foundation in `client/`: Vite with the `/api` proxy, React Router, Bootstrap, one context for the signed-in user and token, an API client with the error shape, a hook for loading, error with Retry and empty states, role-guarded routes, sign-in (C2) and the public campaign page (C1).
+Kept: the structure (`api/`, `auth/`, `hooks/`, `components/`, `features/<name>/routes.jsx` so that each member registers routes in their own file), `DataState` and `Field` components, the rule that only relative `/api/` paths are accepted by the client.
+Changed: Claude had no network, so the code was only checked for syntax before I received it; I ran `npm install` and `npm run dev` myself.
+Rejected: `npm audit fix --force` (it would raise major versions of the build tools); the vulnerability warnings are in dev tools only.
+By hand: running the checklist Claude gave me (sign-in for the three roles, sign out, reload, a protected route before and after signing in, the four mock modes with Retry, 360/768/1280 px, build and preview); everything passed.
+
+#### 2026-11-27 — "Request failed (500)" on the campaign page
+Tool: Claude (claude.ai chat).
+Asked for: why the page showed "Request failed (500)" while `localhost:3001/api/campaigns/current` returned the data in the browser.
+Kept: the check that separates mock from React (open the API address directly) and pressing Retry after restarting the mock.
+Changed: Claude first said the Vite proxy was probably failing on IPv6 and suggested changing the target to `127.0.0.1`. The line in the Vite window, `http proxy error ... ECONNREFUSED` with `AggregateError`, showed that nothing was listening on port 3001 at that moment (both addresses refused), so it withdrew the IPv6 guess. I restarted the mock and the page loaded.
+Rejected: changing `vite.config.js`, which was not needed.
+By hand: running the commands and pasting the Vite log.
+
+#### 2026-11-28 — campaign form (C3): list, form, preview, publish
+Tool: Claude (claude.ai chat).
+Asked for: the C3 screens: a campaign list, a form with rows of departments and positions that can be added and removed, Save as Draft, Preview Campaign, Publish Campaign, one message per field, the API's 400 messages on the matching fields, values kept after an error, no double submit.
+Kept: the button names from the brief, the checks copied from the contract, field paths shared with the API (`departments.0.positions.1.quota`), the preview page that loads from the API, plain React state (no new library, since it could not test one without network).
+Changed: Claude sent the form's own `validate` and `toBody` functions to the mock in a test script. It showed `POST draft 400`: the form always starts with one empty department row, so a draft with only a name could not be saved. It added `compact()` to drop rows left blank before saving, and a saved draft with no rows gets one empty row again. The same script showed the mock's message "Instructions is required", which was corrected.
+Rejected: react-hook-form (the team note proposed it; not used because it could not be run before I tested).
+By hand: committing the changes (the mock first, then the client); the browser checks of the form (save a draft with only a name, publish with a field missing, closing date before opening date, quota 0, preview, mock in error and empty mode).
+
+#### 2026-11-28 — interview setup (C4)
+Tool: Claude (claude.ai chat).
+Asked for: the C4 screen: interview day, time window, one slot duration (15, 20 or 30), rooms chosen from the list, interviewers with their positions and availability ranges, saved through `PUT /api/interview-setup`, with one message per field and the API's 400 messages on the matching fields.
+Kept: loading four things (setup, rooms, interviewers, the campaign's positions) and showing them as one loading, error with Retry, or empty state; a 404 on the setup treated as "nothing saved yet" so the form starts empty; checkboxes for rooms and positions with a 44 px tap target; plain React state again (no new library).
+Changed: nothing was rewritten after the check. Claude sent the form's own `validate` and `toBody` to the mock in a script: the saved setup passed with no client errors, an availability outside the window and a position-less interviewer were caught by the client, and a body that skipped the client checks got a 400 whose field paths (`interviewers.0.availability.0.end`) mapped back onto the right interviewer's fields; the client and the API gave the same messages.
+Rejected: none in this entry.
+By hand: committing the files; the browser checks of the screen (save the unchanged setup, add a second range, tick a second position, a range outside the window, no room ticked, the mock in error and empty mode).
+
+#### 2026-11-29 — AGENTS.md and brief.md for React and the contract
+Tool: Claude (claude.ai chat).
+Asked for: the rules file and the brief for PA#3: `AGENTS.md` updated from the PA#2 static-pages version, and `brief.md` replacing the PA#2 one.
+Kept: the section layout of the PA#2 file (Stack, Always, Never, Done means) and the PA#2 semantic and responsive rules; a new section for the contract (call only endpoints that are in it and stop when one is missing, do not edit `docs/api/` or `mock/`, read `git diff -- docs/api mock` after each request); the four mock modes, directly opened routes and three widths in Done means; the PA#2 `brief.md` format (system constraints, then prompts in order).
+Changed: [fill in what you rewrote after reading both files, for example anything in AGENTS.md that does not match how we really work].
+Rejected: [fill in].
+By hand: reading both files line by line before committing, because the lecturer can ask about any line. The prompts in `brief.md` are the ones I actually wrote, translated; the constraints it lists come from the PA#3 rubric I attached to the first prompt, and `AGENTS.md` was rewritten on 2026-11-29, so it does not claim that the team gave the assistant a separate constraints prompt earlier.
+
+#### 2026-11-29 — two bugs found in the browser: the active campaign and a double nav link
+Tool: Claude (claude.ai chat).
+Asked for: why Interview setup showed one position checkbox labelled "1" with the error "Choose positions of the campaign.", and why the Executive's navigation had two "Campaign" links (I sent two screenshots).
+Kept: the fix of the rule that picks the active campaign: `GET /api/campaigns/current` answers the first non-draft campaign in creation order, so a campaign published later never replaces it. The contract text and its `## Changes` line were changed first, then the mock, then the client.
+Changed: Claude's first rule (the non-draft campaign that opens first) was wrong for testing: while trying C3 I had published a test campaign with one position called "1" that opened earlier than the real one, so it became the active campaign and the interview setup checked the saved positions against it. Claude reproduced it with a script (publish a campaign that opens earlier, then `PUT /api/interview-setup` gave 400 `Choose positions of the campaign.`) and, after the fix, `current` stayed `c-2026` and the PUT gave 200; `contract-check` on a freshly started mock still passed all 27 examples of files 01–03. The duplicate link came from my layout: a fixed "Campaign" link for everyone plus the Executive's own "Campaign" entry; the Executive's entry is now "Manage campaigns".
+Rejected: none in this entry.
+By hand: testing C3 and C4 in the browser as the Executive, taking the screenshots, restarting the mock to get its data back, committing the contract first and the mock and client after.
