@@ -43,11 +43,11 @@ export function freshDb() {
     seq: { campaign: 0, department: 0, position: 0 },
   };
   Object.defineProperties(db, {
-    // The active campaign: the one that is not a draft and opens first.
+    // The active campaign: the first campaign, in creation order, that is not a draft.
+    // A campaign published later never replaces it (the semester has one campaign at a time).
     campaign: {
       get() {
-        const live = this.campaigns.filter((c) => c.status !== 'draft').sort((a, b) => a.opensAt.localeCompare(b.opensAt));
-        return live[0] ?? { id: null, name: '', status: 'draft', departments: [] };
+        return this.campaigns.find((c) => c.status !== 'draft') ?? { id: null, name: '', status: 'draft', departments: [] };
       },
     },
     positions: {
