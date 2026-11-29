@@ -297,3 +297,140 @@ A and setup those folder (empty if no PA3 related work exist) on my local too
 ok, if no initial work left then commit and push to brannch
 ```
 
+# Brief for AI Assistant — PA#3 (ClubFlow React front end, contract and mock)
+
+## System Constraints & Context
+- **Target repository:** team repository `clubflow` — React app in `client/` (Vite, React Router, Bootstrap from npm), the API contract in `docs/api/`, the mock server in `mock/` (Node built-in modules only). The PA#2 static pages stay at the root and are not edited.
+- **Materials given to the assistant:** the PA#3, PA#4 and PA#5 rubrics (PDF), the ClubFlow final project brief (PDF), the ClubFlow business description (docx), `contract-check.mjs` and its README, the PA#1–PA#2 repository zip, and, for the work on the contract, the files of Trung's branch.
+- **Core constraints:** the PA#3 rubric was given as the brief (the first prompt says so). It sets the rules that the assistant has to follow: follow the contract in `docs/api/`; the contract first, then the mock, then the screens; call only endpoints that are in the contract and stop and say so when one is missing; do not edit `docs/api/` or `mock/` without being asked; relative `/api` paths only; no data written into components; loading, error with Retry and empty states on every data screen; one router, one CSS framework and no new dependency without asking; the semantic and responsive rules of PA#2. They are recorded in `AGENTS.md` at the repository root (rewritten for React and the contract on 2026-11-29).
+- **How done is checked:** the steps C1–C11 with the demo accounts, the four mock modes (normal, slow, error, empty), every route opened directly and after a reload, three widths (360, 768, 1280 px), `contract-check.mjs` on a freshly started mock, and `git diff -- docs/api mock` after every request.
+
+Prompts written in Vietnamese are translated into English. Pasted documents and attachments are described in square brackets. This file lists the main task prompts; follow-up requests (corrections, questions, pasted command output) are not repeated here and are described in `AI-LOG.md`.
+
+---
+
+## Hải — contract, mock, foundation and campaign screens
+
+### Task 1: Read the PA#3 to PA#5 documents and plan the work
+
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Read the assignments and split PA#3 among three members.
+
+**Prompt text:**
+
+```text
+[Pasted the PA#3 announcement: "Project milestone, teams of up to 3 (your PA#1 team), 7% of the course, 100 points. The rubric is attached — read it before you start; for PA#3 it is the brief. Build the whole main flow of ClubFlow as a React app made with Vite, in client/ ... contract in docs/api/, mock/server.mjs with four modes ... Hand in by Monday, November 30, 2026, 22:00 ..." Then the PA#4 announcement (twice) and the PA#5 announcement. Attached: ClubFlow-final-project-brief.pdf, contract-check.mjs, contract-check-README.md, PA3-rubric-react-front-end.pdf, PA4-rubric-express-back-end.pdf, PA5-rubric-harness-and-ai-dossier.pdf, clubflow-main.zip.]
+
+Assign the work to our team of 3 so that we make the deadline. Do we need a new AI-LOG? The zip I sent is from PA1–PA2 (the task was to redo the screens that most people chose). Help me design the tasks suitably.
+```
+
+#### Prompt #2
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Get the plan as a file.
+
+**Prompt text:**
+
+```text
+Export the task file.
+```
+
+#### Prompt #3
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Say who I am in the team and get my own list of tasks.
+
+**Prompt text:**
+
+```text
+OK, I am Hải, so what do I need to do to make the deadline?
+```
+
+### Task 2: API contract (README, auth, campaigns, interview setup)
+
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Give the assistant the business rules and ask it to write my part of the contract.
+
+**Prompt text:**
+
+```text
+[Attached: ClubFlow_Business_Description-1.docx]
+
+Can you help me do the work based on what you have?
+```
+
+#### Prompt #2
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Let the assistant decide the shared questions without a team meeting.
+
+**Prompt text:**
+
+```text
+[Attached: a screenshot of the Google Classroom materials list (PA#3 reading, sessions 3–9).]
+
+In general there is no need for a meeting. Just make decisions based on what you have, suitable for students to deploy (especially free). Also, there will be teaching slides later; if needed I will send you how my teacher works.
+```
+
+#### Prompt #3
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Get commit instructions and a file that I can pass on to the team.
+
+**Prompt text:**
+
+```text
+Guide me on how to commit, how to present each file, and if any decision affects everyone, send it to me so I can give it to the others to set together.
+```
+
+### Task 3: Aligning my contract with Trung's
+
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Compare the contract with the one on Trung's branch.
+
+**Prompt text:**
+
+```text
+[Pasted the output of git fetch, git log and git diff --stat for origin/trung, and later uploaded three files exported from that branch: 04-applications.md, applications.mjs, helpers.mjs.]
+
+I have not merged anything. What should I do next?
+```
+
+### Task 4: Mock server and React foundation
+
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Continue with the mock core and then the front end.
+
+**Prompt text:**
+
+```text
+Continue.
+```
+
+(The assistant had offered, in the previous answer, to write the mock core that Trung's routes plug into, and then the React foundation. The same short request was used for each step.)
+
+### Task 5: Campaign screens (C3, C4) and the AI-LOG
+
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Build my remaining screens and write my AI-LOG entries.
+
+**Prompt text:**
+
+```text
+Huy is already working on his part. Continue with what is still missing from my part. Also, my AI-LOG is gone.
+```
+
+### Task 6: AGENTS.md and brief.md for React and the contract
+
+#### Prompt #1
+> **Tool:** Claude (claude.ai chat)  
+> **Goal:** Update the rules file and this brief for PA#3.
+
+**Prompt text:**
+
+```text
+[Pasted the output of Select-String on AI-LOG.md showing that the PA#3 entries were not in the file yet.]
+```
+
+(The assistant continued with `AGENTS.md` and this `brief.md`, which it had offered in the previous answer.)
