@@ -33,7 +33,7 @@ new. A department or position missing from a saved body is removed (see BR-04 be
 
 ## GET /api/campaigns/current
 
-**Who:** public. The one active campaign: the campaign that is not a draft and opens first.
+**Who:** public. The one active campaign: the first campaign, in the order they were created, that is not a draft. A campaign published later does not replace it.
 
 **Success `200`:** `{"campaign": { … }}`. **Errors:** `404` `NOT_FOUND` when no campaign is published.
 In `empty` mode the lists inside the campaign are `[]` and the object still answers.
@@ -285,3 +285,4 @@ application examples (which need an open campaign) and before `05-schedule.md`.
 - 2026-11-25: first version (Hải).
 - 2026-11-25: aligned with `04-applications.md`: campaign id `c-2026`, one `status` (`draft`, `open`, `closed`) instead of `status` plus `applicationsState`, position `title` instead of `name`, four positions, list key `items`, upper-case error codes with `fields` and `details`, `SCHEDULE_CONFIRMED` instead of `campaign_locked`, and `POST /api/campaigns/:id/close` instead of `close-applications`.
 - 2026-11-25: `POST /api/campaigns/:id/publish` can answer `409` `CAMPAIGN_NOT_DRAFT` (found while writing the mock: publishing an open campaign twice needed an answer).
+- 2026-11-29: `GET /api/campaigns/current` now answers the first non-draft campaign in creation order, not the one that opens first. Publishing a test campaign that opened earlier made it the active one and broke the interview setup, which checks positions against the active campaign.

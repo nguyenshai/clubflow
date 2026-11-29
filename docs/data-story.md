@@ -59,7 +59,7 @@ fields of an application are in `docs/api/04-applications.md` (views `ApplicantV
    in the brief, so we also ask under the product owners' post; if they answer differently we change it
    and add a line to `## Changes`.
 2. **One active campaign:** the API does not refuse a second published campaign (rules R1–R8 do not
-   test it). `GET /api/campaigns/current` answers the campaign that is not a draft and opens first.
+   test it). `GET /api/campaigns/current` answers the first campaign, in creation order, that is not a draft: a campaign published later never replaces it.
 3. **After a rejection:** the applicant sees `rejected` for the CV round and nothing about interviews;
    no interview, no result.
 4. **Conventions of the whole API** (error shape, `items`, status values, paths) follow
