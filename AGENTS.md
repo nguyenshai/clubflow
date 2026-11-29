@@ -48,3 +48,63 @@ Checked at 360, 768 and 1280 px with JavaScript turned off:
 - DevTools Accessibility pane shows the landmarks, one heading outline and a name for every control.
 
 When you change a file, say which of these checks to run.
+
+# ClubFlow — PA#3 React front end
+
+React app in `client/` (CSC13008). The whole main flow, steps C1–C11, for the three roles (Executive, Applicant, Interviewer).
+The thing to follow is the contract in `docs/api/`; the mock in `mock/` answers exactly as the contract says; the PA#4 Express server will replace the mock without the front end changing.
+The flow and the "Fix these" list come from the ClubFlow final project brief and the PA#3 rubric. The PA#2 static pages (`index.html`, `review.html`, `schedule.html`, `css/`, `docs/pa1/`) stay as they are: do not edit them.
+
+## Stack
+
+- React 18 with Vite, in `client/`. React Router (`BrowserRouter`). Bootstrap 5, imported from npm into the build. No other JavaScript framework (no Next.js, no Remix).
+- Forms use plain React state. A new dependency (a form library, an icon set, a date library…) needs a team decision first: ask, do not add it.
+- Node's built-in modules only in `mock/` (no `npm install` there).
+- Where things go: `client/src/api/client.js` (the only place that calls `fetch`), `hooks/` (`useApi`, `useDebounce`, `usePageTitle`), `auth/` (context, role guard), `components/` (`DataState`, `Field`, `Check`, `Layout`), `features/<name>/` with its own `routes.jsx`.
+- Each member keeps their screens in their own `features/<name>/` folder and registers routes in its `routes.jsx`. Do not edit another member's folder.
+
+## The contract
+
+- `docs/api/README.md` has the base path, the error shape and the table of every endpoint. One file per resource describes its endpoints, with examples.
+- Call only endpoints that are in the contract. If a screen needs one that is not there, stop and say so: do not invent it, and do not change the contract to fit the code.
+- Do not edit `docs/api/` or `mock/` unless the task says so. When a task does change them, the contract is changed first, in its own commit, with a line in that file's `## Changes` (date, what, why); then the mock; then the screens.
+- After every change by the assistant, read `git diff -- docs/api mock`. A change there that was not asked for is rejected.
+- Relative `/api/...` paths only, never `http://localhost:3001/...`. `vite.config.js` forwards `/api` to the mock in `server.proxy` and `preview.proxy`.
+- Error answers have one shape: `{ error: { code, message, fields, details } }`; lists are `{ items: [...] }`. Show the API's messages, including `fields`, on the matching inputs.
+
+## Always
+
+- Nothing the user sees on a main-flow screen is written into a component: names, counts, dates, options and statuses come from the API. Counts are computed from the API's data.
+- Every screen that loads data shows three states: loading, an error with a Retry button, and an empty message (`useApi` + `DataState`). Retry reloads without a page reload.
+- After an action (save, shortlist, publish) the screen updates from the API's answer, without a reload. A list keeps its filters when its drawer closes.
+- A search box waits (`useDebounce`) or cancels: one key is not one request. A screen sends one request per thing it loads.
+- Forms: a visible `<label>` on every input (the `Field` component); after the first try, one message per field next to it, tied with `aria-describedby`, also inside rows of positions; values stay after an error; the submit button cannot send twice while a request is out; the application form refuses a CV that is not a PDF or is over 5 MB and a statement over 300 words before sending.
+- The signed-in user and the token live in one context, read through `useAuth()`. Every request after sign-in carries `Authorization: Bearer`. A protected route sends a signed-out user to `/login` and back afterwards; a role opening another role's route is turned away.
+- Landmarks `<header>`, `<nav>`, `<main>`; one `<h1>` per screen and no skipped heading level; each screen sets its own title (`usePageTitle`). Going to another screen is a `<Link>` / `<a href>`, an action is a `<button>`.
+- Mobile first (360 px), with Bootstrap's `md` (768) and `xl` (1280) breakpoints. Buttons and stand-alone links at least 44 px tall at 360 px; a wide table scrolls inside its own wrapper; body text at least 16 px.
+- Fix list from the brief, on every screen: one timeline (applications open 16 Nov 2026, close 14 Dec 2026, interviews 16 Dec 2026); each screen's own title; the drawer and the list both readable at every width; counts that add up; a Conflict that is a real overlap; nobody is both an applicant and an interviewer; nothing says "verified"; no template footer text.
+
+## Never
+
+- Never commit `.env` files or secrets. Never put a real student's CV or personal data in a prompt or in the data.
+- Never use `localStorage` for anything but the session (`clubflow.session`); never read the role from the URL, a checkbox or the request body.
+- Never use fixed pixel widths on containers, `overflow-x: hidden` on `html`/`body`, `!important`, `href="#"`, or `onclick` for moving between screens.
+- Never call another site from the front end (the grader blocks every address except localhost).
+- Never edit or skip a test, or switch off a lint rule, to make something pass: stop and say so.
+
+## Commands
+
+- Mock: `node mock/server.mjs` (`PORT`, `MOCK_MODE` = `normal` | `slow` | `error` | `empty`).
+- Front end, in `client/`: `npm ci`, `npm run dev`, `npm run build`, `npx vite preview`.
+- Contract check, on a freshly started mock: `node tools/contract-check.mjs --base http://localhost:3001`.
+
+## Done means
+
+When you change something, say which of these checks to run:
+
+- The steps C1–C11 that the change touches work with the demo accounts (`FRONTEND.md`), reached through the app's own links and buttons.
+- The four mock modes: `slow` shows loading; `error` shows the problem and a Retry button that works once the mock is back in `normal`; `empty` shows an empty message and counts of 0.
+- Every route in the Routes table of `FRONTEND.md` opens directly and after a reload; an unknown path shows a not-found screen.
+- 360, 768 and 1280 px: no horizontal scroll (`document.documentElement.scrollWidth > document.documentElement.clientWidth` prints `false`), nothing cut off.
+- `contract-check` has no FAIL on a freshly started mock, and `git diff -- docs/api mock` shows only what was asked.
+- `npm run build` passes, and the build opens through `npx vite preview` with the mock running.
