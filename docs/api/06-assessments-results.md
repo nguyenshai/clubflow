@@ -418,7 +418,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "N03", "type": "result_published", "applicationId": "A01", "title": "Result published for Content", "message": "…", "createdAt": "…"}, {"id": "N02", "type": "schedule_confirmed", "applicationId": "A02", "title": "Interview scheduled for Communications", "message": "…", "createdAt": "…"}, {"id": "N01", "type": "schedule_confirmed", "applicationId": "A01", "title": "Interview scheduled for Content", "message": "…", "createdAt": "…"}]}
+{"items": [{"id": "N07", "type": "result_published", "applicationId": "A01", "title": "Result published for Content", "message": "…", "createdAt": "…"}, {"id": "N02", "type": "schedule_confirmed", "applicationId": "A02", "title": "Interview scheduled for Communications", "message": "…", "createdAt": "…"}, {"id": "N01", "type": "schedule_confirmed", "applicationId": "A01", "title": "Interview scheduled for Content", "message": "…", "createdAt": "…"}]}
 ```
 
 Executive cannot call the applicant notifications endpoint:
@@ -441,3 +441,4 @@ Once front-end code calls an endpoint in this file, every change to it gets a li
 
 | Date | Change | Why |
 |---|---|---|
+
