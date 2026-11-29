@@ -148,3 +148,15 @@ Kept: a tree with an owner for every file, built from the rubric's hand-in list,
 Changed: none in the file. The search itself found that `origin/hai` and `origin/huy` hold no PA#3 documentation yet (only PA#2 files), so there was nothing to copy.
 Rejected: none.
 By hand: while reading the rubric for the structure, found four problems for the team, listed under "Open items" in docs/structure.md: the PA#2 prompts still in brief.md (the rubric says the PA#3 brief replaces it), the AI-LOG headings (`## PA#3` with one `###` per member), the PA#2 AGENTS.md, and no .gitignore.
+
+---
+
+# PA#3 — Huy
+
+## 2026-11-30 — Interview schedule contract (docs/api/05-schedule.md)
+Tool: Antigravity.
+Asked for: draft `docs/api/05-schedule.md` covering C8 and C9 (schedule generation, conflict resolution, manual slot assignment, draft save, CSV export, confirmation locks, and personal `/api/interviews` view) matching the `01`–`04` conventions and `docs/data-story.md`.
+Kept: the 8 endpoint paths and role restrictions already proposed in `docs/api/README.md`, the `Schedule` and `InterviewRow` schemas, the exact error shape with `fields` and `details`, and the deterministic flow from `04-applications.md` (`A01` and `A02` both belonging to Student A and colliding at `09:00–09:20` so `conflict` is a real overlap, while `A07` and `A09` start `unassigned`).
+Changed: first draft returned `404 Conflict` in the unknown interview id example and missed screening the remaining `submitted` applications (`A06`, `A08`, `A12`, `A13`) before calling `POST /api/schedule/confirm`; fixed the status text to `404 Not Found` and added the four decision calls right before confirm so `05-schedule.md` passes sequential `contract-check` execution cleanly.
+Rejected: introducing a separate `/api/schedule/unassign` endpoint not listed in `README.md`; kept all manual slot edits on `PUT /api/interviews/:id` and conflict fixes on `POST /api/interviews/:id/resolve`.
+By hand: verified that `A01` and `A02` stay two separate applications in the schedule, checked that adjacent slots (`09:00–09:20` and `09:20–09:40`) do not count as overlaps, and confirmed the `05-schedule.md` rows in `docs/api/README.md`.
