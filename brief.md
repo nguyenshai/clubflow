@@ -297,3 +297,35 @@ A and setup those folder (empty if no PA3 related work exist) on my local too
 ok, if no initial work left then commit and push to brannch
 ```
 
+---
+
+## Huy — PA#3 (schedule, assessments and results: C8–C11)
+
+### Task 1: Contracts, mock routes, client helpers and AI-LOG on branch `huy`
+
+#### Prompt #1
+> **Tool:** Antigravity  
+> **Goal:** Write `05-schedule.md`, `06-assessments-results.md`, `07-after-confirm.md`, implement the matching mock routes in the `mock/routes/*.mjs` format, add client helpers and keep `AI-LOG.md` updated on branch `huy`.
+
+**Prompt text:**
+
+```text
+[Pasted team PA#3 task split, team decisions, and Hải's note on the mock route shape.]
+
+Mock core is ready. When writing 05 and 06, each endpoint is a route {method, path, roles, handler(ctx)} in mock/routes/schedule.mjs, using routes/campaigns.mjs as the template.
+I am Huy — complete my tasks as instructed above on branch huy, and write a natural, thorough AI-LOG.
+```
+
+### Task 2: C8–C11 React screens on top of `origin/hai-client`
+
+#### Prompt #1
+> **Tool:** Antigravity  
+> **Goal:** Build the remaining C8, C9, C10 and C11 React screens using the shared foundation already built on `origin/hai-client`, verify the build and tests, and push to `origin/huy`.
+
+**Prompt text:**
+
+```text
+Continue and finish the rest of my PA#3 tasks based on what the other branches have already completed.
+```
+
+
