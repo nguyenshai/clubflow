@@ -23,9 +23,9 @@ export default function CampaignPage() {
   );
 }
 
-function CampaignDetails({ campaign }) {
+export function CampaignDetails({ campaign, preview = false }) {
   const { user } = useAuth();
-  const canApply = campaign.status === 'open' && (!user || user.role === 'applicant');
+  const canApply = !preview && campaign.status === 'open' && (!user || user.role === 'applicant');
   return (
     <>
       <p className="lead">{campaign.club}</p>
