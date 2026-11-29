@@ -31,3 +31,4 @@ test('validateResultDecision accepts pass/fail and rejects anything else', () =>
   assert.deepEqual(validateResultDecision('fail'), {});
   assert.deepEqual(Object.keys(validateResultDecision('hold')), ['decision']);
 });
+

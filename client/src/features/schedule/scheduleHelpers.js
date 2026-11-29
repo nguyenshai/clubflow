@@ -69,3 +69,4 @@ export function isScheduleReadyToConfirm(schedule) {
   const rows = schedule.items ?? [];
   return rows.length > 0 && rows.every((r) => r.state === 'proposed');
 }
+

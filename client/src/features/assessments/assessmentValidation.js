@@ -27,3 +27,4 @@ export function validateResultDecision(decision) {
   }
   return {};
 }
+

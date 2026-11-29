@@ -69,3 +69,4 @@ test('isScheduleReadyToConfirm requires draft status and all rows proposed', () 
   );
   assert.equal(isScheduleReadyToConfirm({ status: 'confirmed', items: [] }), false);
 });
+

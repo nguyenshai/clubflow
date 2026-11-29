@@ -192,3 +192,11 @@ Kept: `schedule/api.js` and `assessments/api.js` wrapping every endpoint from `0
 Changed: kept `apiFetch` calls isolated in `api.js` and kept all pure logic in `scheduleHelpers.js` and `assessmentValidation.js` so unit tests run directly with `node --test` before Hải's `client/src/api/client.js` lands on `main`.
 Rejected: importing `React` or scaffolding C8–C11 JSX pages before Hải's React foundation (`AppShell`, `DataState`, `AuthContext`, `vite.config.js`) is merged into `main`.
 By hand: checked all validation limits and error messages against `05-schedule.md` and `06-assessments-results.md`, and ran all 70 tests across `client/src/features/**/*.test.js` and `mock/tests/*.test.mjs`.
+
+## 2026-11-30 — C8–C11 React screens (SchedulePage, MyInterviewsPage, ResultsPage, NotificationsPage)
+Tool: Antigravity.
+Asked for: merge Hải's React foundation from `origin/hai-client` into `huy`, align our API wrappers to `client/src/api/client.js`, and implement the four screens for C8–C11 (`SchedulePage`, `MyInterviewsPage`, `ResultsPage`, `NotificationsPage`) wired into `client/src/features/schedule/routes.jsx`.
+Kept: Hải's shared `DataState`, `Field`, `useApi`, `usePageTitle`, and `format` utilities; inline accessible editors for `Edit` / `Resolve` / `+ Assign Slot` (no Bootstrap JS modals); role-scoped `/interviews` with PDF Blob CV viewing and one-time assessment submission; Executive Pass/Fail save + publish flow on `/executive/results`; and applicant notifications + outcomes on `/notifications`.
+Changed: (1) Updated `schedule/api.js` and `assessments/api.js` from the planned `apiFetch` name to Hải's actual `api(path, { method, body, form, signal })` export after merging `origin/hai-client`. (2) Replaced an inline `minWidth: '180px'` style on the decision dropdown in `ResultsPage.jsx` with responsive Bootstrap columns (`col-12 col-sm-5 col-md-4`) so there are no fixed pixel container widths.
+Rejected: modifying `client/src/App.jsx`, `client/src/app/routes.jsx`, or `client/src/auth/roles.js` (owned by Hải); exported all four routes through `client/src/features/schedule/routes.jsx` instead.
+By hand: verified `npm run build` in `client/` succeeds with 0 errors and all 70 tests in `client/src/features/**/*.test.js` and `mock/tests/*.test.mjs` pass.
