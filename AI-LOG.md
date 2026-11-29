@@ -176,3 +176,11 @@ Kept: the exact `409 SCHEDULE_CONFIRMED` error messages already implemented in `
 Changed: made sure the `PUT /api/campaigns/c-2026` and `PUT /api/interview-setup` bodies use valid payloads so the server tests the lock condition rather than failing validation first.
 Rejected: duplicating `04-applications.md` CV endpoint tables; referenced the existing endpoint and added only the post-confirmation sequence examples.
 By hand: checked each error message string against `mock/routes/campaigns.mjs`, `mock/routes/interview-setup.mjs`, and `mock/routes/applications.mjs` so `contract-check` assertions match verbatim.
+
+## 2026-11-30 — Schedule and assessments mock routes (mock/routes/schedule.mjs, assessments.mjs)
+Tool: Antigravity.
+Asked for: implement the mock route handlers for `05-schedule.md` and `06-assessments-results.md` using only Node built-in modules in the `{ method, path, roles, handler(ctx) }` format of `mock/routes/campaigns.mjs`, plus `node:test` unit tests.
+Kept: `recomputeConflicts` using strict `[start, end)` interval checks (so adjacent 20-minute slots like `09:00–09:20` and `09:20–09:40` do not conflict), computing every `stats` counter from `ctx.list(...)` so `MOCK_MODE=empty` returns `0`, syncing `app.interview` onto `db.applications` on confirm so `applications.mjs` CV access works for assigned interviewers, and 13 new unit tests in `mock/tests/schedule.test.mjs` and `assessments.test.mjs`.
+Changed: running an end-to-end check across all 104 examples in `01`–`07` against a freshly started `mock/server.mjs` caught that `POST /api/schedule/confirm` creates six notifications (`N01`–`N06`, one per confirmed interview) before `A01`'s result is published, so the published notification id is `N07` rather than `N03`; updated the example in `06-assessments-results.md` to `N07` and re-ran to 104/104 passing.
+Rejected: storing `schedule` or `assessments` in separate top-level JSON seed files on disk when `db.schedule` already starts as `{ status: 'none' }` in `mock/lib/db.mjs` and assessments/notifications only exist after confirmation.
+By hand: reviewed `mock/lib/db.mjs` and `mock/routes/campaigns.mjs` to ensure zero edits to Hải's or Trung's files, ran all 42 tests in `mock/tests/*.test.mjs`, and checked `MOCK_MODE=empty` and `MOCK_MODE=error` against the running server.
