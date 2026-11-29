@@ -168,3 +168,11 @@ Kept: the 5 endpoint paths from `docs/api/README.md`, single assessment per conf
 Changed: added explicit checks and examples for `GET /api/me/applications/A01` both right after `PUT /api/applications/A01/result` (still `null`) and after `POST /api/applications/A01/result/publish` (visible), plus `409 APPLICATION_NOT_SHORTLISTED` on `A04` and `409 RESULT_NOT_SET` on `A03`, so the contract verifies visibility boundaries directly.
 Rejected: adding a `PATCH /api/notifications/:id/read` endpoint not listed in `README.md`; kept notifications read-only for PA#3 as specified.
 By hand: verified `A01` (pass, published) and `A02` (fail, unpublished) remain completely independent for Student A, and confirmed the `06-assessments-results.md` rows in `docs/api/README.md`.
+
+## 2026-11-30 — Post-confirmation read-only locks contract (docs/api/07-after-confirm.md)
+Tool: Antigravity.
+Asked for: write `docs/api/07-after-confirm.md` covering BR-14 post-confirmation lock examples across campaigns, interview setup, applications, and schedule, plus assigned-interviewer CV access.
+Kept: the exact `409 SCHEDULE_CONFIRMED` error messages already implemented in `mock/routes/campaigns.mjs`, `interview-setup.mjs`, and `applications.mjs`, paired with `GET /api/applications/A01/cv` checks for `int-content` (200) and `int-comms` (403).
+Changed: made sure the `PUT /api/campaigns/c-2026` and `PUT /api/interview-setup` bodies use valid payloads so the server tests the lock condition rather than failing validation first.
+Rejected: duplicating `04-applications.md` CV endpoint tables; referenced the existing endpoint and added only the post-confirmation sequence examples.
+By hand: checked each error message string against `mock/routes/campaigns.mjs`, `mock/routes/interview-setup.mjs`, and `mock/routes/applications.mjs` so `contract-check` assertions match verbatim.
