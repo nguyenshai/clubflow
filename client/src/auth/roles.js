@@ -6,7 +6,7 @@ export const ROLE_LABEL = { executive: 'Executive', applicant: 'Applicant', inte
 
 export const NAV = {
   executive: [
-    { to: '/executive/campaigns', label: 'Campaign' },
+    { to: '/executive/campaigns', label: 'Manage campaigns' },
     { to: '/executive/interview-setup', label: 'Interview setup' },
     { to: '/executive/applications', label: 'Applications' },
     { to: '/executive/schedule', label: 'Scheduling' },
