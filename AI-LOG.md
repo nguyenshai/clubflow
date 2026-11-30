@@ -196,10 +196,18 @@ Subsequent verification: the campaign edit route exposed a stale `useApi` state 
 #### 2026-11-30 — final responsive, semantic and mock-mode checks
 Tool: Copilot SDK in VS Code.
 Asked for: a final audit against the PA#3 brief and rubric, plus a submission archive containing the committed repository and production build.
-Kept: the 85/100 team self-assessment as a proposed score, not a grade guarantee; the W3C rendered-page checker is still not run.
+Kept: at that point, the 85/100 team self-assessment was proposed, not a grade guarantee; the W3C rendered-page checker had not yet been run.
 Changed: corrected standalone link hit targets to 44 px; documented the 7-section frontend guide and the required archive name and contents; updated the self-assessment with responsive, semantic and mock-mode evidence.
 Rejected: sending local rendered HTML to an external validator; claiming that every route was browser-tested in every mock mode.
-By hand: checked 17 concrete routes at 360/768/1280 px (51 checks: no horizontal overflow, main heading on each page, visible controls at least 44 px at 360 px); scanned those routes for landmarks, heading structure, input labels and named controls. In slow mode, ten representative data screens showed loading states. In error mode, nine representative applicant, executive and interviewer screens showed Retry; after restoring normal mode, Retry cleared the error and rendered the empty interview state. In empty mode, nine representative routes showed empty or prerequisite UI without a server error. The W3C checker and successful publication/closing remain unverified; the archive has not yet been created.
+By hand: checked 17 concrete routes at 360/768/1280 px (51 checks: no horizontal overflow, main heading on each page, visible controls at least 44 px at 360 px); scanned those routes for landmarks, heading structure, input labels and named controls. In slow mode, ten representative data screens showed loading states. In error mode, nine representative applicant, executive and interviewer screens showed Retry; after restoring normal mode, Retry cleared the error and rendered the empty interview state. In empty mode, nine representative routes showed empty or prerequisite UI without a server error. At that point, W3C validation and successful publication/closing remained unverified, and the archive had not yet been created.
+
+#### 2026-11-30 — W3C result and refreshed submission archive
+Tool: Copilot SDK in VS Code.
+Asked for: incorporate the user's report that W3C accepted all submitted pages, update the rubric self-assessment and refresh the hand-in archive.
+Kept: the W3C result is user-reported and was not independently rerun in this workspace; the 86/100 total remains a proposed self-assessment, not a grade guarantee.
+Changed: updated criterion 6 and the proposed total from 85 to 86, recorded the W3C result, and changed the archive name to match the total.
+Rejected: presenting the validator result as independently reproduced or marking successful campaign publication/closing as complete.
+By hand: refreshed the ZIP with the new commit, verified `.git` and `client/dist/` are included, confirmed `node_modules/` is excluded, and checked that the archived HEAD matches the commit.
 
 ### Trung
 

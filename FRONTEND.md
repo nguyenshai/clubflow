@@ -103,6 +103,7 @@ the schedule-confirmation prerequisites, and what a rejected applicant can see.
 - Browser checks sampled the data screens in slow, error and empty modes, and verified Retry
   recovers after restarting the mock in normal mode. Not every data route was checked in every
   mode; automated mock-flow tests cover all four modes.
-- The W3C rendered-page checker was not run. After fixing undersized standalone links, all 17
-  concrete route paths were checked at 360, 768 and 1280 px (51 checks): each had a main heading,
-  no horizontal overflow, and all visible buttons and links measured at least 44 px at 360 px.
+- The user reports that the W3C rendered-page checker accepted all submitted pages. After fixing
+  undersized standalone links, all 17 concrete route paths were checked at 360, 768 and 1280 px
+  (51 checks): each had a main heading, no horizontal overflow, and all visible buttons and links
+  measured at least 44 px at 360 px.
