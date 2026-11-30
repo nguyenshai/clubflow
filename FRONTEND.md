@@ -1,14 +1,22 @@
 # ClubFlow PA#3 front end
 
-## Run locally
+## 1. Team
 
-From the repository root, start the mock in one terminal:
+| Full name | Student ID | PA#3 work |
+|---|---:|---|
+| Nguyễn Sơn Hải | 24127163 | C1–C4, shared React foundation, mock core and integration |
+| Châu Vũ Trung | 24127256 | C5–C7, applications and review |
+| Nguyễn Cát Huy | 21127300 | C8–C11, schedule, assessments and results |
+
+## 2. How to run it
+
+From the repository root, start the mock:
 
 ```powershell
 node mock/server.mjs
 ```
 
-In a second terminal:
+In another terminal:
 
 ```powershell
 Set-Location client
@@ -17,102 +25,84 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. Vite proxies relative `/api` requests to the mock on port 3001.
-To check the committed production build instead, run `npm run build` and `npx vite preview` from
-`client/`; preview also proxies `/api` to the mock.
-
-The mock accepts `MOCK_MODE=normal`, `slow`, `error`, or `empty`. In PowerShell, set the value
-before starting the mock, for example:
+To build and preview the committed production version, run these commands from `client/`:
 
 ```powershell
-$env:MOCK_MODE = 'slow'
-node mock/server.mjs
+npm run build
+npx vite preview
 ```
 
-Restart the mock after changing modes. The default is `normal`.
+The mock defaults to `MOCK_MODE=normal`. It also supports `slow`, `error` and `empty`; set
+`$env:MOCK_MODE = 'slow'` (or another mode) before starting/restarting the mock.
 
-## Demo accounts
-
-| Name in examples | Role | E-mail | Password |
-|---|---|---|---|
-| `exec` | executive | `exec@clubflow.test` | `exec-demo` |
-| `studentA` | applicant | `studenta@clubflow.test` | `studenta-demo` |
-| `studentB` | applicant | `studentb@clubflow.test` | `studentb-demo` |
-| `int-content` | interviewer | `int-content@clubflow.test` | `int-content-demo` |
-| `int-comms` | interviewer | `int-comms@clubflow.test` | `int-comms-demo` |
+## 3. Demo accounts
 
 These are local mock credentials, not production accounts.
 
-## Routes
+| Name in examples | Role | E-mail | Password |
+|---|---|---|---|
+| `exec` | Executive | `exec@clubflow.test` | `exec-demo` |
+| `studentA` | Applicant; seeded applications A01 and A02 | `studenta@clubflow.test` | `studenta-demo` |
+| `studentB` | Applicant; seeded application A12 | `studentb@clubflow.test` | `studentb-demo` |
+| `int-content` | Interviewer for Content | `int-content@clubflow.test` | `int-content-demo` |
+| `int-comms` | Interviewer for Communications | `int-comms@clubflow.test` | `int-comms-demo` |
 
-Open routes directly as well as through the app's links. The `:id` and `:positionId` segments are
-route parameters.
+## 4. Routes
 
-| Path | Who | Step / screen |
-|---|---|---|
-| `/` | Visitor | C1 — current campaign and open positions |
-| `/login` | Everyone | C2 — sign in |
-| `/executive` | Executive | C2 — executive home |
-| `/executive/campaigns` | Executive | C3 — campaign list |
-| `/executive/campaigns/new` | Executive | C3 — create campaign |
-| `/executive/campaigns/:id` | Executive | C3 — edit campaign |
-| `/executive/campaigns/:id/preview` | Executive | C3 — preview campaign |
-| `/executive/interview-setup` | Executive | C4 — interviewers, rooms and slots |
-| `/apply/:positionId` | Applicant | C5 — apply for a position |
-| `/my/applications` | Applicant | C6 — own applications |
-| `/my/applications/:id` | Applicant | C6 — own application detail |
-| `/review` | Executive | C7 — review applications |
-| `/executive/schedule` | Executive | C8–C9 — generate, edit and confirm schedule |
-| `/interviews` | Interviewer | C10 — assigned interviews and assessments |
-| `/executive/results` | Executive | C11 — record and publish results |
-| `/notifications` | Applicant | C11 — notifications and own outcomes |
+Protected routes redirect signed-out visitors to sign-in and return them to the requested route.
+Opening a protected route with the wrong role shows the access-denied screen. On a fresh mock,
+the seeded IDs include campaign `c-2026`, positions `p-content`, `p-comms`, `p-events`,
+`p-design`, applications `A01`–`A12`, and interviews `I01`–`I06` after schedule generation.
+Rows marked "after" have useful data only after that step; opening them earlier shows the
+described empty or prerequisite message rather than a blank screen.
 
-An unrecognized path uses the not-found screen. Protected paths redirect signed-out visitors to
-sign-in and return them to the requested path after sign-in. Role access is determined by the
-authenticated user returned by the mock.
+| Browser path | Role | Step / screen | API endpoints used |
+|---|---|---|---|
+| `/` | Visitor | C1 — current campaign and open positions; Apply links lead to sign-in when signed out | `GET /api/campaigns/current` |
+| `/login` | Everyone | C2 — sign in; a saved session is checked on reload | `POST /api/auth/login`; `GET /api/auth/me` on reload |
+| `/executive` | Executive | C2 — Executive home/navigation | None |
+| `/executive/campaigns` | Executive | C3 — campaign list; close an open campaign | `GET /api/campaigns`; `POST /api/campaigns/:id/close` |
+| `/executive/campaigns/new` | Executive | C3 — create and save a campaign draft | `POST /api/campaigns` |
+| `/executive/campaigns/c-2026` or `/executive/campaigns/:id` | Executive | C3 — edit a campaign; a newly created draft is opened here after saving | `GET /api/campaigns/:id`; `PUT /api/campaigns/:id`; `POST /api/campaigns/:id/publish` |
+| `/executive/campaigns/c-2026/preview` or `/executive/campaigns/:id/preview` | Executive | C3 — preview the campaign before publishing | `GET /api/campaigns/:id` |
+| `/executive/interview-setup` | Executive | C4 — configure interviewers, rooms, availability and slot duration | `GET /api/campaigns/current`; `GET /api/interview-setup`; `GET /api/rooms`; `GET /api/interviewers`; `PUT /api/interview-setup` |
+| `/apply/p-content` or `/apply/:positionId` | Applicant | C5 — apply for a position; duplicate applications link to the existing application | `GET /api/campaigns/current`; `GET /api/interview-setup/slots`; `GET /api/me/applications`; `POST /api/applications` |
+| `/my/applications` | Applicant | C6 — list only this applicant's applications | `GET /api/me/applications` |
+| `/my/applications/A01` or `/my/applications/:id` | Applicant | C6 — view own application, progress, interview and published result; CV opens on request | `GET /api/me/applications/:id`; `GET /api/applications/:id/cv` |
+| `/review` and `/review?open=A01` | Executive | C7 — review/search/filter/sort/page, open the A01 drawer, export CSV, add a note, shortlist or reject | `GET /api/applications`; `GET /api/applications/:id`; `GET /api/applications/:id/cv`; `GET /api/applications/export`; `PUT /api/applications/:id/note`; `POST /api/applications/:id/decision` |
+| `/executive/schedule` | Executive | C8–C9 — generate, resolve, edit, save, export and confirm a schedule; before confirmation the page explains any unmet prerequisite | `GET /api/schedule`; `GET /api/campaigns/current`; `GET /api/interview-setup/slots`; `GET /api/rooms`; `GET /api/interviewers`; `POST /api/schedule/generate`; `PUT /api/interviews/:id`; `POST /api/interviews/:id/resolve`; `POST /api/schedule/save`; `GET /api/schedule/export`; `POST /api/schedule/confirm` |
+| `/interviews` | Interviewer | C10 — after C9, view assigned confirmed interviews, their CVs and one assessment per interview; before C9 an empty-state message is shown | `GET /api/interviews`; `GET /api/applications/:id/cv`; `GET /api/interviews/:id/assessment`; `POST /api/interviews/:id/assessment` |
+| `/executive/results` | Executive | C11 — after C9, review assessments, save Pass/Fail and publish each result; before a confirmed schedule a prerequisite message is shown | `GET /api/schedule`; `GET /api/applications?status=shortlisted&pageSize=50`; `GET /api/interviews/:id/assessment`; `PUT /api/applications/:id/result`; `POST /api/applications/:id/result/publish` |
+| `/notifications` | Applicant | C11 — view personal notifications and application outcomes; before publication the page shows pending outcomes or an empty state | `GET /api/notifications`; `GET /api/me/applications` |
 
-## Product decisions
+## 5. Product owner decisions
 
-- Only one campaign may be `open`. Publishing another while one is open returns
-  `409 CAMPAIGN_ALREADY_OPEN`; `GET /api/campaigns/current` returns the open campaign, or the
-  most recently opened closed campaign when none is open.
-- A new campaign does not inherit the previous campaign's interview setup or slots.
-- A rejected applicant sees the CV-round rejection only, not interview information or a final
-  result.
-- Schedule confirmation is refused until screening is complete and no rows are conflicted or
-  unassigned. A confirmed schedule makes campaign, setup, screening and schedule changes read-only.
-- Closing applications uses `POST /api/campaigns/:id/close`, as agreed in
-  `TEAM-DECISIONS.md` and documented in `docs/api/`.
+No product-owner posts were used, and no post URL or response was included in the materials
+available to the team. The local decisions used to implement behavior are recorded in
+[TEAM-DECISIONS.md](./TEAM-DECISIONS.md) and [docs/data-story.md](./docs/data-story.md); they are
+team decisions, not product-owner post citations. They include the single-open-campaign rule,
+the schedule-confirmation prerequisites, and what a rejected applicant can see.
 
-## Verification completed
+## 6. Libraries
 
-- `npm test` in `client/`: 64 tests pass.
-- `node --test "mock/tests/**/*.test.mjs"` from the repository root: 114 tests pass.
-- `npm run build` in `client/`: passes; `client/dist/` is the production build.
-- Production preview and the mock both returned HTTP 200. Browser checks opened and reloaded all
-  listed screen paths using the relevant demo roles. The selected representative screens
-  `/review`, `/executive/schedule`, `/apply/p-content`, `/notifications`, and `/interviews` had no
-  horizontal overflow at 360, 768 and 1280 px.
-- The assignment-supplied contract checker was run against a freshly started mock: 104/104
-  examples passed, 0 FAIL, and all 36 documented endpoints had examples. Its notes for PDF and
-  CSV response bodies are expected because those examples omit a body.
-- The browser walkthrough completed C8–C11: reviewed the remaining applications, resolved the
-  draft to six proposed interviews with no conflicts or unassigned rows, confirmed the schedule,
-  submitted six interviewer assessments, and published six results. Student A saw both interview
-  and result notifications for A01/A02; Student B's rejected A12 showed no interview or final result.
-  The review-page CTA also opens `/executive/schedule` in the production preview.
-- The production-preview browser walkthrough also covered C1–C7: public campaign, role sign-ins,
-  campaign draft create/edit/preview, interview setup save, application validation and successful
-  PDF submission, applicant detail, and executive note/reject. Publishing the draft returned the
-  expected `409` because `c-2026` remained open; successful publication and closing were not tested.
-- All 18 documented route instances (including populated parameter routes) were opened with the
-  relevant role at 360, 768 and 1280 px: all rendered a main heading and none had horizontal overflow.
-- A route transition from creating a campaign draft to its edit route was rechecked after fixing
-  `useApi` request-key state; the saved draft rendered without the prior null-data crash.
-- An unknown path showed the not-found screen; the Executive was denied `/interviews` on direct
-  navigation and after reload.
-- The slow/error/empty modes in the UI, tap-target measurements and W3C rendered-page checker have
-  not been completed. Automated tests and browser checks do not prove those remaining checks.
+- React 18 and Vite 5 — application UI and build.
+- React Router DOM 6 with `BrowserRouter` — client-side routing and role-specific routes.
+- Bootstrap 5.3.3 — the single CSS framework and responsive layout.
+- React Hook Form 7 — application-form state and validation.
+- Node.js built-in modules — mock server, without mock-side npm dependencies.
+- Node's built-in test runner — client and mock tests.
 
-The contract checker is supplied separately with the assignment. Copy it to
-`tools/contract-check.mjs` if you want to use the repository command in `AGENTS.md`; run it against
-a freshly started mock before submission.
+## 7. Not done
+
+- A successful campaign publication and campaign closing were not completed in the final browser
+  walkthrough. Publishing a second campaign correctly returned `409 CAMPAIGN_ALREADY_OPEN`
+  while `c-2026` was still open; automated tests cover the state transition after closing.
+- The final browser walkthrough did not repeat C5's second-position, duplicate-application and
+  closed-campaign value-retention cases, or all C7 search/filter/export/shortlist actions.
+  Automated client and mock tests cover these flows.
+- Browser checks sampled the data screens in slow, error and empty modes, and verified Retry
+  recovers after restarting the mock in normal mode. Not every data route was checked in every
+  mode; automated mock-flow tests cover all four modes.
+- The W3C rendered-page checker was not run. After fixing undersized standalone links, all 17
+  concrete route paths were checked at 360, 768 and 1280 px (51 checks): each had a main heading,
+  no horizontal overflow, and all visible buttons and links measured at least 44 px at 360 px.
