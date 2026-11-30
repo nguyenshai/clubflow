@@ -149,6 +149,8 @@ Changed: none in the file. The search itself found that `origin/hai` and `origin
 Rejected: none.
 By hand: while reading the rubric for the structure, found four problems for the team, listed under "Open items" in docs/structure.md: the PA#2 prompts still in brief.md (the rubric says the PA#3 brief replaces it), the AI-LOG headings (`## PA#3` with one `###` per member), the PA#2 AGENTS.md, and no .gitignore.
 
+## PA#3
+
 ### Hải
 
 #### 2026-11-25 — reading the PA#3 to PA#5 documents, planning the work
@@ -219,9 +221,9 @@ By hand: committing the files; the browser checks of the screen (save the unchan
 Tool: Claude (claude.ai chat).
 Asked for: the rules file and the brief for PA#3: `AGENTS.md` updated from the PA#2 static-pages version, and `brief.md` replacing the PA#2 one.
 Kept: the section layout of the PA#2 file (Stack, Always, Never, Done means) and the PA#2 semantic and responsive rules; a new section for the contract (call only endpoints that are in it and stop when one is missing, do not edit `docs/api/` or `mock/`, read `git diff -- docs/api mock` after each request); the four mock modes, directly opened routes and three widths in Done means; the PA#2 `brief.md` format (system constraints, then prompts in order).
-Changed: [fill in what you rewrote after reading both files, for example anything in AGENTS.md that does not match how we really work].
-Rejected: [fill in].
-By hand: reading both files line by line before committing, because the lecturer can ask about any line. The prompts in `brief.md` are the ones I actually wrote, translated; the constraints it lists come from the PA#3 rubric I attached to the first prompt, and `AGENTS.md` was rewritten on 2026-11-29, so it does not claim that the team gave the assistant a separate constraints prompt earlier.
+Changed: Claude rewrote `AGENTS.md` from the PA#2 file. It removed the rules that no longer apply (no JavaScript framework, content written into the HTML, relative links to `.html` files, always-open navbar), replaced the PA#2 timeline (15/09, 30/10, 07/11) with the PA#3 one (16 Nov, 14 Dec, 16 Dec), and added the contract rules and two lines to the Never list: never commit `.env` or secrets, and never edit or skip a test or switch off a lint rule to make something pass. For `brief.md` Claude did not write a constraints prompt that I never sent: it lists only the prompts I really wrote (translated into English) and says that the constraints come from the PA#3 rubric I attached to my first prompt, and that `AGENTS.md` was rewritten on 2026-11-29.
+Rejected: none in this entry.
+By hand: committing both files, and checking that `AI-LOG.md` has no conflict markers and that the entries are all there before committing it.
 
 #### 2026-11-29 — two bugs found in the browser: the active campaign and a double nav link
 Tool: Claude (claude.ai chat).
