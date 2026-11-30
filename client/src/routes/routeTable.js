@@ -1,12 +1,12 @@
-// Merges the route arrays that each feature exports into one list for App.jsx (decision P7).
-// Pure (no React), so node:test checks it. App.jsx logs `problems` in development.
+// Isolated route-collection helper retained for its unit tests; the app router lives in app/routes.jsx.
+// Pure (no React), so node:test checks it.
 //
 // Route entry, exported from client/src/features/<feature>/routes.jsx:
 //   { path: '/apply/:positionId', roles: ['applicant'], element: <ApplyPage /> }
 //   path     starts with "/"; React Router 6 syntax
 //   roles    who may open it; left out = public (no sign-in), e.g. C1
 //   element  the page
-//   shell    false = render without AppShell (default true)
+//   shell    false = render without a feature shell (default true)
 
 export const ROLES = ['executive', 'applicant', 'interviewer'];
 

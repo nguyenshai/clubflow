@@ -49,7 +49,7 @@ Hạn nộp: **Thứ Hai 30/11, 22:00**. Mục tiêu nội bộ: xong **Chủ nh
 
 ## 5. Quyết định về nghiệp vụ mà brief chưa nói
 
-- **Đóng đơn:** `POST /api/campaigns/:id/close`, để C5 chạy khi đơn đang mở và C9 chạy khi đã đóng. Hải sẽ hỏi lại product owners; nếu họ đáp khác thì sửa và thêm dòng vào `## Changes`.
+- **Đóng đơn:** `POST /api/campaigns/:id/close`, để C5 chạy khi đơn đang mở và C9 chạy khi đã đóng. Tài liệu nhóm hiện không lưu URL bài đăng hoặc câu trả lời của product owners; vì vậy đây là quyết định của nhóm, không phải quyết định được trích dẫn từ product owners. Nếu nhận được phản hồi chính thức, cập nhật hành vi và thêm dòng vào `## Changes`.
 - **Chỉ một chiến dịch open:** publish chiến dịch khác khi còn một chiến dịch open trả `409 CAMPAIGN_ALREADY_OPEN`; `GET /api/campaigns/current` trả chiến dịch open, nếu không có thì chiến dịch closed mở gần nhất.
 - **Sau khi bị reject:** applicant chỉ thấy `rejected` ở vòng CV, không có lịch hay kết quả.
 - **Xác nhận lịch cần:** đã đóng đơn, mọi hồ sơ đã duyệt, không còn Unassigned hay Conflict. Hai buổi liền kề (09:00–09:20 và 09:20–09:40) không xung đột; cùng một ứng viên ở hai buổi chồng giờ (kể cả hai vị trí khác nhau) thì xung đột.

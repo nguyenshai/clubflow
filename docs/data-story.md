@@ -57,8 +57,9 @@ fields of an application are in `docs/api/04-applications.md` (views `ApplicantV
 ## Decisions (no meeting needed)
 
 1. **Closing the applications:** `POST /api/campaigns/:id/close` (Executive), team decision P4. It is not
-   in the brief, so we also ask under the product owners' post; if they answer differently we change it
-   and add a line to `## Changes`.
+   in the brief. The materials available to the team contain no product-owner post URL or response,
+   so this behavior is a team decision, not a cited product-owner decision. If an official answer is
+   supplied later, update the behavior and add a line to `## Changes`.
 2. **One active campaign:** only one campaign can be open at a time; publishing another while one
    is open answers `409 CAMPAIGN_ALREADY_OPEN`. `GET /api/campaigns/current` answers the open
    campaign, or the most recently opened closed campaign when none is open. A new campaign does not

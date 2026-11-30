@@ -58,9 +58,9 @@ The flow and the "Fix these" list come from the ClubFlow final project brief and
 ## Stack
 
 - React 18 with Vite, in `client/`. React Router (`BrowserRouter`). Bootstrap 5, imported from npm into the build. No other JavaScript framework (no Next.js, no Remix).
-- Forms use plain React state. A new dependency (a form library, an icon set, a date library…) needs a team decision first: ask, do not add it.
+- The C5 application form uses `react-hook-form`, as agreed in `TEAM-DECISIONS.md` section 6; the C3 and C4 forms use React state. A new form library or other dependency needs a team decision first: ask, do not add it.
 - Node's built-in modules only in `mock/` (no `npm install` there).
-- Where things go: `client/src/api/client.js` (the only place that calls `fetch`), `hooks/` (`useApi`, `useDebounce`, `usePageTitle`), `auth/` (context, role guard), `components/` (`DataState`, `Field`, `Check`, `Layout`), `features/<name>/` with its own `routes.jsx`.
+- Where things go: `client/src/api/client.js` (the only place that calls `fetch`); route registration in `client/src/app/routes.jsx`; auth context and role guard in `auth/`; shared UI in `components/`; feature screens in `features/<name>/` with their `routes.jsx`; shared hooks in `hooks/` (`useApi`, `useDebouncedValue`, `usePageTitle`).
 - Each member keeps their screens in their own `features/<name>/` folder and registers routes in its `routes.jsx`. Do not edit another member's folder.
 
 ## The contract
@@ -77,7 +77,7 @@ The flow and the "Fix these" list come from the ClubFlow final project brief and
 - Nothing the user sees on a main-flow screen is written into a component: names, counts, dates, options and statuses come from the API. Counts are computed from the API's data.
 - Every screen that loads data shows three states: loading, an error with a Retry button, and an empty message (`useApi` + `DataState`). Retry reloads without a page reload.
 - After an action (save, shortlist, publish) the screen updates from the API's answer, without a reload. A list keeps its filters when its drawer closes.
-- A search box waits (`useDebounce`) or cancels: one key is not one request. A screen sends one request per thing it loads.
+- A search box waits (`useDebouncedValue`) or cancels: one key is not one request. A screen sends one request per thing it loads.
 - Forms: a visible `<label>` on every input (the `Field` component); after the first try, one message per field next to it, tied with `aria-describedby`, also inside rows of positions; values stay after an error; the submit button cannot send twice while a request is out; the application form refuses a CV that is not a PDF or is over 5 MB and a statement over 300 words before sending.
 - The signed-in user and the token live in one context, read through `useAuth()`. Every request after sign-in carries `Authorization: Bearer`. A protected route sends a signed-out user to `/login` and back afterwards; a role opening another role's route is turned away.
 - Landmarks `<header>`, `<nav>`, `<main>`; one `<h1>` per screen and no skipped heading level; each screen sets its own title (`usePageTitle`). Going to another screen is a `<Link>` / `<a href>`, an action is a `<button>`.
@@ -96,7 +96,7 @@ The flow and the "Fix these" list come from the ClubFlow final project brief and
 
 - Mock: `node mock/server.mjs` (`PORT`, `MOCK_MODE` = `normal` | `slow` | `error` | `empty`).
 - Front end, in `client/`: `npm ci`, `npm run dev`, `npm run build`, `npx vite preview`.
-- Contract check, on a freshly started mock: `node tools/contract-check.mjs --base http://localhost:3001`.
+- Contract check, on a freshly started mock: the supplied checker is external and is not tracked or packaged in this repository. In the current workspace, run `node "..\docs\contract-check (1).mjs" --base http://localhost:3001 --repo .`. If that separately supplied file is unavailable, ask for it rather than assuming `tools/contract-check.mjs` exists.
 
 ## Done means
 

@@ -217,6 +217,14 @@ Changed: updated the main-flow evidence and proposed total from 86 to 87, remove
 Rejected: treating the mock's in-memory browser-test data as persistent project data or claiming the entire recruitment lifecycle was rerun end to end.
 By hand: signed in as Executive, confirmed closing `c-2026` and saw its status change to `closed`; created and saved a valid draft, published it, and verified the success message and `open` status. The campaign list showed the old campaign closed and the new campaign open; the public home page displayed the newly published campaign. The mock state was isolated to this run.
 
+#### 2026-11-30 — aligning PA#3 guidance and removing obsolete client scaffolding
+Tool: Copilot SDK in VS Code.
+Asked for: address the remaining PA#3 review notes while keeping the PA#2 section in `AGENTS.md`.
+Kept: the PA#2 guidance; the user-reported W3C acceptance is still labeled as user-reported and was not independently rerun. No product-owner post or response is cited because none appears in the supplied materials.
+Changed: corrected the PA#3 form-library guidance to match the team's `react-hook-form` decision and the current C3/C4 state-based forms; corrected the live route/hook paths and the separately supplied contract-checker instructions. Updated the tree and product-owner wording to match the repository evidence. Removed the unreferenced legacy `AppShell`, duplicate login and route guard/not-found modules, the unused `useDebounce`, and two empty feature route stubs.
+Rejected: merging `lib/format.js` and `utils/format.js`, since both are actively imported and intentionally produce different date formats; deleting the route-table helper/tests, which remain an isolated tested utility.
+By hand: confirmed no imports reference the deleted modules, ran the client and mock test suites, rebuilt the production client, and verified the contract/docs and API/mock diff stayed untouched.
+
 ### Trung
 
 #### 2026-11-24 — Applications contract (docs/api/04-applications.md)
