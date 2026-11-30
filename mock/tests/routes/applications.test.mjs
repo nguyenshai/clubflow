@@ -1,8 +1,9 @@
-// Tests for mock/routes/applications.mjs — run: node --test mock/tests/
+// mock/routes/applications.mjs, handler by handler (no server). Run: node --test "mock/tests/**/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { routes } from '../routes/applications.mjs';
-import { call, makeCtx, findRoute, freshDb, users, applicationForm, pdf, words } from './helpers.mjs';
+import { routes } from '../../routes/applications.mjs';
+import { call, makeCtx, findRoute, freshDb, users } from '../../lib/testing.mjs';
+import { applicationForm, pdf, words } from '../fixtures/applications.mjs';
 
 const exec = { user: users.exec };
 
@@ -219,6 +220,23 @@ test('every invalid field gets its own message', async () => {
   assert.deepEqual(Object.keys(r.body.error.fields).sort(), ['availability', 'cv', 'email', 'fullName', 'phone', 'studentId', 'studyYear']);
 });
 
+test('studyYear 0 (foundation year) is accepted', async () => {
+  const r = await call(routes, 'POST', '/api/applications', {
+    user: users.studentA, form: applicationForm({ positionId: 'p-design', studyYear: '0' }),
+  });
+  assert.equal(r.status, 201);
+});
+
+test('studyYear empty or 7 is 400 with the 0–6 message', async () => {
+  for (const studyYear of ['', '7']) {
+    const r = await call(routes, 'POST', '/api/applications', {
+      user: users.studentA, form: applicationForm({ positionId: 'p-design', studyYear }),
+    });
+    assert.equal(r.status, 400, `studyYear=${JSON.stringify(studyYear)}`);
+    assert.deepEqual(r.body.error.fields, { studyYear: 'Year of study must be 0–6.' });
+  }
+});
+
 test('unknown slot id in availability is 400 fields.availability', async () => {
   const r = await call(routes, 'POST', '/api/applications', {
     user: users.studentA, form: applicationForm({ positionId: 'p-design', availability: ['s-2300'] }),
@@ -255,4 +273,16 @@ test('routes declare the roles from the contract', () => {
     'PUT /api/applications/:id/note': ['executive'],
     'POST /api/applications/:id/decision': ['executive'],
   });
+});
+
+test('CV Content-Disposition has an ASCII filename and a UTF-8 filename*, without quotes or line breaks', async () => {
+  const db = freshDb();
+  db.applications.find((a) => a.id === 'A01').cv.fileName = 'CV-Nguyễn "Văn"\r\nA.pdf';
+  const r = await call(routes, 'GET', '/api/applications/A01/cv', { ...exec, db });
+  assert.equal(r.status, 200);
+  const value = r.headers['Content-Disposition'];
+  assert.match(value, /^inline; filename="[\x20-\x7e]+"; filename\*=UTF-8''\S+$/);
+  assert.ok(!/[\r\n]/.test(value));
+  assert.ok(value.includes('filename="CV-Nguyen Van A.pdf"'), value);
+  assert.ok(value.includes(`filename*=UTF-8''${encodeURIComponent('CV-Nguyễn Văn A.pdf')}`), value);
 });

@@ -1,6 +1,7 @@
 // ClubFlow mock API: `node mock/server.mjs` (Node 18+, built-in modules only, no npm install).
-//   PORT       port to listen on (default 3001)
+//   PORT       port to listen on (default 3001; 0 = any free port)
 //   MOCK_MODE  normal (answers after ~150 ms) | slow (2 s) | error (500 for everything except sign-in) | empty (every list is [])
+//   MOCK_SCHEDULE=confirmed  start with the schedule confirmed, to check the read-only state (409 SCHEDULE_CONFIRMED, BR-14)
 // Routes live in mock/routes/*.mjs; each module exports `routes`:
 //   { method, path, roles?, forbiddenMessage?, handler(ctx) -> { status, body, headers? } }
 // `roles` left out means public. The server checks the token (401) and the role (403) before a handler runs.
@@ -11,12 +12,14 @@ import { freshDb } from './lib/db.mjs';
 import { findRoute } from './lib/router.mjs';
 import { error, forbidden, notFound, serverError, unauthenticated, invalid } from './lib/errors.mjs';
 
-const PORT = Number(process.env.PORT) || 3001;
+// PORT=0 asks the system for a free port (the tests do this, so test files never share a port).
+const PORT = process.env.PORT ? Number(process.env.PORT) : 3001;
 const MODES = ['normal', 'slow', 'error', 'empty'];
 const MODE = MODES.includes(process.env.MOCK_MODE) ? process.env.MOCK_MODE : 'normal';
 const DELAY = MODE === 'slow' ? 2000 : 150;
 
 const db = freshDb(); // starts over when the mock restarts
+if (process.env.MOCK_SCHEDULE === 'confirmed') db.schedule = { status: 'confirmed' };
 
 async function loadRoutes() {
   const dir = new URL('./routes/', import.meta.url);
@@ -107,9 +110,17 @@ const server = http.createServer(async (req, res) => {
     payload = Buffer.from(JSON.stringify(payload));
     headers['Content-Type'] ??= 'application/json; charset=utf-8';
   }
-  res.writeHead(result.status, headers);
+  try {
+    res.writeHead(result.status, headers);
+  } catch (err) {
+    // A header Node refuses (e.g. a character it cannot send) must not stop the mock for everyone.
+    console.error(err);
+    result = serverError();
+    payload = Buffer.from(JSON.stringify(result.body));
+    res.writeHead(result.status, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' });
+  }
   res.end(payload);
   console.log(`${req.method} ${req.url} ${result.status}`);
 });
 
-server.listen(PORT, () => console.log(`ClubFlow mock on http://localhost:${PORT} (mode: ${MODE})`));
+server.listen(PORT, () => console.log(`ClubFlow mock on http://localhost:${server.address().port} (mode: ${MODE})`));

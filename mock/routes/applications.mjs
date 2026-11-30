@@ -167,6 +167,21 @@ function detail(ctx) {
   return { status: 200, body: { application: execView(ctx.db, app) } };
 }
 
+/**
+ * Content-Disposition for any file name (RFC 6266): an ASCII `filename` for old clients and the real name,
+ * UTF-8 encoded, in `filename*`. Quotes and line breaks are dropped, so the header is always valid.
+ */
+export function inlineDisposition(name) {
+  const clean = String(name || 'cv.pdf').replace(/[\r\n"]/g, ' ').replace(/\s+/g, ' ').trim() || 'cv.pdf';
+  const ascii = clean
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // Nguyễn → Nguyen
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .replace(/[^\x20-\x7e]|\\/g, '_');
+  return `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(clean)}`;
+}
+
 function cv(ctx) {
   const app = ctx.db.applications.find((a) => a.id === ctx.params.id);
   if (!app) return notFound();
@@ -178,7 +193,7 @@ function cv(ctx) {
   if (!allowed) return forbidden();
   return {
     status: 200,
-    headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${app.cv.fileName}"` },
+    headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': inlineDisposition(app.cv.fileName) },
     body: fs.readFileSync(SAMPLE_CV),
   };
 }
@@ -234,8 +249,8 @@ async function validateForm(db, form) {
   if (!/^0\d{9}$/.test(get('phone'))) fields.phone = 'Phone must be 10 digits starting with 0.';
   const faculty = get('faculty');
   if (faculty.length < 1 || faculty.length > 100) fields.faculty = 'Faculty must be 1–100 characters.';
-  const year = Number(get('studyYear'));
-  if (!Number.isInteger(year) || year < 1 || year > 6) fields.studyYear = 'Year of study must be 1–6.';
+  // One digit 0–6 (0 is the foundation year). A regex, not Number(), so an empty value is not read as 0.
+  if (!/^[0-6]$/.test(get('studyYear'))) fields.studyYear = 'Year of study must be 0–6.';
   const words = countWords(get('statement'));
   if (words < 1) fields.statement = 'Write a motivation statement.';
   else if (words > MAX_WORDS) fields.statement = 'The statement must be at most 300 words.';

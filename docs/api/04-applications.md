@@ -192,7 +192,9 @@ Content-Type: application/json
 - applicant: their own applications only;
 - interviewer: only applications assigned to them in the confirmed schedule.
 
-**Success:** `200 OK`, `Content-Type: application/pdf`, with `Content-Disposition: inline; filename="<cv.fileName>"`.
+**Success:** `200 OK`, `Content-Type: application/pdf`, with `Content-Disposition: inline; filename="<ASCII name>"; filename*=UTF-8''<encoded cv.fileName>`
+(RFC 6266: `CV-Nguyễn.pdf` is sent as `filename="CV-Nguyen.pdf"; filename*=UTF-8''CV-Nguy%E1%BB%85n.pdf`;
+quotes and line breaks in the name are dropped).
 
 | Status | `error.code` | When |
 |---|---|---|
@@ -451,7 +453,7 @@ Content-Type: application/json
 | `email` | string | yes | an e-mail address, at most 254 characters |
 | `phone` | string | yes | 10 digits starting with 0 (`^0\d{9}$`) |
 | `faculty` | string | yes | 1–100 characters |
-| `studyYear` | integer | yes | 1–6 |
+| `studyYear` | integer | yes | 0–6 (0 is the foundation year); an empty value is refused |
 | `statement` | string | yes | 1–300 words (words are separated by whitespace) |
 | `availability` | string, repeated | yes | at least one slot id from `GET /api/interview-setup/slots`; send the field once per slot |
 | `cv` | file | yes | a PDF (`application/pdf`, file starts with `%PDF`), at most 5 MB (5242880 bytes) |
@@ -647,3 +649,5 @@ Once front-end code calls an endpoint in this file, every change to it gets a li
 
 | Date | Change | Why |
 |---|---|---|
+| 2026-11-27 | `studyYear` accepts 0–6 instead of 1–6 | year-0 (foundation year) students may apply; agreed by Trung |
+| 2026-11-27 | CV `Content-Disposition` has an ASCII `filename` plus a UTF-8 `filename*` | a Vietnamese file name made the header invalid and crashed the mock |

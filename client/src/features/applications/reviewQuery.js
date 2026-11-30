@@ -53,3 +53,10 @@ export function withParams(current, changes) {
   }
   return next;
 }
+
+/** withParams, but a value equal to its default is removed, so the URL holds only what differs. */
+export function withQuery(current, changes) {
+  const cleaned = {};
+  for (const [k, v] of Object.entries(changes)) cleaned[k] = DEFAULTS[k] !== undefined && v === DEFAULTS[k] ? null : v;
+  return withParams(current, cleaned);
+}

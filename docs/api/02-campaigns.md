@@ -33,7 +33,8 @@ new. A department or position missing from a saved body is removed (see BR-04 be
 
 ## GET /api/campaigns/current
 
-**Who:** public. The one active campaign: the first campaign, in the order they were created, that is not a draft. A campaign published later does not replace it.
+**Who:** public. The one active campaign: the `open` campaign, or, when none is open, the `closed`
+campaign that opened last. Only one campaign can be open at a time (see publish).
 
 **Success `200`:** `{"campaign": { … }}`. **Errors:** `404` `NOT_FOUND` when no campaign is published.
 In `empty` mode the lists inside the campaign are `[]` and the object still answers.
@@ -171,16 +172,19 @@ Content-Type: application/json
 ## PUT /api/campaigns/:id
 
 **Who:** executive. Saves the whole campaign (Save as Draft): the body replaces the stored one.
-**Body:** as in `POST /api/campaigns`, `name` required.
+**Body:** as in `POST /api/campaigns`, `name` and `departments` required (send `[]` for none): a body
+without `departments` is `400` (`fields.departments`) instead of removing every position.
 
 - On a **draft**, the values are stored even if they would not pass publishing.
 - On an **open** campaign, the body must pass the publish checks (BR-01) and may not remove a
   position that has applications (BR-04).
+- No campaign may remove a position that an interviewer is assigned to in the interview setup.
 
 **Success `200`:** `{"campaign": { … }}`.
 
 **Errors:** `400` `VALIDATION`; `403`; `404` `NOT_FOUND`;
-`409` `POSITION_IN_USE` when a removed position has applications (BR-04);
+`409` `POSITION_IN_USE` when a removed position has applications (BR-04) or is assigned to an
+interviewer in the interview setup;
 `409` `SCHEDULE_CONFIRMED` after the schedule is confirmed (BR-14, example in `07-after-confirm.md`).
 
 Saving a draft whose closing date is before its opening date (a draft may hold it):
@@ -224,7 +228,8 @@ the Executive typed are not touched.
 
 **Success `200`:** `{"campaign": { … }}` with `status` `open`.
 
-**Errors:** `400` `VALIDATION`; `403`; `404` `NOT_FOUND`; `409` `CAMPAIGN_NOT_DRAFT` when the campaign is already open or closed.
+**Errors:** `400` `VALIDATION`; `403`; `404` `NOT_FOUND`; `409` `CAMPAIGN_NOT_DRAFT` when the campaign is already open or closed;
+`409` `CAMPAIGN_ALREADY_OPEN` when the fields pass but another campaign is still open (`details.campaignId` names it; close it first).
 
 The draft above still has its closing date before its opening date:
 
@@ -255,7 +260,8 @@ Content-Type: application/json
 
 {"campaign": {…}}
 ```
-Publishing again:
+Publishing again: the fields pass now, but `c-2026` is still open, so the draft stays a draft (one
+campaign at a time). After `c-2026` is closed, the same request answers `200` with `status` `open`.
 
 ```http
 POST /api/campaigns/c-draft-1/publish
@@ -263,10 +269,10 @@ Authorization: Bearer {{token:exec}}
 ```
 
 ```http
-HTTP/1.1 200 OK
+HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"campaign": {…}}
+{"error": {"code": "CAMPAIGN_ALREADY_OPEN", "message": "SAB Recruitment 2026 is still open. Close it before publishing another campaign.", "fields": {}, "details": {"campaignId": "c-2026"}}}
 ```
 ## POST /api/campaigns/:id/close
 
@@ -285,4 +291,6 @@ application examples (which need an open campaign) and before `05-schedule.md`.
 - 2026-11-25: first version (Hải).
 - 2026-11-25: aligned with `04-applications.md`: campaign id `c-2026`, one `status` (`draft`, `open`, `closed`) instead of `status` plus `applicationsState`, position `title` instead of `name`, four positions, list key `items`, upper-case error codes with `fields` and `details`, `SCHEDULE_CONFIRMED` instead of `campaign_locked`, and `POST /api/campaigns/:id/close` instead of `close-applications`.
 - 2026-11-25: `POST /api/campaigns/:id/publish` can answer `409` `CAMPAIGN_NOT_DRAFT` (found while writing the mock: publishing an open campaign twice needed an answer).
-- 2026-11-29: `GET /api/campaigns/current` now answers the first non-draft campaign in creation order, not the one that opens first. Publishing a test campaign that opened earlier made it the active one and broke the interview setup, which checks positions against the active campaign.
+- 2026-11-27: the current campaign is the open one (else the closed one that opened last), and publishing answers `409` `CAMPAIGN_ALREADY_OPEN` while another campaign is open. Before, an old closed campaign stayed current forever and a new campaign could never take applications.
+- 2026-11-27: `PUT /api/campaigns/:id` requires `departments` (`[]` clears them). Before, a body without them silently deleted every position.
+- 2026-11-27: `POSITION_IN_USE` also covers a position assigned to an interviewer in the interview setup, so the setup never points at a removed position.

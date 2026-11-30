@@ -15,8 +15,9 @@ of the files it touches.
 | Rooms | `room-a` Room A (Media Lab), `room-b` Room B (Conference Room), `room-c` Room C (Studio) |
 
 The campaign starts `open`. `POST /api/campaigns/:id/close` closes it (example at the end of
-`04-applications.md`). A second campaign `c-draft-1` (2027) is created and published in
-`02-campaigns.md` only to show the draft flow; `GET /api/campaigns/current` keeps answering `c-2026`.
+`04-applications.md`). A second campaign `c-draft-1` (2027) is created and publication is attempted
+in `02-campaigns.md` to show the draft flow; it remains a draft while `c-2026` is open.
+`GET /api/campaigns/current` keeps answering `c-2026`.
 The PA#4 server reads "today" from `APP_TODAY=2026-11-18`, which falls inside the application period.
 
 ## Positions
@@ -58,8 +59,10 @@ fields of an application are in `docs/api/04-applications.md` (views `ApplicantV
 1. **Closing the applications:** `POST /api/campaigns/:id/close` (Executive), team decision P4. It is not
    in the brief, so we also ask under the product owners' post; if they answer differently we change it
    and add a line to `## Changes`.
-2. **One active campaign:** the API does not refuse a second published campaign (rules R1–R8 do not
-   test it). `GET /api/campaigns/current` answers the first campaign, in creation order, that is not a draft: a campaign published later never replaces it.
+2. **One active campaign:** only one campaign can be open at a time; publishing another while one
+   is open answers `409 CAMPAIGN_ALREADY_OPEN`. `GET /api/campaigns/current` answers the open
+   campaign, or the most recently opened closed campaign when none is open. A new campaign does not
+   inherit the previous campaign's interview setup or slots.
 3. **After a rejection:** the applicant sees `rejected` for the CV round and nothing about interviews;
    no interview, no result.
 4. **Conventions of the whole API** (error shape, `items`, status values, paths) follow
@@ -68,3 +71,7 @@ fields of an application are in `docs/api/04-applications.md` (views `ApplicantV
    `client/dist/`, and in PA#4 the server uses a local PostgreSQL (Docker), uploads go to the local
    folder named by `UPLOAD_DIR`, and passwords are hashed with `bcryptjs`. No cloud service, no
    account, no secret to hand in.
+
+## Changes
+
+- 2026-11-30: aligned campaign selection and interview setup lifecycle with the contract's one-open-campaign rule.

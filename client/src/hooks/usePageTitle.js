@@ -6,3 +6,5 @@ export function usePageTitle(title) {
     document.title = `${title} · ClubFlow`;
   }, [title]);
 }
+
+export default usePageTitle;

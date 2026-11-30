@@ -3,7 +3,7 @@ import LoginPage from '../features/auth/LoginPage.jsx';
 import CampaignPage from '../features/campaign/CampaignPage.jsx';
 import ExecutiveHome from '../features/executive/ExecutiveHome.jsx';
 import campaignRoutes from '../features/campaign/routes.jsx';
-import applicationRoutes from '../features/applications/routes.jsx';
+import { applicationRoutes } from '../features/applications/routes.jsx';
 import scheduleRoutes from '../features/schedule/routes.jsx';
 import Placeholder from '../pages/Placeholder.jsx';
 

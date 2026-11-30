@@ -1,7 +1,7 @@
 // The in-memory data of the mock. It starts from mock/data/*.json and starts over when the mock restarts.
 // Route handlers of every owner read the same db:
 //   db.users, db.campaigns, db.rooms, db.setup, db.applications, db.schedule  (stored)
-//   db.campaign, db.positions, db.slots                                      (computed from the stored data)
+//   db.campaign, db.activeSetup, db.positions, db.slots                      (computed from the stored data)
 import fs from 'node:fs';
 
 function readJson(name, fallback) {
@@ -43,11 +43,19 @@ export function freshDb() {
     seq: { campaign: 0, department: 0, position: 0 },
   };
   Object.defineProperties(db, {
-    // The active campaign: the first campaign, in creation order, that is not a draft.
-    // A campaign published later never replaces it (the semester has one campaign at a time).
+    // The active campaign: the open one (publish allows one at a time); with none open, the latest closed one.
     campaign: {
       get() {
-        return this.campaigns.find((c) => c.status !== 'draft') ?? { id: null, name: '', status: 'draft', departments: [] };
+        const open = this.campaigns.find((c) => c.status === 'open');
+        if (open) return open;
+        const closed = this.campaigns.filter((c) => c.status === 'closed').sort((a, b) => b.opensAt.localeCompare(a.opensAt));
+        return closed[0] ?? { id: null, name: '', status: 'draft', departments: [] };
+      },
+    },
+    // The interview setup of the active campaign; a setup left from an older campaign does not count.
+    activeSetup: {
+      get() {
+        return this.setup && this.setup.campaignId === this.campaign.id ? this.setup : null;
       },
     },
     positions: {
@@ -57,7 +65,7 @@ export function freshDb() {
     },
     slots: {
       get() {
-        return slotsOf(this.setup);
+        return slotsOf(this.activeSetup);
       },
     },
   });

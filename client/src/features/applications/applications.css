@@ -1,0 +1,70 @@
+/* C6/C7 styles that docs/ui.md and Bootstrap do not cover. Tokens only, no raw colours. */
+
+/* C6 cards: one column, two from 1200 px */
+.cf-card-grid { display: grid; gap: 1rem; }
+@media (min-width: 1200px) { .cf-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; } }
+.cf-app-card { display: flex; flex-direction: column; gap: 1rem; }
+
+.cf-dl { display: grid; gap: .5rem; }
+.cf-dl dt { font-weight: 600; }
+.cf-dl dd { margin: 0; }
+@media (min-width: 768px) {
+  .cf-dl-rows > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; }
+}
+
+/* C6 progress */
+.cf-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.cf-step { display: flex; gap: 1rem; align-items: flex-start; }
+.cf-step-mark { flex: 0 0 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.cf-step-done .cf-step-mark { background: var(--cf-success-bg); color: var(--cf-success-fg); }
+.cf-step-current .cf-step-mark { background: var(--cf-accent); color: var(--cf-surface); }
+.cf-step-waiting .cf-step-mark { background: var(--cf-neutral-bg); color: var(--cf-muted); border: 1px solid var(--cf-input-border); }
+
+/* C7 stats: 2 → 3 → 5 per row */
+.cf-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.5rem; }
+@media (min-width: 768px) { .cf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .cf-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* C7 list + drawer: beside from 1200 px, the drawer in the list's place below */
+.cf-review { display: grid; gap: 1.5rem; }
+@media (max-width: 1199.98px) { .cf-review-open .cf-review-list { display: none; } }
+@media (min-width: 1200px) {
+  .cf-review-open { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .cf-drawer { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+.cf-drawer { display: flex; flex-direction: column; gap: 1rem; }
+.cf-drawer h2:focus { outline: none; }
+.cf-drawer h2:focus-visible { outline: 3px solid var(--cf-accent); outline-offset: 3px; }
+.cf-drawer-section { border-top: 1px solid var(--cf-border); padding-top: 1rem; }
+.cf-statement { white-space: pre-line; }
+.cf-cv-frame { display: block; width: 100%; height: 24rem; border: 1px solid var(--cf-border); border-radius: .5rem; background: var(--cf-page); }
+
+.cf-review-table { --bs-table-bg: transparent; }
+.cf-review-table th { font-weight: 600; color: var(--cf-muted); }
+.cf-row-open > td { --bs-table-bg: var(--cf-accent-tint); }
+.cf-page-size { min-width: 9rem; }
+
+/* Below 768 px each row is a small card; the header row is kept for screen readers only */
+@media (max-width: 767.98px) {
+  .cf-review-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cf-review-table tr { display: block; border: 1px solid var(--cf-border); border-radius: .5rem; padding: .5rem 1rem; margin-bottom: 1rem; }
+  .cf-review-table td { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; border: 0; padding: .5rem 0; }
+  .cf-review-table td::before { content: attr(data-label); font-weight: 600; color: var(--cf-muted); }
+  .cf-review-table td[data-label="Applicant"] { display: block; }
+  .cf-review-table td[data-label="Applicant"]::before { content: none; }
+  .cf-review-table td[data-label="Action"]::before { content: none; }
+  .cf-review-table td[data-label="Action"] .btn { width: 100%; }
+}
+
+/* C5 apply */
+.cf-apply-about dt { font-weight: 600; }
+.cf-apply-about dd { margin: 0 0 1rem; }
+.cf-apply-about dd:last-child { margin-bottom: 0; }
+.cf-slots { display: grid; gap: .75rem; }
+@media (min-width: 768px) { .cf-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .cf-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cf-slot { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .75rem 1rem; border: 1px solid var(--cf-border); border-radius: .5rem; background: var(--cf-surface); cursor: pointer; }
+.cf-slot .form-check-input { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; border-color: var(--cf-input-border); }
+.cf-slot-checked { border-color: var(--cf-accent); background: var(--cf-accent-tint); }
+.cf-apply-actions { display: grid; gap: .75rem; }
+@media (min-width: 768px) { .cf-apply-actions { display: flex; flex-wrap: wrap; } }

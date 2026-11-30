@@ -8,11 +8,18 @@ import { api } from '../api/client.js';
  * Pass enabled: false to wait (for example until an id is known).
  */
 export function useApi(path, { enabled = true } = {}) {
-  const [state, setState] = useState({ status: 'loading', data: null, error: null });
+  const [state, setState] = useState({
+    status: enabled && path ? 'loading' : 'ready',
+    data: null,
+    error: null,
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!enabled || !path) return undefined;
+    if (!enabled || !path) {
+      setState({ status: 'ready', data: null, error: null });
+      return undefined;
+    }
     const controller = new AbortController();
     setState((s) => ({ ...s, status: 'loading', error: null }));
     api(path, { signal: controller.signal })
@@ -30,5 +37,7 @@ export function useApi(path, { enabled = true } = {}) {
     (next) => setState((s) => ({ ...s, status: 'ready', data: typeof next === 'function' ? next(s.data) : next })),
     [],
   );
-  return { ...state, retry, setData };
+  return { ...state, loading: state.status === 'loading', retry, reload: retry, setData };
 }
+
+export default useApi;

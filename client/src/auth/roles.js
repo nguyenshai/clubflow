@@ -8,9 +8,13 @@ export const NAV = {
   executive: [
     { to: '/executive/campaigns', label: 'Manage campaigns' },
     { to: '/executive/interview-setup', label: 'Interview setup' },
-    { to: '/executive/applications', label: 'Applications' },
+    { to: '/review', label: 'Applications' },
     { to: '/executive/schedule', label: 'Scheduling' },
+    { to: '/executive/results', label: 'Results' },
   ],
-  applicant: [{ to: '/my/applications', label: 'My applications' }],
+  applicant: [
+    { to: '/my/applications', label: 'My applications' },
+    { to: '/notifications', label: 'Notifications' },
+  ],
   interviewer: [{ to: '/interviews', label: 'My interviews' }],
 };

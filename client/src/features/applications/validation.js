@@ -30,8 +30,8 @@ export function validateApplication(values) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')) || v('email').length > 254) errors.email = 'Enter a valid e-mail address.';
   if (!/^0\d{9}$/.test(v('phone'))) errors.phone = 'Phone must be 10 digits starting with 0.';
   if (v('faculty').length < 1 || v('faculty').length > 100) errors.faculty = 'Faculty must be 1–100 characters.';
-  const year = Number(v('studyYear'));
-  if (!Number.isInteger(year) || year < 1 || year > 6) errors.studyYear = 'Year of study must be 1–6.';
+  // One digit 0–6 (0 is the foundation year). A regex, not Number(), so an empty value is not read as 0.
+  if (!/^[0-6]$/.test(v('studyYear'))) errors.studyYear = 'Year of study must be 0–6.';
   const words = countWords(values.statement);
   if (words < 1) errors.statement = 'Write a motivation statement.';
   else if (words > MAX_WORDS) errors.statement = 'The statement must be at most 300 words.';

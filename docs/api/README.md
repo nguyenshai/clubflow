@@ -59,7 +59,7 @@ there, empty when they do not apply:
 | `401` | Not signed in, or the token is refused | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
 | `403` | Wrong role, or no access to that item | `FORBIDDEN` |
 | `404` | Not found, or hidden from this caller | `NOT_FOUND` |
-| `409` | The request conflicts with the state of the data | `POSITION_IN_USE`, `CAMPAIGN_NOT_DRAFT`, `CAMPAIGN_NOT_OPEN`, `CAMPAIGN_CLOSED`, `DUPLICATE_APPLICATION`, `SCHEDULE_CONFIRMED` … (each file lists its own) |
+| `409` | The request conflicts with the state of the data | `POSITION_IN_USE`, `CAMPAIGN_NOT_DRAFT`, `CAMPAIGN_NOT_OPEN`, `CAMPAIGN_CLOSED`, `DUPLICATE_APPLICATION`, `SCHEDULE_CONFIRMED`, `CAMPAIGN_ALREADY_OPEN`, `SLOTS_IN_USE` … (each file lists its own) |
 | `500` | Server problem (the mock's `error` mode answers this for every request except sign-in) | `SERVER_ERROR` |
 
 ## Conventions
@@ -127,8 +127,8 @@ Rows for `01`–`06` are final.
 top to bottom, to one freshly started mock. So the files are numbered in the order of the flow, and an
 example may rely on what the examples before it created or changed. Order that matters:
 
-1. `02-campaigns.md` creates and publishes a second campaign (`c-draft-1`); the story campaign
-   `c-2026` is not changed there.
+1. `02-campaigns.md` creates a second campaign (`c-draft-1`) and tries to publish it; it stays a
+   draft because `c-2026` is still open. The story campaign `c-2026` is not changed there.
 2. `04-applications.md` applies and screens while `c-2026` is still open, and ends by closing it.
 3. `05-schedule.md` builds and confirms the schedule on the closed campaign.
 4. `06-assessments-results.md` runs after the confirmation.
@@ -143,3 +143,4 @@ what changed, and why.
 - 2026-11-25: first version of the contract (Hải).
 - 2026-11-25: aligned with `04-applications.md`: error shape with `fields` and `details` and upper-case codes, list key `items`, campaign `status` (`draft`, `open`, `closed`), paths `/api/me/applications`, `/api/applications/:id/decision`, `/api/interview-setup`, `/api/interview-setup/slots`, `POST /api/campaigns/:id/close`, application status `submitted`.
 - 2026-11-25: added `CAMPAIGN_NOT_DRAFT` to the `409` codes (see `02-campaigns.md`).
+- 2026-11-30: added `CAMPAIGN_ALREADY_OPEN` and `SLOTS_IN_USE` to the `409` codes; updated the example sequence for the one-open-campaign rule.

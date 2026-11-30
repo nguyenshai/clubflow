@@ -33,17 +33,23 @@ clubflow/
 ├─ mock/                      Node built-in modules only; `node mock/server.mjs`, PORT or 3001
 │  ├─ server.mjs              http, token → user, roles, MOCK_MODE (normal/slow/error/empty), one log line per request Hải
 │  ├─ lib/
-│  │  ├─ state.mjs            loadDb(), isLocked(db), listSource()                                                     Hải
-│  │  └─ testing.mjs          makeCtx() for route tests                                                                Hải
+│  │  ├─ db.mjs  errors.mjs  router.mjs                shared data, error shape, route matching                       Hải
+│  │  ├─ testing.mjs          makeCtx(), call() for route tests without a server                                       Hải
+│  │  └─ testing-http.mjs     startMock() on a free port, client(), assertError() for tests over HTTP                  Trung
 │  ├─ routes/
 │  │  ├─ auth.mjs  campaigns.mjs  interview-setup.mjs                                                                  Hải
 │  │  ├─ applications.mjs                                                                                              Trung
 │  │  └─ schedule.mjs  assessments.mjs                                                                                 Huy
 │  ├─ data/
-│  │  ├─ users.json  campaign.json  interview-setup.json                                                               Hải
+│  │  ├─ users.json  campaigns.json  rooms.json  setup.json                                                            Hải
 │  │  ├─ applications.json  cv/sample-cv.pdf                                                                           Trung
 │  │  └─ schedule.json  assessments.json  notifications.json                                                           Huy
-│  └─ tests/                  <name>.test.mjs, run with node --test "mock/tests/*.test.mjs"                            each
+│  └─ tests/                  node --test "mock/tests/**/*.test.mjs"; the folders mirror mock/ and docs/flows/        each
+│     ├─ server.test.mjs      what every route shares: 401/403, unknown path, bad body, modes                          each
+│     ├─ lib/<name>.test.mjs  one per mock/lib file (db.test.mjs)                                                     each
+│     ├─ routes/<name>.test.mjs  one per mock/routes file, handlers called directly (no server)                       owner of the route
+│     ├─ flows/<flow>.test.mjs   one per docs/flows/<flow>.md, the screen's requests over HTTP in every mode         owner of the screen
+│     └─ fixtures/<area>.mjs  request builders shared by the tests of one area                                         owner of the area
 │
 └─ client/                    React + Vite
    ├─ package.json  package-lock.json   lock file committed, so `npm ci` works                                          Hải
@@ -79,17 +85,22 @@ clubflow/
     { path: '/apply/:positionId', roles: ['applicant'], element: <ApplyPage /> },
   ];
   ```
-- **Role homes** (C2): executive `/campaign`, applicant `/my/applications`, interviewer `/interviews`.
+- **Role homes** (C2): executive `/executive`, applicant `/my/applications`, interviewer `/interviews`.
 - **Mock routes** follow the P6 shape: `export const routes = [{ method, path, roles, handler(ctx) }]`; static paths before `/:id`; every count computed from `ctx.list(...)` so `empty` mode shows 0.
 - **Nothing outside this tree** without telling the group (no new top-level folders, no second `package.json`).
 
-## Open items for the team
+## Integration status
 
-1. `brief.md` still starts with the PA#2 prompts. The rubric says the PA#3 brief replaces it (PA#2 stays in git history). Proposal: one commit that removes the PA#2 part, then each member keeps their own `## <name>` section.
-2. `AI-LOG.md` needs one `## PA#3` heading with `### Hải`, `### Trung`, `### Huy` under it (rubric + `TEAM-DECISIONS.md` §2.5).
-3. `AGENTS.md` is still the PA#2 static-page rules file; the rubric scores a React + contract rules file (criterion 7).
-4. `.gitignore` does not exist yet; it must ignore `node_modules/` and keep `client/dist/`.
+- `brief.md` now contains the PA#3 prompt record; the earlier PA#2 prompts remain in `AI-LOG.md`.
+- `AI-LOG.md` has one `## PA#3` section with entries for Hải, Trung and Huy.
+- `AGENTS.md` records the React, API-contract, mock-mode and verification rules for this milestone.
+- The root `.gitignore` excludes `node_modules/`; `client/dist/` remains trackable for grading.
+- `FRONTEND.md` documents setup, demo accounts, routes, decisions and verification. A proposed
+  self-assessment is recorded in `SELF_ASSESSMENT_REPORT.md`; the final zip name still needs the
+  team member IDs.
 
 ## Changes
 
 - 27/11/2026 — first draft (Trung).
+- 27/11/2026 — mock tests split by what they test: `lib/`, `routes/`, `flows/` (one per flow doc), `server.test.mjs`; HTTP helpers moved to `mock/lib/testing-http.mjs`; the real `mock/lib` files listed (Trung).
+- 30/11/2026 — merged the three member branches, fixed client integration defects, and recorded final verification limits (Hải).

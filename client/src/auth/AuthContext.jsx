@@ -36,16 +36,14 @@ export function AuthProvider({ children }) {
     setSession(null);
   }, []);
 
-  // Every request carries the token; a 401 while signed in ends the session with a message.
-  useEffect(() => {
-    configureApi({
-      getToken: () => tokenRef.current,
-      onUnauthorized: () => {
-        signOut();
-        setNotice('Your session has ended. Sign in again.');
-      },
-    });
-  }, [signOut]);
+  // Configure before child request effects run, so the first request after a reload has its token.
+  configureApi({
+    getToken: () => tokenRef.current,
+    onUnauthorized: () => {
+      signOut();
+      setNotice('Your session has ended. Sign in again.');
+    },
+  });
 
   // After a reload, ask the API who the token belongs to (a 401 signs the user out through onUnauthorized).
   const token = session?.token;
