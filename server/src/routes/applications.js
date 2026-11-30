@@ -12,7 +12,9 @@ import { storeCv, removeCv, readCv, inlineDisposition } from '../services/files.
 import { readForm, checkForm } from '../services/application-rules.js';
 import { bodyOf } from '../validate.js';
 import { isConfirmed } from '../data/schedule-state.js';
-import { applicantView, execView, findApplication, findPositionInCampaign, insertApplication, findDuplicate } from '../data/applications.js';
+import { applicantView, execView, findApplication, findPositionInCampaign, insertApplication, findDuplicate, listMine, listItem, reviewList } from '../data/applications.js';
+import { readListQuery } from '../services/list-query.js';
+import { csvRows } from '../services/csv.js';
 
 export const applicationRoutes = Router();
 const applicant = requireRole(['applicant']);
@@ -85,6 +87,42 @@ applicationRoutes.get('/applications/:id/cv', requireRole(['executive', 'applica
     'Content-Security-Policy': "default-src 'none'; sandbox",
   });
   res.send(bytes);
+});
+
+// GET /api/me/applications (C6, S4): only the caller's own, never the note.
+applicationRoutes.get('/me/applications', applicant, async (req, res) => {
+  res.json({ items: (await listMine(req.user.id)).map(applicantView) });
+});
+
+// GET /api/me/applications/:id (S4): someone else's application is answered like an unknown id.
+applicationRoutes.get('/me/applications/:id', applicant, async (req, res) => {
+  const a = await findApplication(req.params.id);
+  if (!a || a.applicant_id !== req.user.id) throw notFound('Application not found.');
+  res.json({ application: applicantView(a) });
+});
+
+// GET /api/applications (C7, S1): search, filter, sort and page; stats over the whole campaign.
+applicationRoutes.get('/applications', exec, async (req, res) => {
+  const { value, fields } = readListQuery(req.query);
+  check(fields);
+  const campaignId = await activeCampaignId();
+  const empty = { applications: 0, applicants: 0, submitted: 0, shortlisted: 0, rejected: 0 };
+  const r = campaignId ? await reviewList(campaignId, value) : { rows: [], total: 0, stats: empty };
+  res.json({ items: r.rows.map(listItem), page: value.page, pageSize: value.pageSize, total: r.total, stats: r.stats });
+});
+
+// GET /api/applications/export (C7): the same filters, every matching row, as CSV.
+applicationRoutes.get('/applications/export', exec, async (req, res) => {
+  const { value, fields } = readListQuery(req.query, { paging: false });
+  check(fields);
+  const campaignId = await activeCampaignId();
+  const rows = campaignId ? (await reviewList(campaignId, value, { all: true })).rows : [];
+  const body = csvRows([
+    ['id', 'applicant', 'studentId', 'position', 'status', 'submittedAt'],
+    ...rows.map((a) => [a.id, a.full_name, a.student_id, a.position_title, a.status, a.submitted_at]),
+  ]);
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="applications.csv"' });
+  res.send(body);
 });
 
 /** Loads an application the Executive may still change: 404, then 409 once the schedule is confirmed. */

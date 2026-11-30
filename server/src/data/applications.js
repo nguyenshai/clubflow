@@ -1,6 +1,7 @@
 // Application queries (04-applications.md) and the three views of an application.
 // Request values are always $n parameters; the only SQL pieces chosen at run time come from fixed lists.
 import { pool } from './pool.js';
+import { whereOf } from '../services/list-query.js';
 
 const SELECT = `
   SELECT a.*, p.title AS position_title, d.name AS department, s.status AS schedule_status,
@@ -77,4 +78,37 @@ export async function insertApplication(db, a) {
 export async function findDuplicate(applicantId, positionId, db = pool) {
   const r = await db.query('SELECT id FROM applications WHERE applicant_id = $1 AND position_id = $2', [applicantId, positionId]);
   return r.rows[0]?.id ?? null;
+}
+
+/** One applicant's applications, oldest first (S4: the WHERE clause is the caller's id from the token). */
+export async function listMine(applicantId, db = pool) {
+  return (await db.query(`${SELECT} WHERE a.applicant_id = $1 ORDER BY a.submitted_at, a.id`, [applicantId])).rows;
+}
+
+export const listItem = (a) => ({
+  id: a.id,
+  applicant: { id: a.applicant_id, name: a.full_name, studentId: a.student_id },
+  position: { id: a.position_id, title: a.position_title },
+  status: a.status,
+  submittedAt: a.submitted_at,
+});
+
+/** The review list: one page (or every row when page is null), the total and the campaign-wide stats. */
+export async function reviewList(campaignId, v, { all = false } = {}, db = pool) {
+  const { where, params } = whereOf(campaignId, v);
+  const from = 'FROM applications a JOIN positions p ON p.id = a.position_id';
+  const paging = all ? '' : ` LIMIT ${v.pageSize} OFFSET ${(v.page - 1) * v.pageSize}`;
+  const [rows, total, stats] = await Promise.all([
+    db.query(`SELECT a.*, p.title AS position_title ${from} WHERE ${where} ORDER BY ${v.orderBy}, a.id${paging}`, params),
+    db.query(`SELECT count(*)::int AS n ${from} WHERE ${where}`, params),
+    db.query(
+      `SELECT count(*)::int AS applications, count(DISTINCT applicant_id)::int AS applicants,
+              count(*) FILTER (WHERE status = 'submitted')::int AS submitted,
+              count(*) FILTER (WHERE status = 'shortlisted')::int AS shortlisted,
+              count(*) FILTER (WHERE status = 'rejected')::int AS rejected
+         FROM applications WHERE campaign_id = $1`,
+      [campaignId],
+    ),
+  ]);
+  return { rows: rows.rows, total: total.rows[0].n, stats: stats.rows[0] };
 }
