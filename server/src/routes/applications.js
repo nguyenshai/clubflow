@@ -1,6 +1,6 @@
 // Application routes (04-applications.md): C5 apply, C6 my applications, C7 review.
 import { Router } from 'express';
-import { check, conflict, invalid, notFound } from '../errors.js';
+import { check, conflict, forbidden, invalid, notFound } from '../errors.js';
 import { pool, tx } from '../data/pool.js';
 import { requireRole } from '../middleware/auth.js';
 import { cvUpload } from '../middleware/upload.js';
@@ -8,7 +8,7 @@ import { activeCampaignId } from '../data/campaigns.js';
 import { findSetup } from '../data/setup.js';
 import { slotsOf } from '../services/slots.js';
 import { nowVietnam } from '../services/time.js';
-import { storeCv, removeCv } from '../services/files.js';
+import { storeCv, removeCv, readCv, inlineDisposition } from '../services/files.js';
 import { readForm, checkForm } from '../services/application-rules.js';
 import { applicantView, findApplication, findPositionInCampaign, insertApplication, findDuplicate } from '../data/applications.js';
 
@@ -61,4 +61,25 @@ applicationRoutes.post('/applications', applicant, cvUpload, async (req, res) =>
     throw err;
   }
   res.status(201).json({ application: applicantView(await findApplication(id)) });
+});
+
+// GET /api/applications/:id/cv: the Executive; the applicant who owns it; the interviewer assigned to it in
+// the confirmed schedule. Always served as a PDF that the browser may not sniff into HTML (S5).
+applicationRoutes.get('/applications/:id/cv', requireRole(['executive', 'applicant', 'interviewer']), async (req, res) => {
+  const a = await findApplication(req.params.id);
+  if (!a) throw notFound('Application not found.');
+  const { role, id } = req.user;
+  const allowed = role === 'executive'
+    || (role === 'applicant' && a.applicant_id === id)
+    || (role === 'interviewer' && a.schedule_status === 'confirmed' && a.iv_interviewer_id === id);
+  if (!allowed) throw forbidden();
+  const bytes = await readCv(a.cv_stored_name);
+  if (!bytes) throw notFound('The CV file is missing.');
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': inlineDisposition(a.cv_file_name),
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+  });
+  res.send(bytes);
 });
