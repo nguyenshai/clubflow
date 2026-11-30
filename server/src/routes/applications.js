@@ -10,10 +10,13 @@ import { slotsOf } from '../services/slots.js';
 import { nowVietnam } from '../services/time.js';
 import { storeCv, removeCv, readCv, inlineDisposition } from '../services/files.js';
 import { readForm, checkForm } from '../services/application-rules.js';
-import { applicantView, findApplication, findPositionInCampaign, insertApplication, findDuplicate } from '../data/applications.js';
+import { bodyOf } from '../validate.js';
+import { isConfirmed } from '../data/schedule-state.js';
+import { applicantView, execView, findApplication, findPositionInCampaign, insertApplication, findDuplicate } from '../data/applications.js';
 
 export const applicationRoutes = Router();
 const applicant = requireRole(['applicant']);
+const exec = requireRole(['executive']);
 
 // POST /api/applications (R2). Order from the contract: campaign open, every field, position, no duplicate.
 // The file is written only after every check passed, under a name the server makes up (S5).
@@ -82,4 +85,42 @@ applicationRoutes.get('/applications/:id/cv', requireRole(['executive', 'applica
     'Content-Security-Policy': "default-src 'none'; sandbox",
   });
   res.send(bytes);
+});
+
+/** Loads an application the Executive may still change: 404, then 409 once the schedule is confirmed. */
+async function changeable(db, id) {
+  const a = (await db.query('SELECT id, campaign_id FROM applications WHERE id = $1 FOR UPDATE', [id])).rows[0];
+  if (!a) throw notFound('Application not found.');
+  if (await isConfirmed(a.campaign_id, db)) throw conflict('SCHEDULE_CONFIRMED', 'The schedule is confirmed: applications are read-only.');
+  return a;
+}
+
+// GET /api/applications/:id (C7): the Executive's view, with the internal note.
+applicationRoutes.get('/applications/:id', exec, async (req, res) => {
+  const a = await findApplication(req.params.id);
+  if (!a) throw notFound('Application not found.');
+  res.json({ application: execView(a) });
+});
+
+// PUT /api/applications/:id/note (R4): the note is written on this application only (WHERE id = $1).
+applicationRoutes.put('/applications/:id/note', exec, async (req, res) => {
+  const { note } = bodyOf(req);
+  await tx(async (db) => {
+    await changeable(db, req.params.id);
+    if (typeof note !== 'string') check({ note: 'Send the note as text ("" clears it).' });
+    if (note.length > 1000) check({ note: 'The note must be at most 1000 characters.' });
+    await db.query('UPDATE applications SET note = $2 WHERE id = $1', [req.params.id, note]);
+  });
+  res.json({ application: execView(await findApplication(req.params.id)) });
+});
+
+// POST /api/applications/:id/decision (R4): shortlisted or rejected, on this application only.
+applicationRoutes.post('/applications/:id/decision', exec, async (req, res) => {
+  const { status } = bodyOf(req);
+  await tx(async (db) => {
+    await changeable(db, req.params.id);
+    if (status !== 'shortlisted' && status !== 'rejected') check({ status: 'status must be shortlisted or rejected.' });
+    await db.query('UPDATE applications SET status = $2 WHERE id = $1', [req.params.id, status]);
+  });
+  res.json({ application: execView(await findApplication(req.params.id)) });
 });
