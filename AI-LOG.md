@@ -225,6 +225,14 @@ Changed: corrected the PA#3 form-library guidance to match the team's `react-hoo
 Rejected: merging `lib/format.js` and `utils/format.js`, since both are actively imported and intentionally produce different date formats; deleting the route-table helper/tests, which remain an isolated tested utility.
 By hand: confirmed no imports reference the deleted modules, ran the client and mock test suites, rebuilt the production client, and verified the contract/docs and API/mock diff stayed untouched.
 
+#### 2026-11-30 — local W3C validation and final route checks
+Tool: Copilot SDK in VS Code.
+Asked for: run the remaining PA#3 checks, including rendered-page validation and all documented routes.
+Kept: the PA#2 guidance and the product-owner decision caveat; project HTML was sent only to a locally hosted Nu Html Checker.
+Changed: changed the duplicate-application card from an unnamed section to a `div` after the local checker found a warning; updated the verification evidence and remaining-limitations notes.
+Rejected: claiming every Retry control was individually recovered; only the interview screen and review drawer were clicked through after restoring normal mode.
+By hand: checked all 17 route paths in normal, slow, error and empty modes; explicitly observed slow loading and settlement on the review list and A01 drawer. Verified Retry recovery on the review drawer. Nu Html Checker vnu 26.11.28 reported no errors or warnings for all 17 rendered route snapshots, and both full-form and duplicate-application states passed. Re-ran 64 client tests, 114 mock tests, the production build and the contract checker (104/104 examples, 0 FAIL).
+
 ### Trung
 
 #### 2026-11-24 — Applications contract (docs/api/04-applications.md)

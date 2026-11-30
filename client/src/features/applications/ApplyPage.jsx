@@ -324,7 +324,7 @@ export default function ApplyPage() {
   } else {
     const existing = existingApplicationId(mine.data?.items, positionId);
     body = existing ? (
-      <Panel>
+      <Panel as="div">
         <p className="h3 mb-3">You already applied for this position.</p>
         <Link to={`${MY_APPLICATIONS}/${existing}`}>View application {existing}</Link>
       </Panel>

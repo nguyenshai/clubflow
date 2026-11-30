@@ -99,10 +99,14 @@ and what a rejected applicant can see.
 - The final browser walkthrough did not repeat C5's second-position, duplicate-application and
   closed-campaign value-retention cases, or all C7 search/filter/export/shortlist actions.
   Automated client and mock tests cover these flows.
-- Browser checks sampled the data screens in slow, error and empty modes, and verified Retry
-  recovers after restarting the mock in normal mode. Not every data route was checked in every
-  mode; automated mock-flow tests cover all four modes.
-- The user reports that the W3C rendered-page checker accepted all submitted pages. After fixing
-  undersized standalone links, all 17 concrete route paths were checked at 360, 768 and 1280 px
-  (51 checks): each had a main heading, no horizontal overflow, and all visible buttons and links
-  measured at least 44 px at 360 px.
+- All 17 concrete route paths were loaded in normal, slow, error and empty mock modes. Slow-mode
+  loading and settlement were explicitly checked on the review list and the A01 drawer. Error-mode
+  Retry recovery was verified for the interview screen and the review drawer after restoring the
+  mock; Retry was not individually clicked on every data route. Automated mock-flow tests cover all
+  four modes.
+- A locally hosted Nu Html Checker (vnu 26.11.28) checked rendered DOM snapshots for all 17 route
+  paths with no errors or warnings. The full application form and duplicate-application state were
+  also checked; a warning on the duplicate-state card was fixed by rendering it as a `div`, not an
+  unnamed section. After fixing undersized standalone links, all 17 concrete route paths were
+  checked at 360, 768 and 1280 px (51 checks): each had a main heading, no horizontal overflow, and
+  all visible buttons and links measured at least 44 px at 360 px.
