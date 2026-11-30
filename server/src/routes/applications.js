@@ -1,0 +1,56 @@
+// Application routes (04-applications.md): C5 apply, C6 my applications, C7 review.
+import { Router } from 'express';
+import { check, conflict, invalid, notFound } from '../errors.js';
+import { pool, tx } from '../data/pool.js';
+import { requireRole } from '../middleware/auth.js';
+import { cvUpload } from '../middleware/upload.js';
+import { activeCampaignId } from '../data/campaigns.js';
+import { findSetup } from '../data/setup.js';
+import { slotsOf } from '../services/slots.js';
+import { nowVietnam } from '../services/time.js';
+import { storeCv, removeCv } from '../services/files.js';
+import { readForm, checkForm } from '../services/application-rules.js';
+import { applicantView, findApplication, findPositionInCampaign, insertApplication } from '../data/applications.js';
+
+export const applicationRoutes = Router();
+const applicant = requireRole(['applicant']);
+
+// POST /api/applications (R2). Order from the contract: campaign open, every field, position, no duplicate.
+// The file is written only after every check passed, under a name the server makes up (S5).
+applicationRoutes.post('/applications', applicant, cvUpload, async (req, res) => {
+  const campaignId = await activeCampaignId();
+  const campaign = campaignId ? (await pool.query('SELECT status FROM campaigns WHERE id = $1', [campaignId])).rows[0] : null;
+  if (!campaign || campaign.status !== 'open') throw conflict('CAMPAIGN_CLOSED', 'Applications for this campaign are closed.');
+  if (!req.is('multipart/form-data')) throw invalid({ cv: 'Send the form as multipart/form-data.' });
+
+  const v = readForm(req.body);
+  const slotIds = slotsOf(await findSetup(campaignId)).map((s) => s.id);
+  check(checkForm(v, req.file, slotIds));
+  if (!(await findPositionInCampaign(v.positionId, campaignId))) throw notFound('Position not found.');
+
+  const storedName = await storeCv(req.file.buffer);
+  let id;
+  try {
+    id = await tx((db) => insertApplication(db, {
+      campaignId,
+      applicantId: req.user.id,
+      positionId: v.positionId,
+      fullName: v.fullName,
+      studentId: v.studentId,
+      email: v.email,
+      phone: v.phone,
+      faculty: v.faculty,
+      studyYear: Number(v.studyYear),
+      submittedAt: nowVietnam(),
+      statement: v.statement,
+      availability: v.availability,
+      cvFileName: (req.file.originalname || 'cv.pdf').slice(0, 200),
+      cvSize: req.file.size,
+      cvStoredName: storedName,
+    }));
+  } catch (err) {
+    await removeCv(storedName); // a refused application leaves no file behind
+    throw err;
+  }
+  res.status(201).json({ application: applicantView(await findApplication(id)) });
+});
