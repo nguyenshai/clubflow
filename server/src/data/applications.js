@@ -72,3 +72,9 @@ export async function insertApplication(db, a) {
   );
   return id;
 }
+
+/** The id of this applicant's application for a position, if there is one (R3). */
+export async function findDuplicate(applicantId, positionId, db = pool) {
+  const r = await db.query('SELECT id FROM applications WHERE applicant_id = $1 AND position_id = $2', [applicantId, positionId]);
+  return r.rows[0]?.id ?? null;
+}

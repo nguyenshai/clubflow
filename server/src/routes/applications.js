@@ -10,7 +10,7 @@ import { slotsOf } from '../services/slots.js';
 import { nowVietnam } from '../services/time.js';
 import { storeCv, removeCv } from '../services/files.js';
 import { readForm, checkForm } from '../services/application-rules.js';
-import { applicantView, findApplication, findPositionInCampaign, insertApplication } from '../data/applications.js';
+import { applicantView, findApplication, findPositionInCampaign, insertApplication, findDuplicate } from '../data/applications.js';
 
 export const applicationRoutes = Router();
 const applicant = requireRole(['applicant']);
@@ -27,6 +27,10 @@ applicationRoutes.post('/applications', applicant, cvUpload, async (req, res) =>
   const slotIds = slotsOf(await findSetup(campaignId)).map((s) => s.id);
   check(checkForm(v, req.file, slotIds));
   if (!(await findPositionInCampaign(v.positionId, campaignId))) throw notFound('Position not found.');
+  // R3: one application per position; the unique index (applicant_id, position_id) backs it up.
+  const duplicate = () => conflict('DUPLICATE_APPLICATION', 'You have already applied for this position.');
+  const existing = await findDuplicate(req.user.id, v.positionId);
+  if (existing) throw Object.assign(duplicate(), { details: { applicationId: existing } });
 
   const storedName = await storeCv(req.file.buffer);
   let id;
@@ -50,6 +54,10 @@ applicationRoutes.post('/applications', applicant, cvUpload, async (req, res) =>
     }));
   } catch (err) {
     await removeCv(storedName); // a refused application leaves no file behind
+    if (err.code === '23505') {
+      // Two requests at once: the second one meets the unique index.
+      throw Object.assign(duplicate(), { details: { applicationId: await findDuplicate(req.user.id, v.positionId) } });
+    }
     throw err;
   }
   res.status(201).json({ application: applicantView(await findApplication(id)) });
