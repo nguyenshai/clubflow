@@ -97,7 +97,7 @@ clubflow/
 - The root `.gitignore` excludes `node_modules/`; `client/dist/` remains trackable for grading.
 - `FRONTEND.md` documents setup, demo accounts, routes, decisions and verification. A proposed
   self-assessment is recorded in `SELF_ASSESSMENT_REPORT.md`; the hand-in archive uses the
-  ascending-ID name `21127300-24127163-24127256_86.zip`, includes `.git` and `client/dist/`, and
+  ascending-ID name `21127300-24127163-24127256_87.zip`, includes `.git` and `client/dist/`, and
   excludes `node_modules/`.
 
 ## Changes

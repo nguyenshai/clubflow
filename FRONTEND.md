@@ -94,9 +94,6 @@ the schedule-confirmation prerequisites, and what a rejected applicant can see.
 
 ## 7. Not done
 
-- A successful campaign publication and campaign closing were not completed in the final browser
-  walkthrough. Publishing a second campaign correctly returned `409 CAMPAIGN_ALREADY_OPEN`
-  while `c-2026` was still open; automated tests cover the state transition after closing.
 - The final browser walkthrough did not repeat C5's second-position, duplicate-application and
   closed-campaign value-retention cases, or all C7 search/filter/export/shortlist actions.
   Automated client and mock tests cover these flows.

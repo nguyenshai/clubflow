@@ -209,6 +209,14 @@ Changed: updated criterion 6 and the proposed total from 85 to 86, recorded the 
 Rejected: presenting the validator result as independently reproduced or marking successful campaign publication/closing as complete.
 By hand: refreshed the ZIP with the new commit, verified `.git` and `client/dist/` are included, confirmed `node_modules/` is excluded, and checked that the archived HEAD matches the commit.
 
+#### 2026-11-30 — successful campaign close and publication
+Tool: Copilot SDK in VS Code.
+Asked for: verify the C3 campaign closing and successful publication flows in the production preview.
+Kept: use a fresh normal mock so the check does not alter saved project data; the first campaign remains open until the Executive confirms closing.
+Changed: updated the main-flow evidence and proposed total from 86 to 87, removed the completed flow from `FRONTEND.md`'s not-done list, and updated the hand-in archive name.
+Rejected: treating the mock's in-memory browser-test data as persistent project data or claiming the entire recruitment lifecycle was rerun end to end.
+By hand: signed in as Executive, confirmed closing `c-2026` and saw its status change to `closed`; created and saved a valid draft, published it, and verified the success message and `open` status. The campaign list showed the old campaign closed and the new campaign open; the public home page displayed the newly published campaign. The mock state was isolated to this run.
+
 ### Trung
 
 #### 2026-11-24 — Applications contract (docs/api/04-applications.md)
