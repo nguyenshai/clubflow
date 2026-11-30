@@ -149,6 +149,58 @@ Changed: none in the file. The search itself found that `origin/hai` and `origin
 Rejected: none.
 By hand: while reading the rubric for the structure, found four problems for the team, listed under "Open items" in docs/structure.md: the PA#2 prompts still in brief.md (the rubric says the PA#3 brief replaces it), the AI-LOG headings (`## PA#3` with one `###` per member), the PA#2 AGENTS.md, and no .gitignore.
 
+---
+
+# PA#3 — Huy
+
+## 2026-11-30 — Interview schedule contract (docs/api/05-schedule.md)
+Tool: Antigravity.
+Asked for: draft `docs/api/05-schedule.md` covering C8 and C9 (schedule generation, conflict resolution, manual slot assignment, draft save, CSV export, confirmation locks, and personal `/api/interviews` view) matching the `01`–`04` conventions and `docs/data-story.md`.
+Kept: the 8 endpoint paths and role restrictions already proposed in `docs/api/README.md`, the `Schedule` and `InterviewRow` schemas, the exact error shape with `fields` and `details`, and the deterministic flow from `04-applications.md` (`A01` and `A02` both belonging to Student A and colliding at `09:00–09:20` so `conflict` is a real overlap, while `A07` and `A09` start `unassigned`).
+Changed: first draft returned `404 Conflict` in the unknown interview id example and missed screening the remaining `submitted` applications (`A06`, `A08`, `A12`, `A13`) before calling `POST /api/schedule/confirm`; fixed the status text to `404 Not Found` and added the four decision calls right before confirm so `05-schedule.md` passes sequential `contract-check` execution cleanly.
+Rejected: introducing a separate `/api/schedule/unassign` endpoint not listed in `README.md`; kept all manual slot edits on `PUT /api/interviews/:id` and conflict fixes on `POST /api/interviews/:id/resolve`.
+By hand: verified that `A01` and `A02` stay two separate applications in the schedule, checked that adjacent slots (`09:00–09:20` and `09:20–09:40`) do not count as overlaps, and confirmed the `05-schedule.md` rows in `docs/api/README.md`.
+
+## 2026-11-30 — Assessments, results and notifications contract (docs/api/06-assessments-results.md)
+Tool: Antigravity.
+Asked for: write `docs/api/06-assessments-results.md` covering C10 and C11 (interviewer assessment submission/read, executive pass/fail result recording and publishing, and applicant in-app notifications) aligned with `04-applications.md` and `05-schedule.md`.
+Kept: the 5 endpoint paths from `docs/api/README.md`, single assessment per confirmed interview (`409 ASSESSMENT_EXISTS`), strict assigned-interviewer check (`403 FORBIDDEN`), and keeping unpublished `result` hidden in `ApplicantView` until `/result/publish` runs.
+Changed: added explicit checks and examples for `GET /api/me/applications/A01` both right after `PUT /api/applications/A01/result` (still `null`) and after `POST /api/applications/A01/result/publish` (visible), plus `409 APPLICATION_NOT_SHORTLISTED` on `A04` and `409 RESULT_NOT_SET` on `A03`, so the contract verifies visibility boundaries directly.
+Rejected: adding a `PATCH /api/notifications/:id/read` endpoint not listed in `README.md`; kept notifications read-only for PA#3 as specified.
+By hand: verified `A01` (pass, published) and `A02` (fail, unpublished) remain completely independent for Student A, and confirmed the `06-assessments-results.md` rows in `docs/api/README.md`.
+
+## 2026-11-30 — Post-confirmation read-only locks contract (docs/api/07-after-confirm.md)
+Tool: Antigravity.
+Asked for: write `docs/api/07-after-confirm.md` covering BR-14 post-confirmation lock examples across campaigns, interview setup, applications, and schedule, plus assigned-interviewer CV access.
+Kept: the exact `409 SCHEDULE_CONFIRMED` error messages already implemented in `mock/routes/campaigns.mjs`, `interview-setup.mjs`, and `applications.mjs`, paired with `GET /api/applications/A01/cv` checks for `int-content` (200) and `int-comms` (403).
+Changed: made sure the `PUT /api/campaigns/c-2026` and `PUT /api/interview-setup` bodies use valid payloads so the server tests the lock condition rather than failing validation first.
+Rejected: duplicating `04-applications.md` CV endpoint tables; referenced the existing endpoint and added only the post-confirmation sequence examples.
+By hand: checked each error message string against `mock/routes/campaigns.mjs`, `mock/routes/interview-setup.mjs`, and `mock/routes/applications.mjs` so `contract-check` assertions match verbatim.
+
+## 2026-11-30 — Schedule and assessments mock routes (mock/routes/schedule.mjs, assessments.mjs)
+Tool: Antigravity.
+Asked for: implement the mock route handlers for `05-schedule.md` and `06-assessments-results.md` using only Node built-in modules in the `{ method, path, roles, handler(ctx) }` format of `mock/routes/campaigns.mjs`, plus `node:test` unit tests.
+Kept: `recomputeConflicts` using strict `[start, end)` interval checks (so adjacent 20-minute slots like `09:00–09:20` and `09:20–09:40` do not conflict), computing every `stats` counter from `ctx.list(...)` so `MOCK_MODE=empty` returns `0`, syncing `app.interview` onto `db.applications` on confirm so `applications.mjs` CV access works for assigned interviewers, and 13 new unit tests in `mock/tests/schedule.test.mjs` and `assessments.test.mjs`.
+Changed: running an end-to-end check across all 104 examples in `01`–`07` against a freshly started `mock/server.mjs` caught that `POST /api/schedule/confirm` creates six notifications (`N01`–`N06`, one per confirmed interview) before `A01`'s result is published, so the published notification id is `N07` rather than `N03`; updated the example in `06-assessments-results.md` to `N07` and re-ran to 104/104 passing.
+Rejected: storing `schedule` or `assessments` in separate top-level JSON seed files on disk when `db.schedule` already starts as `{ status: 'none' }` in `mock/lib/db.mjs` and assessments/notifications only exist after confirmation.
+By hand: reviewed `mock/lib/db.mjs` and `mock/routes/campaigns.mjs` to ensure zero edits to Hải's or Trung's files, ran all 42 tests in `mock/tests/*.test.mjs`, and checked `MOCK_MODE=empty` and `MOCK_MODE=error` against the running server.
+
+## 2026-11-30 — Client API modules and helpers (client/src/features/schedule/, assessments/)
+Tool: Antigravity.
+Asked for: add the client-side API wrappers and pure validation/filtering helpers for C8–C11 in `client/src/features/schedule/` and `client/src/features/assessments/`, matching `client/src/features/applications/` so they work without `client/src/api/client.js` merged on `main` yet.
+Kept: `schedule/api.js` and `assessments/api.js` wrapping every endpoint from `05-schedule.md` and `06-assessments-results.md` over `apiFetch` with relative `/api` paths, `scheduleHelpers.js` (`validateScheduleParams`, `filterScheduleRows` with Vietnamese diacritic folding, `summarizeScheduleRows`, `isScheduleReadyToConfirm`), `assessmentValidation.js` (`validateAssessment`, `validateResultDecision`), and 10 `node:test` unit tests.
+Changed: kept `apiFetch` calls isolated in `api.js` and kept all pure logic in `scheduleHelpers.js` and `assessmentValidation.js` so unit tests run directly with `node --test` before Hải's `client/src/api/client.js` lands on `main`.
+Rejected: importing `React` or scaffolding C8–C11 JSX pages before Hải's React foundation (`AppShell`, `DataState`, `AuthContext`, `vite.config.js`) is merged into `main`.
+By hand: checked all validation limits and error messages against `05-schedule.md` and `06-assessments-results.md`, and ran all 70 tests across `client/src/features/**/*.test.js` and `mock/tests/*.test.mjs`.
+
+## 2026-11-30 — C8–C11 React screens (SchedulePage, MyInterviewsPage, ResultsPage, NotificationsPage)
+Tool: Antigravity.
+Asked for: merge Hải's React foundation from `origin/hai-client` into `huy`, align our API wrappers to `client/src/api/client.js`, and implement the four screens for C8–C11 (`SchedulePage`, `MyInterviewsPage`, `ResultsPage`, `NotificationsPage`) wired into `client/src/features/schedule/routes.jsx`.
+Kept: Hải's shared `DataState`, `Field`, `useApi`, `usePageTitle`, and `format` utilities; inline accessible editors for `Edit` / `Resolve` / `+ Assign Slot` (no Bootstrap JS modals); role-scoped `/interviews` with PDF Blob CV viewing and one-time assessment submission; Executive Pass/Fail save + publish flow on `/executive/results`; and applicant notifications + outcomes on `/notifications`.
+Changed: (1) Updated `schedule/api.js` and `assessments/api.js` from the planned `apiFetch` name to Hải's actual `api(path, { method, body, form, signal })` export after merging `origin/hai-client`. (2) Replaced an inline `minWidth: '180px'` style on the decision dropdown in `ResultsPage.jsx` with responsive Bootstrap columns (`col-12 col-sm-5 col-md-4`) so there are no fixed pixel container widths.
+Rejected: modifying `client/src/App.jsx`, `client/src/app/routes.jsx`, or `client/src/auth/roles.js` (owned by Hải); exported all four routes through `client/src/features/schedule/routes.jsx` instead.
+By hand: verified `npm run build` in `client/` succeeds with 0 errors and all 70 tests in `client/src/features/**/*.test.js` and `mock/tests/*.test.mjs` pass.
+
 ## PA#3
 
 ### Hải
