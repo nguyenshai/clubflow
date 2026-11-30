@@ -8,36 +8,45 @@ import { api } from '../api/client.js';
  * Pass enabled: false to wait (for example until an id is known).
  */
 export function useApi(path, { enabled = true } = {}) {
-  const [state, setState] = useState({
+  const [attempt, setAttempt] = useState(0);
+  const requestKey = `${enabled ? '1' : '0'}:${path ?? ''}:${attempt}`;
+  const [state, setState] = useState(() => ({
+    requestKey,
     status: enabled && path ? 'loading' : 'ready',
     data: null,
     error: null,
-  });
-  const [attempt, setAttempt] = useState(0);
+  }));
 
   useEffect(() => {
     if (!enabled || !path) {
-      setState({ status: 'ready', data: null, error: null });
+      setState({ requestKey, status: 'ready', data: null, error: null });
       return undefined;
     }
     const controller = new AbortController();
-    setState((s) => ({ ...s, status: 'loading', error: null }));
+    setState({ requestKey, status: 'loading', data: null, error: null });
     api(path, { signal: controller.signal })
-      .then((data) => setState({ status: 'ready', data, error: null }))
+      .then((data) => setState({ requestKey, status: 'ready', data, error: null }))
       .catch((error) => {
         if (error.name === 'AbortError') return;
-        setState({ status: 'error', data: null, error });
+        setState({ requestKey, status: 'error', data: null, error });
       });
     return () => controller.abort();
-  }, [path, enabled, attempt]);
+  }, [path, enabled, attempt, requestKey]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   /** Put the server's answer into the screen after an action (shortlist, save…): no page reload. */
   const setData = useCallback(
-    (next) => setState((s) => ({ ...s, status: 'ready', data: typeof next === 'function' ? next(s.data) : next })),
-    [],
+    (next) => setState((s) => (
+      s.requestKey === requestKey
+        ? { ...s, status: 'ready', data: typeof next === 'function' ? next(s.data) : next, error: null }
+        : s
+    )),
+    [requestKey],
   );
-  return { ...state, loading: state.status === 'loading', retry, reload: retry, setData };
+  const currentState = state.requestKey === requestKey
+    ? state
+    : { status: enabled && path ? 'loading' : 'ready', data: null, error: null };
+  return { ...currentState, loading: currentState.status === 'loading', retry, reload: retry, setData };
 }
 
 export default useApi;

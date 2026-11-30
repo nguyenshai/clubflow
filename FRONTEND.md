@@ -100,12 +100,18 @@ authenticated user returned by the mock.
   submitted six interviewer assessments, and published six results. Student A saw both interview
   and result notifications for A01/A02; Student B's rejected A12 showed no interview or final result.
   The review-page CTA also opens `/executive/schedule` in the production preview.
+- The production-preview browser walkthrough also covered C1–C7: public campaign, role sign-ins,
+  campaign draft create/edit/preview, interview setup save, application validation and successful
+  PDF submission, applicant detail, and executive note/reject. Publishing the draft returned the
+  expected `409` because `c-2026` remained open; successful publication and closing were not tested.
+- All 18 documented route instances (including populated parameter routes) were opened with the
+  relevant role at 360, 768 and 1280 px: all rendered a main heading and none had horizontal overflow.
+- A route transition from creating a campaign draft to its edit route was rechecked after fixing
+  `useApi` request-key state; the saved draft rendered without the prior null-data crash.
 - An unknown path showed the not-found screen; the Executive was denied `/interviews` on direct
   navigation and after reload.
-- A full browser walkthrough of every C1–C7 action (including campaign creation and application
-  submission), every route at every width, the slow/error/empty modes in the UI, and the W3C
-  rendered-page checker has not been completed. Automated tests and selected browser checks do
-  not prove those remaining checks.
+- The slow/error/empty modes in the UI, tap-target measurements and W3C rendered-page checker have
+  not been completed. Automated tests and browser checks do not prove those remaining checks.
 
 The contract checker is supplied separately with the assignment. Copy it to
 `tools/contract-check.mjs` if you want to use the repository command in `AGENTS.md`; run it against
