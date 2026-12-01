@@ -97,9 +97,11 @@ export const listItem = (a) => ({
 export async function reviewList(campaignId, v, { all = false } = {}, db = pool) {
   const { where, params } = whereOf(campaignId, v);
   const from = 'FROM applications a JOIN positions p ON p.id = a.position_id';
-  const paging = all ? '' : ` LIMIT ${v.pageSize} OFFSET ${(v.page - 1) * v.pageSize}`;
+  // Page and page size are request data: parameters of the rows query only (the counts take none).
+  const paging = all ? '' : ` LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+  const pageParams = all ? [] : [v.pageSize, (v.page - 1) * v.pageSize];
   const [rows, total, stats] = await Promise.all([
-    db.query(`SELECT a.*, p.title AS position_title ${from} WHERE ${where} ORDER BY ${v.orderBy}, a.id${paging}`, params),
+    db.query(`SELECT a.*, p.title AS position_title ${from} WHERE ${where} ORDER BY ${v.orderBy}, a.id${paging}`, [...params, ...pageParams]),
     db.query(`SELECT count(*)::int AS n ${from} WHERE ${where}`, params),
     db.query(
       `SELECT count(*)::int AS applications, count(DISTINCT applicant_id)::int AS applicants,
