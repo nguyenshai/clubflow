@@ -4,7 +4,7 @@ import DataState from '../../components/DataState.jsx';
 import Field from '../../components/Field.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
-import { formatDateTime, formatTime } from '../../utils/format.js';
+import { formatDateTime, formatZonedTime } from '../../lib/format.js';
 import { getAssessment, publishApplicationResult, setApplicationResult } from './api.js';
 
 export default function ResultsPage() {
@@ -125,7 +125,7 @@ export default function ResultsPage() {
                                     {appId} — {iv.applicant.name} ({iv.applicant.studentId})
                                   </h2>
                                   <div className="small text-body-secondary">
-                                    {iv.position.title} · {formatTime(iv.start)}–{formatTime(iv.end)} · {iv.room?.name} · Interviewer: {iv.interviewer?.name}
+                                    {iv.position.title} · {formatZonedTime(iv.start)}–{formatZonedTime(iv.end)} · {iv.room?.name} · Interviewer: {iv.interviewer?.name}
                                   </div>
                                 </div>
                                 {published ? (

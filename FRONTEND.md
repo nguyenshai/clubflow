@@ -78,10 +78,10 @@ described empty or prerequisite message rather than a blank screen.
 ## 5. Product owner decisions
 
 No product-owner posts were used. The repository and assignment materials available to the team
-contain no post URL or product-owner response; `docs/data-story.md` records that asking for
+contain no post URL or product-owner response; `docs/design/data-story.md` records that asking for
 confirmation was planned, not that an answer was received. The local decisions used to implement
-behavior are recorded in [TEAM-DECISIONS.md](./TEAM-DECISIONS.md) and
-[docs/data-story.md](./docs/data-story.md); they are team decisions, not product-owner post
+behavior are recorded in [docs/team/decisions.md](./docs/team/decisions.md) and
+[docs/design/data-story.md](./docs/design/data-story.md); they are team decisions, not product-owner post
 citations. They include the single-open-campaign rule, the schedule-confirmation prerequisites,
 and what a rejected applicant can see.
 

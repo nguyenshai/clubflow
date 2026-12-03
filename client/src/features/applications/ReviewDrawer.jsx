@@ -1,5 +1,5 @@
 // C7 — the application drawer: contact, position, availability, statement, CV, internal note and the
-// decision (docs/flows/c7-application-review.md). The parent mounts it with key={id}, so state resets per id.
+// decision (docs/design/flows/c7-application-review.md). The parent mounts it with key={id}, so state resets per id.
 import { useEffect, useRef, useState } from 'react';
 import useApi from '../../hooks/useApi.js';
 import DataState from '../../components/DataState.jsx';

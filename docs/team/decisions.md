@@ -7,7 +7,7 @@ Hạn nộp: **Thứ Hai 30/11, 22:00**. Mục tiêu nội bộ: xong **Chủ nh
 
 | Ai | Việc | Hạn |
 |---|---|---|
-| Hải | `docs/api/README.md`, `01-auth.md`, `02-campaigns.md`, `03-interview-setup.md`, `docs/data-story.md` (đã chỉnh theo contract của Trung, sắp gộp vào `main`) | tối thứ Tư 25/11 |
+| Hải | `docs/api/README.md`, `01-auth.md`, `02-campaigns.md`, `03-interview-setup.md`, `docs/design/data-story.md` (đã chỉnh theo contract của Trung, sắp gộp vào `main`) | tối thứ Tư 25/11 |
 | Trung | `04-applications.md` (xong), mock và code applications (đang làm) | đã xong phần contract |
 | Huy | `05-schedule.md`, `06-assessments-results.md` (C8, C9, C10, C11), và `07-after-confirm.md` cùng Trung | **tối thứ Tư 25/11** |
 | Hải | `mock/server.mjs` + 4 mode + route 01–03, rồi nền React | trưa thứ Năm 26/11 |
@@ -39,11 +39,11 @@ Hạn nộp: **Thứ Hai 30/11, 22:00**. Mục tiêu nội bộ: xong **Chủ nh
 - **Ghi chú nội bộ (`note`) không bao giờ xuất hiện** trong câu trả lời cho applicant hay interviewer.
 - **Ví dụ trong contract:** khối `http`, token viết `{{token:tênTàiKhoản}}`, `…` nghĩa là "bất kỳ"; ví dụ chạy theo thứ tự file trên mock mới khởi động.
 
-## 4. Quyết định chung về dữ liệu (xem `docs/data-story.md`)
+## 4. Quyết định chung về dữ liệu (xem `docs/design/data-story.md`)
 
 - **Một chiến dịch** `c-2026` ("SAB Recruitment 2026"): mở đơn **16/11/2026**, đóng đơn **14/12/2026 23:59**, phỏng vấn **16/12/2026** từ 09:00 đến 11:00, mỗi buổi **20 phút** (6 slot `s-0900` … `s-1040`), 3 phòng (Room A, B, C). Mọi màn hình dùng đúng các mốc này.
 - **Vị trí:** `p-content` (3 chỉ tiêu), `p-comms` (2), `p-events` (5), `p-design` (2). Chỉ Content và Communications có người phỏng vấn; hồ sơ Event hay Design được shortlist sẽ Unassigned với lý do "không có người phỏng vấn phù hợp".
-- **Tài khoản demo:** `exec` (Phạm Ngọc Anh), `studentA`, `studentB`, `int-content` (Trần Quốc Bảo), `int-comms` (Lê Hải Yến). Email dạng `<tên>@clubflow.test`, mật khẩu `<tên>-demo`. Bảng đầy đủ trong `docs/data-story.md`.
+- **Tài khoản demo:** `exec` (Phạm Ngọc Anh), `studentA`, `studentB`, `int-content` (Trần Quốc Bảo), `int-comms` (Lê Hải Yến). Email dạng `<tên>@clubflow.test`, mật khẩu `<tên>-demo`. Bảng đầy đủ trong `docs/design/data-story.md`.
 - **Hồ sơ:** mock có `A01` đến `A12`. `A01` (Content) và `A02` (Communications) của Student A, `A12` của Student B. Hồ sơ mới là `A13`. Người trong dữ liệu mẫu không được vừa là applicant vừa là interviewer.
 - **Dạng đối tượng hồ sơ:** theo `04-applications.md` (`ApplicantView`, `ListItem`, `ExecView`). `interview` và `result` của Huy phải đúng dạng Trung đã viết: `interview = {id, start, end, room {id, name}, interviewer {id, name}}`, `result = {decision, publishedAt}`.
 

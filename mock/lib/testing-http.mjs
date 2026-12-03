@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 // fileURLToPath, not URL.pathname: a checkout under "C:\Users\CHAU BUU TRUNG\…" must not turn into "%20".
 const SERVER = fileURLToPath(new URL('../server.mjs', import.meta.url));
 
-/** Mock tokens from docs/data-story.md (`token-<user id>`). */
+/** Mock tokens from docs/design/data-story.md (`token-<user id>`). */
 export const TOKEN = {
   exec: 'token-u-exec',
   studentA: 'token-u-studenta',

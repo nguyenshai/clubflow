@@ -1,4 +1,4 @@
-// C6 — one of my applications: application, progress, interview and result (docs/flows/c6-my-applications.md).
+// C6 — one of my applications: application, progress, interview and result (docs/design/flows/c6-my-applications.md).
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useApi from '../../hooks/useApi.js';

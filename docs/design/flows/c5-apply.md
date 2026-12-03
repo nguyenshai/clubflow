@@ -1,6 +1,6 @@
 # C5 — Apply for a position (applicant)
 
-Owner: Châu Vũ Trung. Contract: [`docs/api/04-applications.md`](../api/04-applications.md) (`POST /api/applications`), with Hải's [`02-campaigns.md`](../api/02-campaigns.md) and [`03-interview-setup.md`](../api/03-interview-setup.md). Look and behaviour: [`docs/ui.md`](../ui.md). Design: Figma file "clubflow", page "C5 Apply" (1280, 768, 360 and a board of states).
+Owner: Châu Vũ Trung. Contract: [`docs/api/04-applications.md`](../../api/04-applications.md) (`POST /api/applications`), with Hải's [`02-campaigns.md`](../../api/02-campaigns.md) and [`03-interview-setup.md`](../../api/03-interview-setup.md). Look and behaviour: [`docs/design/ui.md`](../ui.md). Design: Figma file "clubflow", page "C5 Apply" (1280, 768, 360 and a board of states).
 
 ## Purpose
 
@@ -111,7 +111,7 @@ In `MOCK_MODE=empty` the campaign has no departments, so the page shows "This po
 - Each error is in `<p id="{field}-error">`, linked from its input (or, for the slots, from the `<fieldset>`) with `aria-describedby`; the input gets `aria-invalid="true"`.
 - The summary is focused after a failed submit; each item is a link to its field.
 - The word counter is announced politely; the Submit button keeps its name while disabled.
-- Tap targets at least 44 px; text at least 16 px; focus outline per `docs/ui.md`.
+- Tap targets at least 44 px; text at least 16 px; focus outline per `docs/design/ui.md`.
 
 ## Dependencies on other members
 

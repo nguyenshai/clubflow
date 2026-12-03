@@ -1,5 +1,5 @@
 // C7 — Application review: stats, search, filters, sort, pagination and CSV export, with the drawer beside
-// the list from 1200 px and in its place below (docs/flows/c7-application-review.md, docs/ui.md §6).
+// the list from 1200 px and in its place below (docs/design/flows/c7-application-review.md, docs/design/ui.md §6).
 // All list state lives in the URL (reviewQuery.js), so closing the drawer, Back and reload keep it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';

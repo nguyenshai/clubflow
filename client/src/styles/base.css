@@ -1,5 +1,5 @@
 /* TEMPORARY stand-in for Hải's client base (decision P7), by Trung. Replace with Hải's file.
-   docs/ui.md §2–§6: 16 px minimum text, 44 px targets, visible focus, wrapping long text, shell layout. */
+   docs/design/ui.md §2–§6: 16 px minimum text, 44 px targets, visible focus, wrapping long text, shell layout. */
 body { background: var(--cf-page); color: var(--cf-ink); overflow-wrap: anywhere; }
 h1, .h1 { font-size: 2rem; font-weight: 700; }
 h2, .h2 { font-size: 1.375rem; font-weight: 600; }
@@ -33,7 +33,7 @@ small, .small { font-size: 1rem; }
 .cf-stat { display: flex; flex-direction: column; gap: .25rem; background: var(--cf-surface); border: 1px solid var(--cf-border); border-radius: .75rem; padding: 1rem; height: 100%; }
 .cf-stat-number { font-size: 2rem; font-weight: 700; line-height: 1.2; color: var(--cf-accent); }
 
-/* Status pills (docs/ui.md §1) */
+/* Status pills (docs/design/ui.md §1) */
 .cf-pill { display: inline-block; padding: .125rem .75rem; border-radius: 999px; font-weight: 600; font-size: 1rem; white-space: nowrap; }
 .cf-pill-neutral { color: var(--cf-neutral-fg); background: var(--cf-neutral-bg); }
 .cf-pill-pending { color: var(--cf-pending-fg); background: var(--cf-pending-bg); }
@@ -43,7 +43,7 @@ small, .small { font-size: 1rem; }
 
 .cf-confirm { border: 1px solid var(--cf-danger-fg); background: var(--cf-danger-bg); border-radius: .5rem; padding: 1rem; }
 
-/* Shell (docs/ui.md §3): nav as a wrapping row below 1200 px, a left column from 1200 px */
+/* Shell (docs/design/ui.md §3): nav as a wrapping row below 1200 px, a left column from 1200 px */
 .cf-skip { position: absolute; left: -10000px; top: .5rem; z-index: 10; padding: .75rem 1rem; border-radius: .5rem; background: var(--cf-accent); color: #fff; font-weight: 600; }
 .cf-skip:focus { left: .5rem; color: #fff; }
 .cf-sidebar { background: var(--cf-surface); border-bottom: 1px solid var(--cf-border); padding: 1rem; }

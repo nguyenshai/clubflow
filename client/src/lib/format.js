@@ -1,6 +1,9 @@
-// TEMPORARY stand-in for Hải's client base (decision P7), by Trung. Replace with Hải's file.
-// Dates from the API are ISO 8601 with +07:00. They are shown as written (campaign time), not converted
-// to the browser's time zone: formatDate → "16/12/2026 09:00", formatDay → "16/12/2026", formatTime → "09:00".
+// Date and time helpers for every screen. Dates from the API are ISO 8601 with +07:00.
+//
+// Numeric, shown as written (campaign time), not converted to the browser's time zone (C5–C7):
+//   formatDate → "16/12/2026 09:00", formatDay → "16/12/2026", formatTime → "09:00", formatTimeRange → "09:00–09:20".
+// Long, converted to Vietnam time with Intl (C1–C4, C8–C11; was client/src/utils/format.js):
+//   formatLongDate → "16 Dec 2026", formatZonedTime → "09:00", formatDateTime → "16 Dec 2026, 09:00".
 const ISO = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/;
 
 function parts(iso) {
@@ -27,3 +30,13 @@ export function formatDate(iso) {
 export function formatTimeRange(start, end) {
   return `${formatTime(start)}–${formatTime(end)}`;
 }
+
+const TZ = 'Asia/Ho_Chi_Minh';
+
+export const formatLongDate = (iso) =>
+  iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+export const formatZonedTime = (iso) =>
+  iso ? new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+
+export const formatDateTime = (iso) => (iso ? `${formatLongDate(iso)}, ${formatZonedTime(iso)}` : '');

@@ -1,5 +1,5 @@
 // C6 My applications over HTTP: the requests the screen sends, against a freshly started mock/server.mjs.
-// Follows docs/flows/c6-my-applications.md. Run: node --test "mock/tests/**/*.test.mjs"
+// Follows docs/design/flows/c6-my-applications.md. Run: node --test "mock/tests/**/*.test.mjs"
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startMock, client, assertError } from '../../lib/testing-http.mjs';

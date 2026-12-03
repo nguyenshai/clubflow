@@ -1,6 +1,6 @@
 // The C6 progress list: Submitted → CV screening → Interview → Result, worked out from one ApplicantView.
 // Each step says its state in text ("Done", "Current", "Waiting"), not only by colour.
-// A rejected application stops at CV screening (TEAM-DECISIONS §5).
+// A rejected application stops at CV screening (docs/team/decisions.md §5).
 import { formatDay, formatTimeRange } from '../../lib/format.js';
 
 const STATE_LABEL = { done: 'Done', current: 'Current', waiting: 'Waiting' };

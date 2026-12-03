@@ -4,7 +4,7 @@ import DataState from '../../components/DataState.jsx';
 import Field from '../../components/Field.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
-import { formatDateTime, formatTime } from '../../utils/format.js';
+import { formatDateTime, formatZonedTime } from '../../lib/format.js';
 import {
   confirmSchedule,
   exportScheduleCsv,
@@ -373,7 +373,7 @@ export default function SchedulePage() {
                             <option value="">Choose slot…</option>
                             {slots.map((sl) => (
                               <option key={sl.id} value={sl.id}>
-                                {formatTime(sl.start)}–{formatTime(sl.end)} ({sl.id})
+                                {formatZonedTime(sl.start)}–{formatZonedTime(sl.end)} ({sl.id})
                               </option>
                             ))}
                           </Field>
@@ -495,7 +495,7 @@ export default function SchedulePage() {
                               </td>
                               <td>
                                 {row.start && row.end
-                                  ? `${formatTime(row.start)}–${formatTime(row.end)}`
+                                  ? `${formatZonedTime(row.start)}–${formatZonedTime(row.end)}`
                                   : '—'}
                               </td>
                               <td>{row.room?.name ?? '—'}</td>

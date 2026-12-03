@@ -420,3 +420,58 @@ Kept: Hải's shared `DataState`, `Field`, `useApi`, `usePageTitle`, and `format
 Changed: (1) Updated `schedule/api.js` and `assessments/api.js` from the planned `apiFetch` name to Hải's actual `api(path, { method, body, form, signal })` export after merging `origin/hai-client`. (2) Replaced an inline `minWidth: '180px'` style on the decision dropdown in `ResultsPage.jsx` with responsive Bootstrap columns (`col-12 col-sm-5 col-md-4`) so there are no fixed pixel container widths.
 Rejected: modifying `client/src/App.jsx`, `client/src/app/routes.jsx`, or `client/src/auth/roles.js` (owned by Hải); exported all four routes through `client/src/features/schedule/routes.jsx` instead.
 By hand: verified `npm run build` in `client/` succeeds with 0 errors and all 70 tests in `client/src/features/**/*.test.js` and `mock/tests/*.test.mjs` pass.
+
+## PA#4
+
+### Trung
+
+This section covers only my part of the PA#4 work plan on branch `trung-work`: the applications API (C5–C7), CV storage and upload checks, R2–R4, S5, and application and CV ownership in S4. The entries were written afterwards, on 2026-12-02, from the old `AI-LOG.md` entries on branch `trung` and from `git log`; they were not written as the work went on. "Kept" means what is committed as the assistant produced it; it does not by itself mean that I reviewed it. A "By hand" line says "none" when I sent no prompt to correct the assistant's work and agree with it; a prompt that corrected the work is quoted there.
+
+The server code was first written on the old branch `trung`, where the assistant built the whole server from my prompt "continue your work with the server". On 2026-12-01 I decided that my branch follows the work plan, so `trung-work` was rebuilt from `origin/main` with only the applications commits, replayed in their original order. Hashes below are the ones on `trung-work`. The base (Hải's server skeleton, schema, seed, sign-in) is not on this branch yet, so the tests cannot run on it alone.
+
+How test weakening can be checked on this branch:
+
+- Each rule's test was committed before the code for it: `git log --reverse --format="%h %s" origin/main..HEAD` shows a "(red)" test commit before each code commit. The red runs were done on the old branch; they were not repeated on `trung-work`, which has no base to run on.
+- `git log --diff-filter=MD --no-textconv --oneline -- server/test` prints nothing: no test file was changed or removed after it was committed.
+- `git log --no-textconv -G"\.(skip|only|todo)\b" --oneline -- server/test` prints nothing.
+
+#### 2026-11-30 — Applications contract (docs/api/04-applications.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: (Written afterwards.) "your plan implementing server for PA4", then the answers to its three questions, then "continue your work with the server". The contract update came before any server code.
+Kept: the changes to `04-applications.md`, committed alone as `78f2f5a` (on the old branch they were part of one contract commit with files 05–07, which belong to Huy).
+Changed: three `## Changes` lines (2026-11-30): the seed puts an internal screening note on `A01`; the CV check reads the first bytes (`%PDF-`) and the size, and the server makes up the stored name; the file starts from a fresh seed and leaves no state for `05-schedule.md`.
+Rejected: nothing recorded.
+By hand: none. No fix prompt; I agree with the work.
+
+#### 2026-11-30 — Applications: R2, R3, R4, S4, S5 (server/src/routes/applications.js and the services around it)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: (Written afterwards.) The single prompt "continue your work with the server"; this entry covers contract file 04 only.
+Kept: red test then code for each rule: R2 `345e7d3` then `b189529`, R3 `2298adc` then `3d3de51`, S5 `64a96a9` then `6372f27`, R4 `83a9135` then `5c72a5e`, S4 own applications `d8d8185`, and the S1 review list, filters and CSV export `2b59abe` then `445b8f2`. The last two are part of the applications API, but the plan gives S1 to Hải, so he and I must agree who keeps them.
+Changed: In the S5 red run only one of three S5 tests failed (the stored name and serving test): the 5 MB and HTML-file tests already passed on the R2 code (`b189529`), so they did not show the check missing. No test file of this group was changed after it was committed.
+Rejected: nothing recorded.
+By hand: none. No fix prompt; I agree with the work.
+
+#### 2026-12-01 — S1: page and page size as query parameters (applications list)
+Tool: Claude Code (Claude Sonnet 5.5).
+Asked for: during planning a helper agent found that page size and offset were put into the SQL text; I chose "Fix first".
+Kept: red test `2b6ac3c`, code `e929ab1`. Both values were already validated, so this closes a gap against the rubric's wording and is not a proven exploit. The test records the SQL sent to PostgreSQL because the HTTP behaviour was already safe. `3837f72` adds an HTML fixture named `cv.pdf` for the S5 check.
+Changed: Mistake: the first version of the new test picked the campaign lookup query, which also has `ORDER BY ... LIMIT`, so it failed for the wrong reason. The assistant saw this in the red run, narrowed the selector to the applications query, saw it fail on `LIMIT 4 OFFSET 8`, and only then committed.
+Rejected: nothing recorded.
+By hand: none. No fix prompt; I agree with the work.
+
+#### 2026-12-01 — S5: a Vietnamese CV file name is kept
+Tool: Claude Code (Claude Sonnet 5.5).
+Asked for: the assistant reported three bugs reproduced against a running server (campaign dates, NUL characters, CV file names) and offered to fix them, each with a failing test first; I answered "ok". Only the file-name bug is in my part.
+Kept: red test `bef0dd3`, code `147d47a`. Multer memory storage with `defParamCharset: 'utf8'` keeps names such as `Hồ sơ.pdf`.
+Changed: nothing in my part. The date and NUL fixes of the same request are not on this branch: they belong to Hải (S1). The old NUL fix also touched `routes/applications.js`; those two lines were left out here, so the NUL check is missing on `POST /api/applications` until Hải's version arrives.
+Rejected: nothing recorded.
+By hand: none. No fix prompt; I agree with the work.
+#### 2026-12-03 — Documentation and folder structure (docs/, README.md, AGENTS.md)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: a new structure for the documents and the folders, with files removed, added or combined where it helps; I chose option B (regroup `docs/`), which the other members agreed to.
+Kept: `docs/` regrouped with `git mv` into `design/` (data story, UI guide, flows), `team/` (`decisions.md`, was `TEAM-DECISIONS.md`; `architecture.md`, was `structure.md`, rewritten with the server, `checks/` and the PA#4/PA#5 files), `plans/` (BACKEND.md plan and handoff), `evidence/`. Graded root files and `docs/api/` stay where the rubrics and `contract-check` look. Every reference to a moved path was updated (comments in `client/src/` and `mock/tests/`, flow links, `FRONTEND.md`); the contract got a `## Changes` line in `README.md` and `01-auth.md` for the data-story path. New `README.md` as an index. `AGENTS.md`: PA#2 section removed (it is on the `PA2` branch), a Documents section and a short PA#4 server section added, and the contract-check line no longer names a path that does not exist. `.gitignore`: `.env` files and `docs/.instruction/`.
+Changed: the first proposal renamed `docs/.instruction/` to `docs/course/`; kept the old name because `brief.md` quotes it in prompts that must stay as typed.
+Rejected: merging the two `format.js` files into one date format: they print dates differently (`16/12/2026 09:00` and `16 Dec 2026, 09:00`), so one format would change other members' screens. Both formats were kept in one file instead (next paragraph).
+Follow-up (same day): `npm run build` said `vite` was not recognized: `client/node_modules` did not exist in this fresh clone, fixed by `npm ci`. Then, with the team's agreement, Hải's part: `client/src/utils/format.js` merged into `client/src/lib/format.js` (his functions keep their output, renamed `formatLongDate`, `formatZonedTime`, `formatDateTime` so they do not clash; imports updated in the campaign, schedule and assessments screens), new tests for them, and the unused `client/src/routes/` (`routeTable.js` and its 7 tests) removed. `client/dist/` rebuilt.
+By hand: (to fill in)
+Checked: no link in a Markdown file points to a missing file (script over 24 files); `git diff` shows only path text outside the new and rewritten files; mock tests 114/114 pass; client tests 58/58 pass; `npm run build` passes.
