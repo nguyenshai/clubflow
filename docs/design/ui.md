@@ -2,9 +2,9 @@
 
 How every React screen looks and behaves, so the parts built by Hải, Trung and Huy read as one app.
 `FRONTEND.md` (Hải) covers setup, routing and code structure; this file covers only what the user sees.
-Draft by Trung, 27/11/2026. To change something here, message the group first, as with `TEAM-DECISIONS.md`.
+Draft by Trung, 27/11/2026. To change something here, message the group first, as with `docs/team/decisions.md`.
 
-The PA#2 static prototype (`index.html`, `review.html`, `schedule.html`, `css/`, screenshots) lives on the `PA2` branch and is no longer in the PA#3 tree. `AGENTS.md` still holds the PA#2 rules ("no JavaScript", "no React"); for PA#3 screens, this file and `TEAM-DECISIONS.md` §6 apply instead.
+The PA#2 static prototype (`index.html`, `review.html`, `schedule.html`, `css/`, screenshots) lives on the `PA2` branch and is no longer in the PA#3 tree. `AGENTS.md` still holds the PA#2 rules ("no JavaScript", "no React"); for PA#3 screens, this file and `docs/team/decisions.md` §6 apply instead.
 
 ## 1. Palette
 
@@ -24,7 +24,7 @@ The PA#2 pages (branch `PA2`) used three palettes (`css/index.css`, `css/review.
 
 ### Status pills
 
-One `StatusBadge` component maps every status in `TEAM-DECISIONS.md` §3 to a label and a tone. Never show a raw value such as `shortlisted` without the component.
+One `StatusBadge` component maps every status in `docs/team/decisions.md` §3 to a label and a tone. Never show a raw value such as `shortlisted` without the component.
 
 | Tone | Text / background | Contrast | Statuses (label shown) |
 |---|---|---|---|
@@ -131,4 +131,4 @@ Mobile first: base styles are for 360 px; wider layouts use Bootstrap's `md` (76
 
 - 27/11/2026 — first draft (Trung).
 - 27/11/2026 — the PA#2 files moved to the `PA2` branch; references point there (Trung).
-- 27/11/2026 — list + detail under 1200 px: the detail replaces the list (with "← Back to list") instead of sitting below it, as in `docs/flows/c7-application-review.md` and the Figma frames (Trung).
+- 27/11/2026 — list + detail under 1200 px: the detail replaces the list (with "← Back to list") instead of sitting below it, as in `docs/design/flows/c7-application-review.md` and the Figma frames (Trung).

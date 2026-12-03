@@ -1,6 +1,6 @@
 # Auth
 
-Sign-in for the three roles with the demo accounts (`docs/data-story.md`). There is no sign-up, no
+Sign-in for the three roles with the demo accounts (`docs/design/data-story.md`). There is no sign-up, no
 password recovery and no sign-out endpoint: signing out only clears the token in the front end.
 
 ## POST /api/auth/login
@@ -102,3 +102,4 @@ Content-Type: application/json
 
 - 2026-11-25: first version (Hải).
 - 2026-11-25: error shape and codes aligned with `04-applications.md` (always `fields` and `details`, upper-case codes).
+- 2026-12-03: the data story moved to `docs/design/data-story.md` (docs folder regrouped, agreed by the team). Path only; no endpoint or example changed.

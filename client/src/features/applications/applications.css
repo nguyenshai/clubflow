@@ -1,4 +1,4 @@
-/* C6/C7 styles that docs/ui.md and Bootstrap do not cover. Tokens only, no raw colours. */
+/* C6/C7 styles that docs/design/ui.md and Bootstrap do not cover. Tokens only, no raw colours. */
 
 /* C6 cards: one column, two from 1200 px */
 .cf-card-grid { display: grid; gap: 1rem; }

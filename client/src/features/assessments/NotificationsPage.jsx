@@ -1,7 +1,7 @@
 import DataState from '../../components/DataState.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
-import { formatDate, formatDateTime, formatTime } from '../../utils/format.js';
+import { formatLongDate, formatDateTime, formatZonedTime } from '../../lib/format.js';
 
 export default function NotificationsPage() {
   usePageTitle('Notifications & Results');
@@ -73,8 +73,8 @@ export default function NotificationsPage() {
                       <td>
                         {app.interview ? (
                           <span>
-                            {formatDate(app.interview.start)}, {formatTime(app.interview.start)}–
-                            {formatTime(app.interview.end)} · {app.interview.room.name}
+                            {formatLongDate(app.interview.start)}, {formatZonedTime(app.interview.start)}–
+                            {formatZonedTime(app.interview.end)} · {app.interview.room.name}
                           </span>
                         ) : (
                           '—'

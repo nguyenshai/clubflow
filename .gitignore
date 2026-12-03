@@ -1,1 +1,9 @@
 node_modules/
+
+# Secrets and local files
+.env
+*.env
+!.env.example
+
+# Course material, not ours to publish
+docs/.instruction/

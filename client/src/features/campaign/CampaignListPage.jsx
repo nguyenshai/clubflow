@@ -5,7 +5,7 @@ import ConfirmButton from '../../components/ConfirmButton.jsx';
 import DataState from '../../components/DataState.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
-import { formatDate } from '../../utils/format.js';
+import { formatLongDate } from '../../lib/format.js';
 
 export default function CampaignListPage() {
   usePageTitle('Campaigns');
@@ -62,8 +62,8 @@ export default function CampaignListPage() {
                   <tr key={c.id}>
                     <th scope="row">{c.name}</th>
                     <td>{c.status}</td>
-                    <td>{formatDate(c.opensAt)}</td>
-                    <td>{formatDate(c.closesAt)}</td>
+                    <td>{formatLongDate(c.opensAt)}</td>
+                    <td>{formatLongDate(c.closesAt)}</td>
                     <td className="d-flex flex-wrap gap-2">
                       <Link className="btn btn-outline-primary" to={`/executive/campaigns/${c.id}`} aria-label={`Edit ${c.name}`}>
                         Edit

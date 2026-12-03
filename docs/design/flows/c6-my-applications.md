@@ -1,6 +1,6 @@
 # C6 — My applications (applicant)
 
-Owner: Châu Vũ Trung. Contract: [`docs/api/04-applications.md`](../api/04-applications.md). Look and behaviour: [`docs/ui.md`](../ui.md).
+Owner: Châu Vũ Trung. Contract: [`docs/api/04-applications.md`](../../api/04-applications.md). Look and behaviour: [`docs/design/ui.md`](../ui.md).
 
 ## Purpose
 
@@ -51,7 +51,7 @@ sign in as studentA ──► /my/applications            GET /api/me/applicatio
 - Result line (not for rejected): "Result not published yet." while `result` is `null`; otherwise `StatusBadge kind="result"` Passed / Not passed.
 - Link "View details".
 
-A rejected application shows only its status: no interview or result line (`TEAM-DECISIONS.md` §5).
+A rejected application shows only its status: no interview or result line (`docs/team/decisions.md` §5).
 
 ### Detail content
 
@@ -94,7 +94,7 @@ In `MOCK_MODE=empty` the list shows the empty message, never the seeded cards.
 - One `<h1>` per screen; each card title is an `<h2>`, panel titles `<h2>`.
 - The card list is a `<ul>`; "View details" is a real `<a href>` with the position in its name ("View details for Content, A01").
 - "View my CV" is a `<button>` (it fetches), and says "(opens in a new tab)".
-- Status always has text; focus outline per `docs/ui.md`; tap targets at least 44 px.
+- Status always has text; focus outline per `docs/design/ui.md`; tap targets at least 44 px.
 
 ## Dependencies on other members
 

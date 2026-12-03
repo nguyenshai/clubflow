@@ -3,7 +3,7 @@
 CSC13008 · PA#3. This folder is the contract. The front end calls only what is written here.
 `mock/server.mjs` answers exactly as the examples show, and the Express server of PA#4
 implements the same contract. Business rules (BR-01 … BR-14) come from the ClubFlow business
-description; data used in the examples is in `docs/data-story.md`.
+description; data used in the examples is in `docs/design/data-story.md`.
 
 This file has no `http` examples on purpose: the examples live in the resource files.
 
@@ -144,3 +144,4 @@ what changed, and why.
 - 2026-11-25: aligned with `04-applications.md`: error shape with `fields` and `details` and upper-case codes, list key `items`, campaign `status` (`draft`, `open`, `closed`), paths `/api/me/applications`, `/api/applications/:id/decision`, `/api/interview-setup`, `/api/interview-setup/slots`, `POST /api/campaigns/:id/close`, application status `submitted`.
 - 2026-11-25: added `CAMPAIGN_NOT_DRAFT` to the `409` codes (see `02-campaigns.md`).
 - 2026-11-30: added `CAMPAIGN_ALREADY_OPEN` and `SLOTS_IN_USE` to the `409` codes; updated the example sequence for the one-open-campaign rule.
+- 2026-12-03: the data story moved to `docs/design/data-story.md` (docs folder regrouped, agreed by the team). Path only; no endpoint or example changed.

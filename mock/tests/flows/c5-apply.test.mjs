@@ -1,6 +1,6 @@
 // End-to-end mock tests for the C5 Apply screen: the requests the screen sends, built with the client's own
 // helpers (apply.js), against a freshly started mock/server.mjs. So client and mock cannot drift apart.
-// Follows docs/flows/c5-apply.md. Run: node --test "mock/tests/**/*.test.mjs"
+// Follows docs/design/flows/c5-apply.md. Run: node --test "mock/tests/**/*.test.mjs"
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startMock, client, assertError } from '../../lib/testing-http.mjs';

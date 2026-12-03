@@ -1,5 +1,5 @@
 /* TEMPORARY stand-in for Hải's client base (decision P7), by Trung. Replace with Hải's file.
-   Palette from docs/ui.md §1, set once on :root, mostly as Bootstrap's own variables. */
+   Palette from docs/design/ui.md §1, set once on :root, mostly as Bootstrap's own variables. */
 :root {
   --cf-ink: #1b2140;
   --cf-page: #f4f6fb;

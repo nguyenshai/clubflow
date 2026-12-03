@@ -1,6 +1,6 @@
 # C7 — Application review (executive)
 
-Owner: Châu Vũ Trung. Contract: [`docs/api/04-applications.md`](../api/04-applications.md). Look and behaviour: [`docs/ui.md`](../ui.md). URL state: `client/src/features/applications/reviewQuery.js`.
+Owner: Châu Vũ Trung. Contract: [`docs/api/04-applications.md`](../../api/04-applications.md). Look and behaviour: [`docs/design/ui.md`](../ui.md). URL state: `client/src/features/applications/reviewQuery.js`.
 
 ## Purpose
 

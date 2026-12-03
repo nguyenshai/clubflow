@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import DataState from '../../components/DataState.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
-import { formatDate } from '../../utils/format.js';
+import { formatLongDate } from '../../lib/format.js';
 
 // C1: the published campaign, for everyone. Apply asks a visitor to sign in (the /apply route is for applicants).
 export default function CampaignPage() {
@@ -30,7 +30,7 @@ export function CampaignDetails({ campaign, preview = false }) {
     <>
       <p className="lead">{campaign.club}</p>
       <p>
-        Applications open {formatDate(campaign.opensAt)} and close {formatDate(campaign.closesAt)}.{' '}
+        Applications open {formatLongDate(campaign.opensAt)} and close {formatLongDate(campaign.closesAt)}.{' '}
         {campaign.status === 'closed' && <strong>Applications are closed.</strong>}
       </p>
       <p>{campaign.description}</p>

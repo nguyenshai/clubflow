@@ -1,105 +1,89 @@
-# ClubFlow PA#3 — repository structure
+# ClubFlow — repository structure
 
-Where every PA#3 file lives and who owns it. Built from the PA#3 rubric, decisions P6 (mock) and P7 (client base) and `TEAM-DECISIONS.md`.
-Draft by Trung, 27/11/2026. To change it, message the group first. The PA#2 static prototype is on the `PA2` branch.
+Where every file lives and who owns it, for PA#3 (front end and mock) and PA#4 (Express server).
+Built from the PA#3 and PA#4 rubrics, decisions P6 (mock) and P7 (client base) and `docs/team/decisions.md`.
+Draft by Trung, 27/11/2026; moved here from `docs/structure.md` on 03/12/2026. To change it, message the group first.
+The PA#2 static prototype is on the `PA2` branch.
 
 ## Tree
 
 ```
 clubflow/
-├─ AGENTS.md                  rules file the assistant reads — rewrite for React + the contract (rubric criterion 7)   Hải
-├─ FRONTEND.md                team, how to run, demo accounts, routes, product-owner decisions, libraries, not done    all (Hải collects)
-├─ brief.md                   PA#3 prompts only, one "## <name>" section each (replaces the PA#2 brief)                 all
-├─ AI-LOG.md                  PA#2 entries kept, then "## PA#3" → "### Hải" / "### Trung" / "### Huy"                  all
-├─ SELF_ASSESSMENT_REPORT.md  PA#3 version, written last                                                                all
-├─ .gitignore                 node_modules/ only — client/dist/ must stay tracked                                      Hải
+├─ README.md                  what the project is, quick start, where each document is                               all
+├─ AGENTS.md                  rules file the assistant reads (PA#5 scores its history)                                Hải
+├─ AI-LOG.md                  one log for the whole project: PA#2, "## PA#3", "## PA#4", "## PA#5", then per member   all
+├─ brief.md                   prompts, one "## <name>" section per member per milestone                               all
+├─ FRONTEND.md                PA#3: team, how to run, demo accounts, routes, decisions, libraries, not done           all (Hải collects)
+├─ BACKEND.md                 PA#4: the nine sections of the rubric (not yet written)                                 Trung leads
+├─ HARNESS.md                 PA#5: gates, rules-file timeline, self-review (not yet written)                         Huy leads
+├─ SELF_ASSESSMENT_REPORT.md  the current milestone's self-assessment                                                 all
+├─ checks/                    PA#5: gates-final.txt, ci-runs.png                                                      Huy
+├─ .github/workflows/         CI (PA#5)                                                                               Hải
+├─ .gitignore                 node_modules/, .env, docs/.instruction/; client/dist/ stays tracked                     Hải
+│
 ├─ docs/
-│  ├─ api/                    the contract; checked as README.md, then files in name order, on a fresh mock
-│  │  ├─ README.md            base path, auth header, error shape, status codes, table of every endpoint                Hải
-│  │  ├─ 01-auth.md                                                                                                    Hải
-│  │  ├─ 02-campaigns.md                                                                                               Hải
-│  │  ├─ 03-interview-setup.md                                                                                         Hải
+│  ├─ api/                    the contract; checked as README.md, then files in name order, on a fresh server/mock    (see below)
+│  │  ├─ README.md  01-auth.md  02-campaigns.md  03-interview-setup.md                                                  Hải
 │  │  ├─ 04-applications.md                                                                                            Trung
-│  │  ├─ 05-schedule.md                                                                                                Huy
-│  │  ├─ 06-assessments-results.md                                                                                     Huy
+│  │  ├─ 05-schedule.md  06-assessments-results.md                                                                     Huy
 │  │  └─ 07-after-confirm.md                                                                                           Huy + Trung
-│  ├─ data-story.md           the demo story: campaign, timeline, accounts, applications                               Hải
-│  ├─ structure.md            this file                                                                                Trung
-│  └─ ui.md                   UI guide                                                                                 Trung
+│  ├─ design/                 what the product looks like and does
+│  │  ├─ data-story.md        the demo story: campaign, timeline, accounts, applications                               Hải
+│  │  ├─ ui.md                UI guide: palette, status pills, layout, accessibility                                   Trung
+│  │  └─ flows/               one file per screen flow: c5-apply.md, c6-my-applications.md, c7-application-review.md   owner of the screen
+│  ├─ team/                   how the team works
+│  │  ├─ decisions.md         shared decisions (Vietnamese), was TEAM-DECISIONS.md                                     Hải
+│  │  └─ architecture.md      this file                                                                                Trung
+│  ├─ plans/                  working plans and handoffs written with the assistant (dated file names)                 author
+│  ├─ evidence/               browser walks and check records: <steps>.md (c5-c7.md)                                   owner of the steps
+│  └─ .instruction/           course material (rubrics, brief PDF, work plan); not committed                           —
 │
-├─ mock/                      Node built-in modules only; `node mock/server.mjs`, PORT or 3001
-│  ├─ server.mjs              http, token → user, roles, MOCK_MODE (normal/slow/error/empty), one log line per request Hải
-│  ├─ lib/
-│  │  ├─ db.mjs  errors.mjs  router.mjs                shared data, error shape, route matching                       Hải
-│  │  ├─ testing.mjs          makeCtx(), call() for route tests without a server                                       Hải
-│  │  └─ testing-http.mjs     startMock() on a free port, client(), assertError() for tests over HTTP                  Trung
-│  ├─ routes/
-│  │  ├─ auth.mjs  campaigns.mjs  interview-setup.mjs                                                                  Hải
-│  │  ├─ applications.mjs                                                                                              Trung
-│  │  └─ schedule.mjs  assessments.mjs                                                                                 Huy
-│  ├─ data/
-│  │  ├─ users.json  campaigns.json  rooms.json  setup.json                                                            Hải
-│  │  ├─ applications.json  cv/sample-cv.pdf                                                                           Trung
-│  │  └─ schedule.json  assessments.json  notifications.json                                                           Huy
-│  └─ tests/                  node --test "mock/tests/**/*.test.mjs"; the folders mirror mock/ and docs/flows/        each
-│     ├─ server.test.mjs      what every route shares: 401/403, unknown path, bad body, modes                          each
-│     ├─ lib/<name>.test.mjs  one per mock/lib file (db.test.mjs)                                                     each
-│     ├─ routes/<name>.test.mjs  one per mock/routes file, handlers called directly (no server)                       owner of the route
-│     ├─ flows/<flow>.test.mjs   one per docs/flows/<flow>.md, the screen's requests over HTTP in every mode         owner of the screen
-│     └─ fixtures/<area>.mjs  request builders shared by the tests of one area                                         owner of the area
+├─ mock/                      PA#3 mock, Node built-in modules only; `node mock/server.mjs`, PORT or 3001
+│  ├─ server.mjs  lib/        http, token → user, roles, MOCK_MODE, shared data, errors, router, test helpers          Hải (testing-http.mjs Trung)
+│  ├─ routes/                 auth, campaigns, interview-setup (Hải); applications (Trung); schedule, assessments (Huy)
+│  ├─ data/                   one JSON file per area, cv/sample-cv.pdf                                                 owner of the area
+│  └─ tests/                  server.test.mjs, lib/, routes/, flows/ (one per docs/design/flows file), fixtures/      owner of the area
 │
-└─ client/                    React + Vite
-   ├─ package.json  package-lock.json   lock file committed, so `npm ci` works                                          Hải
-   ├─ vite.config.js          /api → http://localhost:3001 in BOTH server.proxy and preview.proxy                       Hải
-   ├─ index.html                                                                                                        Hải
-   ├─ dist/                   built after the last change and committed — this is what is graded                       all
-   └─ src/
-      ├─ main.jsx             imports bootstrap CSS, styles/tokens.css, styles/base.css                                Hải
-      ├─ App.jsx              BrowserRouter; merges each feature's route array; `*` → NotFound                         Hải
-      ├─ styles/              tokens.css (palette from docs/ui.md), base.css (from PA#2: 44 px targets, wrapping)      Hải
-      ├─ api/client.js        apiFetch(path, {method, body, signal, responseType}), ApiError                           Hải
-      ├─ auth/                AuthContext.jsx, RequireRole.jsx, roles.js                                                Hải
-      ├─ pages/               NotFound.jsx, Forbidden.jsx, Placeholder.jsx                                              Hải
-      ├─ routes/              isolated routeTable.js helper and tests (not used by the app router)                     —
-      ├─ hooks/               useApi.js, usePageTitle.js, useDebouncedValue.js                                         Hải
-      ├─ lib/                 format.js (application date/time helpers)                                                Hải
-      ├─ utils/               format.js (campaign/schedule date/time helpers)                                          Hải
-      ├─ components/          Layout, PageHeader, Panel, StatCard, StatusBadge, DataState, Field, ConfirmButton, Check Hải
-      ├─ app/                 routes.jsx aggregates feature route arrays                                               Hải
-      └─ features/            one folder per area; each exports its own route array
-         ├─ auth/             LoginPage.jsx                                                                            Hải
-         ├─ campaign/         C1 public campaign, C3 create / preview / publish, C4 interview setup                   Hải
-         ├─ applications/     C5 apply, C6 my applications, C7 review list + drawer                                    Trung
-         ├─ schedule/         C8 draft schedule, C9 confirm                                                            Huy
-         └─ assessments/      C10 interviewer assessments, C11 results + notifications                                Huy
+├─ client/                    React + Vite; dist/ is built after the last change and committed
+│  ├─ package.json  package-lock.json  vite.config.js (/api proxied in server.proxy and preview.proxy)  index.html     Hải
+│  └─ src/
+│     ├─ main.jsx  App.jsx    entry; BrowserRouter; `*` → NotFound                                                      Hải
+│     ├─ api/client.js        the only place that calls fetch                                                          Hải
+│     ├─ app/routes.jsx       aggregates each feature's route array                                                    Hải
+│     ├─ auth/  hooks/  components/  pages/  styles/                                                                   Hải
+│     ├─ lib/format.js        every date/time helper (numeric for C5–C7, long for C1–C4 and C8–C11)                    Hải
+│     └─ features/            one folder per area, each exports its own route array
+│        ├─ auth/  campaign/  (C1–C4)                                                                                  Hải
+│        ├─ applications/     (C5–C7)                                                                                  Trung
+│        └─ schedule/  assessments/  (C8–C11)                                                                          Huy
+│
+└─ server/                    PA#4 Express server
+   ├─ package.json  package-lock.json  .env.example                                                                    Hải
+   ├─ src/
+   │  ├─ app.js  config.js  errors.js  validate.js                                                                     Hải
+   │  ├─ middleware/          auth.js (Hải), upload.js (Trung)
+   │  ├─ routes/              one file per contract file: applications.js (Trung), others by their owner
+   │  ├─ data/                SQL per area: pool.js, campaigns.js, setup.js (Hải); applications.js (Trung); schedule (Huy)
+   │  └─ services/            pure rules and helpers: application-rules, files, list-query, csv, time (Trung); slots (Hải)
+   ├─ db/                     schema.sql, seed.js, seed-data/                                                          Hải
+   └─ test/                   one file per rule or flaw, named by its id (r2-apply.test.js, s5-upload.test.js);
+                              helpers.js, fixtures/                                                                    owner of the rule
 ```
+
+The server base files (Hải's) are listed by the names the applications code expects (`docs/plans/trung-handoff.md` section 6); correct them when the base is merged.
+Uploaded CVs go to the folder named by `UPLOAD_DIR`, outside `server/src/`, and are never committed.
 
 ## Rules for the tree
 
-- **Shared code is Hải's** (`client/src/` outside `features/`, `mock/server.mjs`, `mock/lib/`). Need a change there? Message him; don't edit it.
-- **A feature folder holds everything for that area**: `routes.jsx`, pages, `api.js` (one function per endpoint, built on `apiFetch`), pure helpers, their `*.test.js` (run with `node --test`, no Vitest), and one `<feature>.css` for styles that `docs/ui.md` does not cover.
-- **Routes**: each feature exports an array, and `client/src/app/routes.jsx` aggregates them, so nobody edits the same lines:
-  ```js
-  // client/src/features/applications/routes.jsx
-  export const applicationRoutes = [
-    { path: '/apply/:positionId', roles: ['applicant'], element: <ApplyPage /> },
-  ];
-  ```
+- **Graded files stay at the root** with the names the rubrics use; `docs/api/` stays where `contract-check` reads it.
+- **Shared code is Hải's** (`client/src/` outside `features/`, `mock/server.mjs`, `mock/lib/`, the server base). Need a change there? Message him; don't edit it.
+- **A feature folder holds everything for that area**: `routes.jsx`, pages, `api.js` (one function per endpoint, built on `apiFetch`), pure helpers, their `*.test.js` (run with `node --test`, no Vitest), and one `<feature>.css` for styles that `docs/design/ui.md` does not cover.
+- **Routes**: each feature exports an array, and `client/src/app/routes.jsx` aggregates them, so nobody edits the same lines.
 - **Role homes** (C2): executive `/executive`, applicant `/my/applications`, interviewer `/interviews`.
 - **Mock routes** follow the P6 shape: `export const routes = [{ method, path, roles, handler(ctx) }]`; static paths before `/:id`; every count computed from `ctx.list(...)` so `empty` mode shows 0.
-- **Nothing outside this tree** without telling the group (no new top-level folders, no second `package.json`).
-
-## Integration status
-
-- `brief.md` now contains the PA#3 prompt record; the earlier PA#2 prompts remain in `AI-LOG.md`.
-- `AI-LOG.md` has one `## PA#3` section with entries for Hải, Trung and Huy.
-- `AGENTS.md` records the React, API-contract, mock-mode and verification rules for this milestone.
-- The root `.gitignore` excludes `node_modules/`; `client/dist/` remains trackable for grading.
-- The contract checker is supplied separately and is not included in this repository or hand-in ZIP.
-- `FRONTEND.md` documents setup, demo accounts, routes, decisions and verification. A proposed
-  self-assessment is recorded in `SELF_ASSESSMENT_REPORT.md`; the hand-in archive uses the
-  ascending-ID name `21127300-24127163-24127256_87.zip`, includes `.git` and `client/dist/`, and
-  excludes `node_modules/`.
+- **Server tests** send real HTTP requests, start from a fresh seed, and carry the rule id first in the test name.
+- **New documents**: a plan or handoff goes in `docs/plans/` with a dated name; a record of a check goes in `docs/evidence/`; nothing new at the root unless a rubric asks for it.
+- **Nothing outside this tree** without telling the group (no new top-level folders, no second `package.json` outside `client/` and `server/`).
 
 ## Changes
 
@@ -107,3 +91,4 @@ clubflow/
 - 27/11/2026 — mock tests split by what they test: `lib/`, `routes/`, `flows/` (one per flow doc), `server.test.mjs`; HTTP helpers moved to `mock/lib/testing-http.mjs`; the real `mock/lib` files listed (Trung).
 - 30/11/2026 — merged the three member branches, fixed client integration defects, and recorded final verification limits (Hải).
 - 30/11/2026 — corrected the client tree after integration and removed unreferenced legacy client modules (Hải).
+- 03/12/2026 — moved from `docs/structure.md`; docs regrouped into `design/`, `team/`, `plans/`, `evidence/`; `server/`, `checks/`, `BACKEND.md`, `HARNESS.md` and `README.md` added to the tree; PA#3-only integration notes removed (they are in `FRONTEND.md`); unused `client/src/routes/` removed; `client/src/utils/format.js` merged into `lib/format.js` (Trung, agreed by the team).

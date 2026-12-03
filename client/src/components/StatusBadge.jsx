@@ -1,5 +1,5 @@
 // TEMPORARY stand-in for Hải's client base (decision P7), by Trung. Replace with Hải's file.
-// Labels and tones from docs/ui.md §1 "Status pills". A raw status value is never shown without this.
+// Labels and tones from docs/design/ui.md §1 "Status pills". A raw status value is never shown without this.
 const MAP = {
   campaign: { draft: ['Draft', 'neutral'], open: ['Open', 'success'], closed: ['Applications closed', 'info'] },
   application: { submitted: ['Pending review', 'pending'], shortlisted: ['Shortlisted', 'success'], rejected: ['Rejected', 'danger'] },
