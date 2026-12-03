@@ -1,4 +1,4 @@
-// Pure helpers for the C5 Apply screen (docs/flows/c5-apply.md). No React here, so node:test covers them.
+// Pure helpers for the C5 Apply screen (docs/design/flows/c5-apply.md). No React here, so node:test covers them.
 import { formatDay, formatTimeRange } from '../../lib/format.js';
 
 /** Inputs of the form, in screen order. `positionId` comes from the URL, so its errors go only to the summary. */

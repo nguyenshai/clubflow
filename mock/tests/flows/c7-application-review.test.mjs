@@ -1,6 +1,6 @@
 // C7 Application review over HTTP: the requests the screen sends, with paths built by the client's own
 // reviewQuery.js, against a freshly started mock/server.mjs, so client and mock cannot drift apart.
-// Follows docs/flows/c7-application-review.md. Run: node --test "mock/tests/**/*.test.mjs"
+// Follows docs/design/flows/c7-application-review.md. Run: node --test "mock/tests/**/*.test.mjs"
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startMock, client, assertError, csvLines } from '../../lib/testing-http.mjs';

@@ -1,4 +1,4 @@
-// C5 — apply for one position (docs/flows/c5-apply.md, Figma page "C5 Apply").
+// C5 — apply for one position (docs/design/flows/c5-apply.md, Figma page "C5 Apply").
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router-dom';

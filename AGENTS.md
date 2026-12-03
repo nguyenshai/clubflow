@@ -1,64 +1,26 @@
-# ClubFlow — PA#2 responsive prototype
+# ClubFlow — rules for the assistant
 
-Static HTML and CSS prototype of three ClubFlow screens (CSC13008).
-Main flow: `index.html` (Create Recruitment Campaign) -> `review.html` (Application Review) -> `schedule.html` (Interview Scheduling).
-The screens and the "Fix these" list come from the ClubFlow final project brief; the original screens are in `docs/pa1/` and stay unchanged.
+ClubFlow (CSC13008): recruitment for a student club, steps C1–C11, three roles (Executive, Applicant, Interviewer).
+`client/` is the React front end (PA#3), `mock/` the PA#3 mock, `server/` the Express server (PA#4); all three follow the contract in `docs/api/`.
+The PA#2 static prototype and its rules are on the `PA2` branch.
 
-## Stack
+## Documents
 
-- HTML + Bootstrap 5 (CSS file only) + our own small CSS files. One CSS framework, no second one, no icon library.
-- Bootstrap's CSS is loaded with `<link rel="stylesheet">`. The built file is committed in `css/` so pages open from the folder without a build step.
-- No JavaScript framework (React, Vue, ...). JavaScript is not needed: every page must show all its content with JavaScript turned off, so do not rely on Bootstrap's JavaScript.
-- Content is written into the HTML: realistic ClubFlow placeholder data, no lorem ipsum, with at least one long item (a long Vietnamese name or position title) on each page where it fits.
-
-## Layout and spacing
-
-- Mobile first: base styles are for 360 px; add wider layouts with Bootstrap's `md` (768 px) and `xl` (1200 px, applies at 1280 px) breakpoints.
-- Spacing scale: Bootstrap's own (`p-1` to `p-5`, `m-*`, `gap-*`). Avoid values outside it in our own CSS.
-- The layout should change with width (one column at 360, more at 1280), not stretch the phone layout.
-- Our own CSS is in `css/base.css` (shared) and `css/review.css`, `css/schedule.css` (per page).
-
-## Always
-
-- Landmarks `<header>`, `<nav>`, `<main>`, `<footer>`; one `<h1>` per page and no skipped heading level.
-- Going to another page is an `<a href>`, or the submit button of a form with `action`. An action is a `<button>`.
-- Every input has a visible `<label>`; every image has `alt`.
-- Relative links to files: `index.html`, `review.html`, `schedule.html`.
-- `<meta name="viewport" content="width=device-width, initial-scale=1">` on every page.
-- Body text at least 16 px; text and buttons at least 4.5:1 contrast; buttons and stand-alone links at least 44 px tall at 360 px (Bootstrap's `.btn` is 38 px and `.nav-link` 40 px, so set `min-height: 44px` in `css/base.css`).
-- Wide tables scroll inside their own wrapper (`table-responsive`) at 360 px; long names wrap instead of widening the page; images have `max-width: 100%`.
-- Navbar: `navbar-expand` (always open), not `navbar-expand-lg` with a toggler.
-- Each page has one clearly most important thing.
-- Fix list from the brief, on all three pages: one timeline (applications open 15/09/2026, close 30/10/2026, interviews 07/11/2026); Screen 2 titled "Application Review"; details and list both readable at every width; Screen 3 counts add up (8 rows = 4 Proposed + 2 Conflict + 2 Unassigned), and the two Conflict rows really overlap; no person is both applicant and interviewer; no "verified" wording; no template footer text.
-
-## Never
-
-- Never use fixed pixel widths on containers.
-- Never hide a layout problem with `overflow-x: hidden` on `html`, `body` or a wrapper.
-- Never use `!important` in our own CSS.
-- Never move between pages with `href="#"`, `/page.html` or `onclick`.
-- Never add a framework or library besides Bootstrap's CSS.
-- Never edit the files in `docs/pa1/`.
-
-## Done means
-
-Checked at 360, 768 and 1280 px with JavaScript turned off:
-- `document.documentElement.scrollWidth > document.documentElement.clientWidth` prints `false`, and `document.documentElement.clientWidth` prints the width that was set.
-- The W3C checker (validator.w3.org/nu, File upload) reports 0 errors on every page.
-- DevTools Accessibility pane shows the landmarks, one heading outline and a name for every control.
-
-When you change a file, say which of these checks to run.
+- Root, names fixed by the rubrics: `AGENTS.md`, `AI-LOG.md`, `brief.md`, `FRONTEND.md`, `BACKEND.md`, `HARNESS.md`, `SELF_ASSESSMENT_REPORT.md`, `checks/`. Do not rename or move them.
+- `docs/api/` the contract; `docs/design/` data story, UI guide, screen flows; `docs/team/` decisions and repository structure (`architecture.md`); `docs/plans/` plans and handoffs (dated names); `docs/evidence/` records of checks.
+- A new plan goes in `docs/plans/`, never in `docs/superpowers/`. Do not add a document at the root unless a rubric asks for it.
+- `docs/.instruction/` is course material and is not committed. In `AI-LOG.md` and `brief.md`, never change an entry of an earlier milestone.
 
 # ClubFlow — PA#3 React front end
 
 React app in `client/` (CSC13008). The whole main flow, steps C1–C11, for the three roles (Executive, Applicant, Interviewer).
 The thing to follow is the contract in `docs/api/`; the mock in `mock/` answers exactly as the contract says; the PA#4 Express server will replace the mock without the front end changing.
-The flow and the "Fix these" list come from the ClubFlow final project brief and the PA#3 rubric. The PA#2 static pages (`index.html`, `review.html`, `schedule.html`, `css/`, `docs/pa1/`) stay as they are: do not edit them.
+The flow and the "Fix these" list come from the ClubFlow final project brief and the PA#3 rubric.
 
 ## Stack
 
 - React 18 with Vite, in `client/`. React Router (`BrowserRouter`). Bootstrap 5, imported from npm into the build. No other JavaScript framework (no Next.js, no Remix).
-- The C5 application form uses `react-hook-form`, as agreed in `TEAM-DECISIONS.md` section 6; the C3 and C4 forms use React state. A new form library or other dependency needs a team decision first: ask, do not add it.
+- The C5 application form uses `react-hook-form`, as agreed in `docs/team/decisions.md` section 6; the C3 and C4 forms use React state. A new form library or other dependency needs a team decision first: ask, do not add it.
 - Node's built-in modules only in `mock/` (no `npm install` there).
 - Where things go: `client/src/api/client.js` (the only place that calls `fetch`); route registration in `client/src/app/routes.jsx`; auth context and role guard in `auth/`; shared UI in `components/`; feature screens in `features/<name>/` with their `routes.jsx`; shared hooks in `hooks/` (`useApi`, `useDebouncedValue`, `usePageTitle`).
 - Each member keeps their screens in their own `features/<name>/` folder and registers routes in its `routes.jsx`. Do not edit another member's folder.
@@ -96,7 +58,7 @@ The flow and the "Fix these" list come from the ClubFlow final project brief and
 
 - Mock: `node mock/server.mjs` (`PORT`, `MOCK_MODE` = `normal` | `slow` | `error` | `empty`).
 - Front end, in `client/`: `npm ci`, `npm run dev`, `npm run build`, `npx vite preview`.
-- Contract check, on a freshly started mock: the supplied checker is external and is not tracked or packaged in this repository. In the current workspace, run `node "..\docs\contract-check (1).mjs" --base http://localhost:3001 --repo .`. If that separately supplied file is unavailable, ask for it rather than assuming `tools/contract-check.mjs` exists.
+- Contract check, on a freshly started mock or seeded server: `node <checker> --base http://localhost:3001 --repo .` (add `--only <file>.md` for one file). The checker `contract-check.mjs` is supplied with the assignment and is not in the repository (its README is in `docs/.instruction/pa4/`): ask for its path, do not assume one.
 
 ## Done means
 
@@ -108,3 +70,32 @@ When you change something, say which of these checks to run:
 - 360, 768 and 1280 px: no horizontal scroll (`document.documentElement.scrollWidth > document.documentElement.clientWidth` prints `false`), nothing cut off.
 - `contract-check` has no FAIL on a freshly started mock, and `git diff -- docs/api mock` shows only what was asked.
 - `npm run build` passes, and the build opens through `npx vite preview` with the mock running.
+
+# ClubFlow — PA#4 Express server
+
+Express server in `server/`, with its own `package.json` and committed `package-lock.json`. It implements the contract in `docs/api/`, so the PA#3 front end runs on it instead of the mock. The rules R1–R8 and flaws S1–S5 come from the PA#4 rubric; who owns which is in `docs/team/architecture.md`.
+
+## Always
+
+- Contract first: when the server needs something different, change `docs/api/` in its own commit, with a line under `## Changes`; then the test; then the code.
+- Test first: one test per rule or flaw, named with its id first (`R3 second application for the same position returns 409`), sending real HTTP requests on a fresh seed. Commit it red, then commit the code.
+- After every change by the assistant, read `git diff -- docs/api server/test`. A change there that was not asked for is rejected.
+- The database is reached only through `DATABASE_URL`; request data goes into queries only as parameters; sort and filter fields are checked against a list.
+- The role comes from the JWT, never from the body. Errors use the one shape of `docs/api/README.md`, with no stack trace.
+- Every variable is listed in `server/.env.example` with a placeholder. Uploaded CVs go under `UPLOAD_DIR`, outside `server/src/`, with a name the server makes up.
+
+## Never
+
+- Never commit `.env`, a secret, an uploaded file or real student data; never write a fallback for `JWT_SECRET`.
+- Never edit, skip or loosen a test, or change the seed or the contract, to make something pass: stop and say so.
+- Never add a package without a team decision.
+
+## Commands
+
+In `server/`: `npm ci --ignore-scripts`, `npm run seed`, `npm start`, `npm test` (offline, on an empty database).
+
+## Done means
+
+- `npm test` passes on an empty database; `npm run seed` twice gives the same state.
+- `contract-check` has no FAIL on a freshly seeded server.
+- The C1–C11 steps the change touches work in the browser on the real server with the demo accounts; record them in `docs/evidence/`.

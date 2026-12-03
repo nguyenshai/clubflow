@@ -3,7 +3,7 @@ import DataState from '../../components/DataState.jsx';
 import Field from '../../components/Field.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { usePageTitle } from '../../hooks/usePageTitle.js';
-import { formatDate, formatDateTime, formatTime } from '../../utils/format.js';
+import { formatLongDate, formatDateTime, formatZonedTime } from '../../lib/format.js';
 import { getApplicationCv, getAssessment, submitAssessment } from './api.js';
 import { validateAssessment } from './assessmentValidation.js';
 
@@ -117,9 +117,9 @@ export default function MyInterviewsPage() {
                         </td>
                         <td>{row.position.title}</td>
                         <td>
-                          <div>{formatDate(row.start)}</div>
+                          <div>{formatLongDate(row.start)}</div>
                           <div className="small text-body-secondary">
-                            {formatTime(row.start)}–{formatTime(row.end)}
+                            {formatZonedTime(row.start)}–{formatZonedTime(row.end)}
                           </div>
                         </td>
                         <td>{row.room?.name ?? '—'}</td>
@@ -158,7 +158,7 @@ export default function MyInterviewsPage() {
                           Assessment — {selected.applicant.name}
                         </h2>
                         <div className="small text-body-secondary">
-                          {selected.applicationId} · {selected.position.title} · {formatTime(selected.start)}–{formatTime(selected.end)}
+                          {selected.applicationId} · {selected.position.title} · {formatZonedTime(selected.start)}–{formatZonedTime(selected.end)}
                         </div>
                       </div>
                       <button

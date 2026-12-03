@@ -1,4 +1,4 @@
-// C6 — My applications: one card per application of the signed-in applicant (docs/flows/c6-my-applications.md).
+// C6 — My applications: one card per application of the signed-in applicant (docs/design/flows/c6-my-applications.md).
 import { Link } from 'react-router-dom';
 import useApi from '../../hooks/useApi.js';
 import usePageTitle from '../../hooks/usePageTitle.js';

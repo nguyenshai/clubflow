@@ -1,3 +1,112 @@
+# PA#4 — Trung (applications: C5, C6, C7 on the Express server)
+
+The PA#3 brief is below, unchanged, and stays in the history of this file. This section is what Trung gave the assistant for PA#4, for his part of the work plan only. Hải's and Huy's parts of the server are in their own sections.
+
+## How to read this section
+
+- **Tool:** Claude Code, in the team repository on Trung's machine: Claude Opus 5.5 for the 2026-11-30 session and Claude Sonnet 5.5 from 2026-12-01.
+- **Materials the assistant was pointed at:** `docs/.instruction/pa4/` (the PA#4 rubric, which is the PA#4 brief, the ClubFlow final project brief, `contract-check.mjs` and its README), the contract in `docs/api/`, the PA#3 mock in `mock/` (the reference behaviour), `docs/data-story.md`, `AGENTS.md`, and from 2026-12-01 `docs/.instruction/PA4-PA6-work-plan.docx` (the team's work plan, in Vietnamese).
+- **Prompts are copied exactly as typed**, in the order given, with answers to the assistant's questions under the prompt they belong to. The order is the order of the work; two sessions used two models.
+- **Only prompts that decided something in my part are listed.** Prompts about Docker, hosting, the commit hook, the rubric audit and the work of Hải and Huy are left out of this section.
+- **My part (work plan):** the applications API (C5–C7), CV storage and reading and the upload checks, R2, R3, R4, S5, and application and CV ownership in S4. Others' parts (server skeleton, schema, seed, sign-in, campaigns, S1 to S3 on their own files, the schedule, assessments, R5 to R8) are not asked for here.
+
+## Prompts, in order
+
+### 1. Plan (2026-11-30)
+
+```text
+your plan implementing server for PA4
+```
+
+### 2. Decisions on the plan's three questions (2026-11-30)
+
+```text
+1. a
+2. try commit, hook will allow when it see that the commit valid
+3. use docker container to setup postgreSQL
+```
+
+(1 = the assistant builds the whole server on `trung`; 2 = commit each red test and each implementation as it is finished; 3 = PostgreSQL 17 in a Docker container. Answer 1 is replaced by prompt 6.)
+
+### 3. Build the server (2026-11-30)
+
+```text
+continue your work with the server
+```
+
+(The applications part of what this produced is the commits from `345e7d3` to `5c72a5e` on `trung-work`.)
+
+### 4. Fix before going on (2026-12-01)
+
+In answer to the assistant's questions during planning, Trung picked "Fix first" for two findings. One is in my part: page size and offset were put into the SQL text of the applications list.
+
+### 5. Fix the three bugs (2026-12-01)
+
+```text
+ok
+```
+
+(Accepts the assistant's offer to fix three bugs it had reproduced, with a failing test first for each. The CV file-name bug is in my part.)
+
+### 6. Follow the work plan, not the whole server (2026-12-01)
+
+```text
+can you make a separate folder (archive this current work folder somewhere along with the branch, if the branch not possible use different branch instead) and clone the current main branch and merge work from my brnach to the new clone one?
+```
+
+```text
+i want to ignore the old branch, start this clone as fresh new work branch from main
+```
+
+```text
+my work should follow the @docs/.instruction/PA4-PA6-work-plan.docx not the full work of my work
+```
+
+(Choices in the question dialogs: documents review "Skip"; "Main plus my work"; then "Only my part (Recommended)". This replaced answer 1 of prompt 2: the assistant builds my part only.)
+
+### 7. Handoff and scope check (2026-12-01)
+
+```text
+make a handoff document of @docs\ of our work
+```
+
+```text
+what does this new branch cover, does it cover all the work marked as mine task in @docs/.instruction/PA4-PA6-work-plan.docx
+```
+
+## The constraints for my part
+
+These come from the plan the assistant proposed and I approved on 2026-11-30, cut down to what concerns the applications work.
+
+### What to build
+
+The applications endpoints of `docs/api/04-applications.md`, so the PA#3 front end runs on the server instead of the mock: `POST /api/applications`, `GET /api/applications` (review list: search, filter, sort, page), `GET /api/applications/:id`, `GET /api/applications/:id/cv`, `GET /api/applications/export`, `PUT /api/applications/:id/note`, `POST /api/applications/:id/decision`, `GET /api/me/applications` and `GET /api/me/applications/:id`. The contract is the authority: when the server needs something different, change the contract first, in its own commit, with a line under `## Changes`; never change the contract to fit the code silently.
+
+### Rules and flaws in my part, enforced by the server and proved by tests
+
+- **R2** an application is checked before it is stored: a PDF of at most 5 MB, a statement of at most 300 words, availability only from the club's slots, the campaign open, one message per field.
+- **R3** one application per position: a second one answers 409 with the existing id.
+- **R4** a decision changes one application only; the note stays on its application.
+- **S4** (applications) an applicant sees only their own applications and CV; another student's application answers 404; the screening note never reaches an applicant or an interviewer; the Executive reads the review list.
+- **S5** uploads: at most 5 MB; the file must start with `%PDF-`; stored under a name the server makes up in `UPLOAD_DIR`; served only as `application/pdf`; a refused file does not stay stored; a Vietnamese file name is kept for display.
+
+### Order of work
+
+1. The test first, red, committed. Then the code, committed. One pair per rule or flaw, named with its id first (`R3 second application for the same position returns 409`).
+2. Never change a test, the contract or the seed to make something pass: stop and say so. After every change, read `git diff -- server/test docs/api`.
+3. Contract changes go in before the code that needs them, in their own commit.
+4. `docs/api/04-applications.md` works on its own on a fresh seed.
+5. No new package without a team decision. No `.env`, secret, real CV or real student data in the repository or in a prompt.
+
+### How done is checked
+
+- On the team's base (Hải's server): `npm ci --ignore-scripts` in `server/`, `.env` from `.env.example`, `npm test` on an empty database, `npm run seed && npm start`.
+- `node tools/contract-check.mjs --base http://localhost:3001 --only 04-applications.md` on a freshly seeded server: no FAIL.
+- C5, C6 and C7 walked in a browser on the real server with the demo accounts; the record is `docs/evidence/c5-c7.md`.
+- On `trung-work` alone none of this can run yet, because the base is not on the branch.
+
+---
+
 # PA#3 — Trung (C5, C6, C7: applications)
 
 ## How to read this section
