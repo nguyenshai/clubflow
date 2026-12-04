@@ -213,6 +213,21 @@ test('campaign current returns the most recently opened closed campaign when non
   assert.equal(body.campaign.status, 'closed');
 });
 
+test('campaign current returns not found when no campaign is published', async () => {
+  const statuses = new Map([...campaigns].map(([id, campaign]) => [id, campaign.status]));
+  for (const campaign of campaigns.values()) campaign.status = 'draft';
+
+  try {
+    const response = await getCampaign('/current');
+    const body = await response.json();
+
+    assert.equal(response.status, 404);
+    assert.equal(body.error.code, 'NOT_FOUND');
+  } finally {
+    for (const [id, status] of statuses) campaigns.get(id).status = status;
+  }
+});
+
 test('R1 publishes a complete campaign', async () => {
   const response = await publish('c-r1-valid');
   const body = await response.json();
@@ -258,18 +273,24 @@ test('campaign by id is public when published and only the Executive can read dr
     jwtSecret,
     { subject: 'u-studenta', expiresIn: '1h' },
   );
-  const [publicCampaign, executiveDraft, hiddenDraft] = await Promise.all([
+  const [publicCampaign, closedCampaign, executiveDraft, hiddenDraft, missing] = await Promise.all([
     getCampaign('/c-r1-valid'),
+    getCampaign('/c-r1-closed-latest'),
     getCampaign('/c-r1-missing-fields', executiveToken),
     getCampaign('/c-r1-missing-fields', applicantToken),
+    getCampaign('/c-r1-unknown'),
   ]);
 
   assert.equal(publicCampaign.status, 200);
   assert.equal((await publicCampaign.json()).campaign.id, 'c-r1-valid');
+  assert.equal(closedCampaign.status, 200);
+  assert.equal((await closedCampaign.json()).campaign.status, 'closed');
   assert.equal(executiveDraft.status, 200);
   assert.equal((await executiveDraft.json()).campaign.status, 'draft');
   assert.equal(hiddenDraft.status, 404);
   assert.equal((await hiddenDraft.json()).error.code, 'NOT_FOUND');
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error.code, 'NOT_FOUND');
 });
 
 test('campaign list is Executive-only and contains summary fields', async () => {

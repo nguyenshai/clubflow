@@ -531,3 +531,11 @@ Kept: the documented visibility rules for current campaigns, campaign details an
 Changed: added HTTP tests for current-campaign selection, campaign visibility by status/role, and the Executive-only summary list.
 Rejected: changes to `docs/api/` or `mock/`, and work on campaign writes or interview setup in this task.
 By hand: before adding the routes, `node --test test/r1-publish-campaign.test.js` had four failures: the new read requests received 404 because those endpoints did not exist; the existing eight R1 cases still passed.
+
+#### 2026-12-04 — Campaign read API implementation
+Tool: Copilot SDK in VS Code.
+Asked for: continue with the planned campaign read endpoints after the test-first commit.
+Kept: the contract's open-then-latest-closed current campaign rule, public visibility for published campaigns, Executive-only draft visibility, and Executive-only campaign listing.
+Changed: added the three GET routes, shared campaign loading/response mapping, and optional authentication for public campaign details; extended the HTTP tests for empty/current fallback behavior, draft visibility, published detail access, list shape and role checks; recorded the assignment in the brief using its existing Task/Prompt structure and a paraphrased task description.
+Rejected: changes to `docs/api/` or `mock/`, and campaign write or interview-setup endpoints in this task.
+By hand: `node --test test/r1-publish-campaign.test.js` passed 13/13; `npm test` passed 27/27. `git diff -- docs/api mock` remained empty.

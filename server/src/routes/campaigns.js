@@ -48,6 +48,33 @@ function campaignView(campaign, departments, positions, status = campaign.status
   };
 }
 
+async function fetchCampaign(pool, id) {
+  const campaignResult = await pool.query(
+    `SELECT id, name, club, description, instructions, status, opens_at, closes_at
+     FROM campaigns WHERE id = $1`,
+    [id],
+  );
+  const campaign = campaignResult.rows[0];
+  if (!campaign) return null;
+
+  const [departmentResult, positionResult] = await Promise.all([
+    pool.query(
+      'SELECT id, campaign_id, name FROM departments WHERE campaign_id = $1 ORDER BY id',
+      [campaign.id],
+    ),
+    pool.query(
+      `SELECT id, campaign_id, department_id, title, quota, description, requirements
+       FROM positions WHERE campaign_id = $1 ORDER BY department_id, id`,
+      [campaign.id],
+    ),
+  ]);
+  const departments = departmentResult.rows.map((department) => ({
+    ...department,
+    positions: positionResult.rows.filter((position) => position.department_id === department.id),
+  }));
+  return { campaign, departments, positions: positionResult.rows };
+}
+
 function validateForPublish(campaign, departments, positions) {
   const fields = Object.create(null);
 
@@ -122,6 +149,13 @@ function sendAlreadyOpen(res, campaign) {
   );
 }
 
+function allowOptionalAuthentication(authenticate) {
+  return (req, res, next) => {
+    if (req.get('authorization') === undefined) return next();
+    return authenticate(req, res, next);
+  };
+}
+
 export function createCampaignRouter({ pool, jwtSecret }) {
   if (!pool || typeof pool.query !== 'function') {
     throw new Error('A database pool is required.');
@@ -130,34 +164,64 @@ export function createCampaignRouter({ pool, jwtSecret }) {
   const router = express.Router();
   const authenticate = createAuthenticate({ jwtSecret });
 
-  router.post('/:id/publish', authenticate, requireRole('executive'), async (req, res) => {
-    const campaignResult = await pool.query(
-      `SELECT id, name, club, description, instructions, status, opens_at, closes_at
-       FROM campaigns WHERE id = $1`,
-      [req.params.id],
+  router.get('/current', async (req, res) => {
+    let result = await pool.query(
+      "SELECT id FROM campaigns WHERE status = 'open' ORDER BY opened_at DESC LIMIT 1",
     );
-    const campaign = campaignResult.rows[0];
+    let selected = result.rows[0];
+    if (!selected) {
+      result = await pool.query(
+        "SELECT id FROM campaigns WHERE status = 'closed' ORDER BY opened_at DESC LIMIT 1",
+      );
+      selected = result.rows[0];
+    }
+    if (!selected) return sendError(res, 404, 'NOT_FOUND', 'Campaign not found.');
+
+    const data = await fetchCampaign(pool, selected.id);
+    if (!data) return sendError(res, 404, 'NOT_FOUND', 'Campaign not found.');
+    return res.status(200).json({
+      campaign: campaignView(data.campaign, data.departments, data.positions),
+    });
+  });
+
+  router.get('/', authenticate, requireRole('executive'), async (req, res) => {
+    const result = await pool.query(
+      `SELECT id, name, status, opens_at, closes_at FROM campaigns
+       ORDER BY created_at DESC, id`,
+    );
+    return res.status(200).json({
+      items: result.rows.map((campaign) => ({
+        id: campaign.id,
+        name: campaign.name,
+        status: campaign.status,
+        opensAt: toIsoString(campaign.opens_at),
+        closesAt: toIsoString(campaign.closes_at),
+      })),
+    });
+  });
+
+  router.get('/:id', allowOptionalAuthentication(authenticate), async (req, res) => {
+    const data = await fetchCampaign(pool, req.params.id);
+    if (!data || (
+      data.campaign.status === 'draft' &&
+      req.user?.role !== 'executive'
+    )) {
+      return sendError(res, 404, 'NOT_FOUND', 'Campaign not found.');
+    }
+    return res.status(200).json({
+      campaign: campaignView(data.campaign, data.departments, data.positions),
+    });
+  });
+
+  router.post('/:id/publish', authenticate, requireRole('executive'), async (req, res) => {
+    const data = await fetchCampaign(pool, req.params.id);
+    const campaign = data?.campaign;
     if (!campaign) return sendError(res, 404, 'NOT_FOUND', 'Campaign not found.');
     if (campaign.status !== 'draft') {
       return sendError(res, 409, 'CAMPAIGN_NOT_DRAFT', 'Only a draft campaign can be published.');
     }
 
-    const [departmentResult, positionResult] = await Promise.all([
-      pool.query(
-        'SELECT id, campaign_id, name FROM departments WHERE campaign_id = $1 ORDER BY id',
-        [campaign.id],
-      ),
-      pool.query(
-        `SELECT id, campaign_id, department_id, title, quota, description, requirements
-         FROM positions WHERE campaign_id = $1 ORDER BY department_id, id`,
-        [campaign.id],
-      ),
-    ]);
-    const departments = departmentResult.rows.map((department) => ({
-      ...department,
-      positions: positionResult.rows.filter((position) => position.department_id === department.id),
-    }));
-    const positions = positionResult.rows;
+    const { departments, positions } = data;
     const fields = validateForPublish(campaign, departments, positions);
     if (Object.keys(fields).length) {
       return sendError(res, 400, 'VALIDATION', validationMessage, fields);

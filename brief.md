@@ -657,8 +657,34 @@ After the Docker Engine became available, the checks were rerun on a fresh Postg
 - The production entry point started from the relocated schema, authenticated the seeded Executive, and returned the same user from `/api/auth/me`.
 - Startup without `JWT_SECRET` failed with the expected explicit error. The temporary database container was stopped and removed after verification.
 
-## R1 — campaign publication tests (2026-12-04)
+## PA#4 — task-by-task prompt record
 
-Added HTTP tests for valid publication and for missing required fields, an invalid opening/closing date order, and a position with an invalid quota. The tests verify rejected campaigns remain drafts. All four fail before implementation because campaign routes are not present yet; the missing route currently returns 404 instead of the expected result. The contract is unchanged.
+### Task 2: Campaign publication and R1 validation
 
-R1 implementation is now complete. The Executive-only publish endpoint validates campaign and nested department/position fields, requires at least one position and a valid date order, keeps invalid drafts unchanged, and refuses an already-open or non-draft campaign. Successful responses use the documented campaign shape and `+07:00` date-time format. The endpoint and its edge cases are covered by eight HTTP tests.
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Implement R1 campaign publishing test-first, following the API contract and preserving the draft when validation fails.
+
+**Prompt text:**
+
+```text
+Implement the R1 campaign-publishing task on the assigned branch. First add HTTP tests for successful publication and the contract's validation failures, including the requirement that a refused campaign stays a draft. Then implement the Executive-only endpoint and recheck its behavior without changing the API contract or mock.
+```
+
+The initial four tests failed because the campaign route did not exist. The completed endpoint validates campaign and nested department/position fields, requires at least one position and a valid date order, keeps invalid drafts unchanged, and refuses an already-open or non-draft campaign. Successful responses use the documented campaign shape and `+07:00` date-time format. Eight R1 HTTP cases pass.
+
+### Task 3: Campaign read APIs (C1/C3)
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Implement the campaign read endpoints required by the visitor and Executive flows, using the existing API contract.
+
+**Prompt text:**
+
+```text
+Continue with the next PA4 task on the assigned branch. Implement the documented campaign read endpoints for the visitor and Executive flows. Follow the campaign visibility rules, add HTTP tests for the expected states and roles, and recheck the work before moving on to campaign writes or interview setup.
+```
+
+The task is complete: the current campaign, campaign-by-id and Executive campaign-list endpoints are implemented, with five focused HTTP cases. No contract or mock changes were needed. Campaign creation, editing, closing and interview-setup endpoints remain in the PA4 scope.
