@@ -18,7 +18,7 @@ function isValidDate(value) {
     : typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Date.parse(value));
 }
 
-function toIsoString(value) {
+export function toIsoString(value) {
   if (!(value instanceof Date)) return value;
   return new Date(value.getTime() + 7 * 60 * 60 * 1000)
     .toISOString()

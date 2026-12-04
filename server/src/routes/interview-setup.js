@@ -56,7 +56,7 @@ function slotsFromSetup(setup) {
   return slots;
 }
 
-async function findCurrentCampaign(pool, forUpdate = false) {
+export async function findCurrentCampaign(pool, forUpdate = false) {
   let result = await pool.query(
     `SELECT id, closes_at FROM campaigns
      WHERE status = 'open' ORDER BY opened_at DESC LIMIT 1${forUpdate ? ' FOR UPDATE' : ''}`,

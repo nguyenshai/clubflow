@@ -38,3 +38,16 @@ export function readConfig(source = process.env) {
     appToday,
   });
 }
+
+// The environment's configuration for modules that import it directly (the CV store, the
+// applications tests). Read on first use, so importing this file alone needs no environment.
+let current;
+export const config = new Proxy(
+  {},
+  {
+    get(target, key) {
+      current ??= readConfig();
+      return current[key];
+    },
+  },
+);
