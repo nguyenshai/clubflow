@@ -181,6 +181,12 @@ function createTestPool() {
       state.positions.set(id, position);
       return { rows: [position], rowCount: 1 };
     }
+    if (text.startsWith("UPDATE campaigns SET status = 'closed'")) {
+      const campaign = state.campaigns.get(values[0]);
+      if (!campaign || campaign.status !== 'open') return { rows: [], rowCount: 0 };
+      campaign.status = 'closed';
+      return { rows: [campaign], rowCount: 1 };
+    }
     if (text.startsWith('UPDATE campaigns')) {
       const [name, club, description, instructions, opensAt, closesAt, id] = values;
       const campaign = state.campaigns.get(id);
@@ -532,4 +538,48 @@ test('campaign PUT returns not found for missing campaigns', async () => {
 
   assert.equal(response.status, 404);
   assert.equal((await response.json()).error.code, 'NOT_FOUND');
+});
+
+test('campaign close closes an open campaign and returns its updated representation', async () => {
+  const response = await request('POST', '/c-open/close');
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.campaign.id, 'c-open');
+  assert.equal(body.campaign.status, 'closed');
+  assert.equal(pool.state.campaigns.get('c-open').status, 'closed');
+});
+
+test('campaign close refuses drafts and already-closed campaigns', async () => {
+  for (const id of ['c-draft', 'c-closed']) {
+    const response = await request('POST', `/${id}/close`);
+    const body = await response.json();
+
+    assert.equal(response.status, 409);
+    assert.equal(body.error.code, 'CAMPAIGN_NOT_OPEN');
+  }
+});
+
+test('campaign close returns not found for a missing campaign', async () => {
+  const response = await request('POST', '/c-missing/close');
+
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).error.code, 'NOT_FOUND');
+});
+
+test('campaign close is Executive-only', async () => {
+  const applicantToken = jwt.sign(
+    { name: 'Student A', role: 'applicant' },
+    jwtSecret,
+    { subject: 'u-studenta', expiresIn: '1h' },
+  );
+  const [unauthenticated, forbidden] = await Promise.all([
+    request('POST', '/c-open/close', undefined, null),
+    request('POST', '/c-open/close', undefined, applicantToken),
+  ]);
+
+  assert.equal(unauthenticated.status, 401);
+  assert.equal((await unauthenticated.json()).error.code, 'UNAUTHENTICATED');
+  assert.equal(forbidden.status, 403);
+  assert.equal((await forbidden.json()).error.code, 'FORBIDDEN');
 });
