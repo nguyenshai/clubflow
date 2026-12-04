@@ -772,3 +772,59 @@ Continue Hải's PA4 backend work with the interview setup API: implement the do
 - `node --test test/interview-setup.test.js`: 11/11 passed; `npm test`: 55/55 passed.
 - On a throwaway PostgreSQL 17 database, migration, seed and live HTTP checks passed for room/interviewer/setup reads, applicant slots, setup save/slot replacement and campaign close. The temporary container was removed afterward.
 - `git diff --check` passed; `docs/api/` and `mock/` remain unchanged.
+
+## PA#5 — task-by-task prompt record
+
+### Task 1: Formatter, linter and CI gates
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Continue Hải's PA#5 harness work by adding formatter and linter gates, then run the same checks in CI and verify each task before moving on.
+
+**Prompt text:**
+
+```text
+Continue.
+```
+
+(This continuation referred to Hải's PA#5 gate work: first the local formatter/linter, then the GitHub Actions workflow. It was not a request to repeat the PA#3 setup or take over Trung's `BACKEND.md`.)
+
+#### Completed work
+
+- Added pinned ESLint and Prettier tooling to the existing `client/` package. The linter checks all client source; the formatter checks the shared client foundation and Hải-owned feature folders, respecting the team's screen ownership.
+- Added `.github/workflows/ci.yml` for pushes, pull requests and manual runs. It installs the client and server dependencies, starts a disposable PostgreSQL 17 service, applies migrations and seeds twice, runs the client, mock and server tests, and builds the client.
+- Documented the commands and two incident-derived rules in `AGENTS.md`; they distinguish an omitted child collection from an explicit empty one and require SQL test doubles to handle `DELETE` separately from `SELECT`.
+
+#### Verification
+
+- Clean `npm ci` installs passed for both `client/` and `server/`.
+- Formatter and linter passed; client tests passed 58/58, mock tests 114/114 and server tests 55/55.
+- The client production build passed into an ignored temporary directory so the tracked `client/dist/` bundle was not overwritten. The workflow YAML passed Prettier parsing/formatting.
+- GitHub Actions has not run yet because this branch has not been pushed; no remote green or red run is claimed.
+
+### Task 2: PA#5 rules grounded in prior incidents
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Continue Hải's PA#5 work by turning concrete PA#3 and PA#4 incidents into actionable rules and recording the completed work without rewriting earlier milestone history.
+
+**Prompt text:**
+
+```text
+Continue.
+```
+
+(The continuation followed the checked CI step and referred to the remaining rule-and-evidence task, not to an unrelated new feature.)
+
+#### Completed work
+
+- Added a rule to validate omitted versus explicitly empty child collections before a replacement can delete stored data, grounded in the PA#3 campaign update fix (`27e6eca`).
+- Added a rule requiring SQL test doubles to dispatch by operation and assert stored state, grounded in the PA#4 campaign-write test fix (`148c0d1`).
+- Added PA#5 records to `brief.md` and `AI-LOG.md` without editing earlier PA3 or PA4 entries. `HARNESS.md` remains Huy's assignment.
+
+#### Verification
+
+- Checked the two incident references against the repository history.
+- `git diff --check` passed; the earlier milestone entries remain unchanged.

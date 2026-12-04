@@ -579,3 +579,23 @@ Kept: the earlier PA3 prompt history and all existing task facts.
 Changed: organized the PA4 foundation, R1 publication and campaign-read work under numbered task headings with a paraphrased prompt, tool and goal; retained completion and verification details.
 Rejected: rewriting earlier PA3 entries or inventing PA5 task prompts; no standalone PA5 task section exists in the current brief or AI-LOG.
 By hand: checked that the diff is confined to the newly written PA4 brief section and does not change `docs/api/` or `mock/`.
+
+## PA#5
+
+### Hải
+
+#### 2026-12-04 — formatter, linter and CI gates
+Tool: Copilot SDK in VS Code.
+Asked for: continue Hải's assigned PA#5 work one step at a time, rechecking each task before proceeding.
+Kept: the client, mock and server test commands; the existing member ownership boundaries; the earlier PA3 and PA4 records.
+Changed: added pinned ESLint/Prettier dependencies to `client/`, a fail-capable linter and formatter check, and a GitHub Actions workflow for the same gates, all three test suites and the client build. The workflow uses a disposable PostgreSQL 17 service for migration and two seed runs. Added commands to `AGENTS.md`.
+Rejected: no change to `docs/api/` or `mock/`; no invented historical or remote CI runs; `HARNESS.md` remains Huy's assignment.
+By hand: clean client and server installs passed; formatting and lint passed; an intentional unused-variable probe made ESLint fail as expected. Client tests passed 58/58, mock tests 114/114 and server tests 55/55. The client build passed in a temporary output directory to avoid touching the tracked bundle. `npm audit` reported advisories in the existing React Router and Vite dependency lines; no breaking upgrades were included. GitHub Actions has not run because this branch is not pushed yet.
+
+#### 2026-12-04 — PA#5 rules from PA3 and PA4 incidents
+Tool: Copilot SDK in VS Code.
+Asked for: use real earlier incidents to make the assistant rules more specific while preserving all previous milestone entries.
+Kept: the existing PA3 and PA4 entries in `brief.md` and `AI-LOG.md`.
+Changed: added a replacement-update rule from the PA3 missing-`departments` incident (`27e6eca`), and a SQL-test-double rule from the PA4 `DELETE`/`SELECT` dispatch defect (`148c0d1`).
+Rejected: rewriting earlier entries, claiming a GitHub run that has not happened, or taking over Huy's `HARNESS.md`.
+By hand: checked both commit references against the repository history and verified `git diff --check`.

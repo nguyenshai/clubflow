@@ -99,3 +99,22 @@ In `server/`: `npm ci --ignore-scripts`, `npm run seed`, `npm start`, `npm test`
 - `npm test` passes on an empty database; `npm run seed` twice gives the same state.
 - `contract-check` has no FAIL on a freshly seeded server.
 - The C1–C11 steps the change touches work in the browser on the real server with the demo accounts; record them in `docs/evidence/`.
+
+# ClubFlow — PA#5 gates
+
+The client package owns the formatter and linter dependencies. From the repository root, run:
+
+- `npm --prefix client run format:check` checks the shared client foundation and Hải-owned feature folders against the root Prettier configuration.
+- `npm --prefix client run lint` checks all client source with ESLint, including React hook rules.
+- `npm --prefix client test` runs the client unit tests.
+- `node --test "mock/tests/**/*.test.mjs"` runs the mock tests.
+- `npm --prefix server run migrate` and `npm --prefix server run seed` apply the schema and demo data; run them against a disposable database with `DATABASE_URL` and `JWT_SECRET` set.
+- `npm --prefix server test` runs the server tests.
+- `npm --prefix client run build` builds the client.
+
+The workflow in `.github/workflows/ci.yml` runs these same gates on pushes and pull requests; it uses a disposable PostgreSQL service and seeds it twice. Do not weaken lint rules or tests to make a gate pass.
+
+## Rules added from earlier incidents
+
+- For replacement updates with child collections, distinguish an omitted field from an explicitly empty list before deleting stored children; cover both cases in tests. This follows the PA#3 campaign update that removed positions when `departments` was omitted.
+- In database test doubles, dispatch by the SQL operation and assert the stored result. A `DELETE` must not fall through to a `SELECT` handler, as happened in the PA#4 campaign-write tests.
