@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { readFile } from 'node:fs/promises';
 import { runMigrations } from '../src/db/migrations.js';
+import { seedApplications } from './seed-applications.js';
 
 const demoData = JSON.parse(await readFile(new URL('./seed-data/demo.json', import.meta.url), 'utf8'));
 const { users: demoUsers, campaign: demoCampaign, rooms } = demoData;
@@ -124,6 +125,7 @@ export async function seedDatabase(pool) {
 
     await seedCampaign(client);
     await seedInterviewSetup(client);
+    await seedApplications(client);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');
