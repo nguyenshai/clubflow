@@ -475,3 +475,27 @@ Rejected: merging the two `format.js` files into one date format: they print dat
 Follow-up (same day): `npm run build` said `vite` was not recognized: `client/node_modules` did not exist in this fresh clone, fixed by `npm ci`. Then, with the team's agreement, Hải's part: `client/src/utils/format.js` merged into `client/src/lib/format.js` (his functions keep their output, renamed `formatLongDate`, `formatZonedTime`, `formatDateTime` so they do not clash; imports updated in the campaign, schedule and assessments screens), new tests for them, and the unused `client/src/routes/` (`routeTable.js` and its 7 tests) removed. `client/dist/` rebuilt.
 By hand: (to fill in)
 Checked: no link in a Markdown file points to a missing file (script over 24 files); `git diff` shows only path text outside the new and rewritten files; mock tests 114/114 pass; client tests 58/58 pass; `npm run build` passes.
+
+#### 2026-12-01 — PA4 Express/PostgreSQL foundation
+Tool: Copilot SDK in VS Code.
+Asked for: implement the PA4 shared server foundation for the assigned backend work.
+Kept: the contract-driven `/api` boundary, PostgreSQL through `DATABASE_URL`, explicit configuration checks, and offline Node HTTP/configuration tests.
+Changed: added the Express server package and lockfile, environment example, validated configuration, error handling, startup entry point and initial HTTP/configuration tests. The pinned Multer dependency was updated to 2.5.0 after the audit identified a vulnerability in the earlier version.
+Rejected: adding endpoints not in the contract, unrestricted CORS and weak JWT-secret fallbacks.
+By hand: `npm ci --ignore-scripts` succeeded; 6 initial tests passed; the production dependency audit reported no vulnerabilities; syntax, startup and missing-`JWT_SECRET` checks passed.
+
+#### 2026-12-01 — PA4 PostgreSQL schema, repeatable seed and authentication
+Tool: Copilot SDK in VS Code.
+Asked for: implement the shared database schema and repeatable demo seed, login/JWT verification, role middleware, consistent errors and initial HTTP security tests.
+Kept: documented demo accounts, parameterized SQL, hashed passwords, and the unchanged API contract and mock.
+Changed: committed auth/security tests first (`8ff05b4`), then added the initial PostgreSQL schema, migration runner, seed command/data, login and `/auth/me`, HS256 tokens with a maximum 24-hour lifetime, JWT verification and role guards (`358224a`).
+Rejected: changes to `docs/api/` or `mock/`, CORS for arbitrary origins, and claims that unfinished business APIs were implemented.
+By hand: after implementation, 13 tests passed; migrations and repeated seed runs on isolated PostgreSQL 17 kept the expected 5 users, 1 campaign, 3 departments, 4 positions and 6 slots; the production entry point authenticated a seeded account; startup without `JWT_SECRET` failed explicitly.
+
+#### 2026-12-04 — PA4 foundation ported to the current repository layout
+Tool: Copilot SDK in VS Code.
+Asked for: carry the completed Express/PostgreSQL foundation, schema, seed and authentication into the updated `main` layout, preserve existing project content, and keep the PA4 brief focused on assigned implementation work rather than setup exchanges.
+Kept: the current `origin/main` project files and regrouped `docs/design/`, `docs/team/`, `docs/plans/` and `docs/evidence/`; the existing API contract and mock; the completed server behavior and demo data.
+Changed: brought the completed server onto a separate branch based on the updated `origin/main`; placed authentication, shared middleware, config, errors, database schema, seed and seed data under the new PA4 structure; added an ignore rule for local uploads; appended a concise implementation/scope/verification section to Hải's PA4 brief without copying prompts or setup acknowledgements.
+Rejected: modifying `main`, overwriting existing project documents or changing the contract/mock as part of this port.
+By hand: ran `npm ci --ignore-scripts`, `npm test` (14/14, including the relocated-schema migration check), and `node --check` for all 11 server source modules after the path changes; parsed the seed JSON; verified the new branch starts at `origin/main`, the existing `brief.md` and `AI-LOG.md` contents are intact as prefixes, and `git diff -- docs/api mock` is empty. A PostgreSQL recheck after moving the schema and seed could not run because both Docker contexts and local PostgreSQL were unavailable; the PostgreSQL runtime smoke test had passed before the move.

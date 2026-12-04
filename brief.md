@@ -621,3 +621,29 @@ I am Huy — complete my tasks as instructed above on branch huy, and write a na
 ```text
 Continue and finish the rest of my PA#3 tasks based on what the other branches have already completed.
 ```
+
+---
+
+# PA#4 — Hải (Express foundation, PostgreSQL and authentication)
+
+## Scope
+
+Build the shared Express/PostgreSQL foundation used by the PA#4 API: validated configuration, schema and repeatable demo seed, password hashing, sign-in, expiring JWT verification, role middleware, and contract-shaped errors. Keep the existing API contract and PA#3 mock unchanged.
+
+## Implemented
+
+- Added the `server/` package, environment example, Express application and startup path. The server applies the committed database schema before listening.
+- Added PostgreSQL tables for users, campaigns, positions, interview setup, applications, interviews, assessments, results and notifications.
+- Added repeatable seed data for the documented demo accounts, campaign, positions, rooms, interviewer setup and interview slots. Account passwords are stored as bcrypt hashes.
+- Implemented `POST /api/auth/login` and `GET /api/auth/me`. Login issues HS256 JWTs expiring within 24 hours; authenticated roles are taken from the verified token.
+- Added HTTP tests for login, invalid credentials, token refusal and expiry, role enforcement, SQL parameterization and CORS behavior.
+
+## Verification
+
+- After porting to this layout, `npm ci --ignore-scripts` succeeded, `npm test` passed all 14 tests offline (including a check that the relocated schema is applied once), and all server JavaScript modules passed `node --check`.
+- Before the file move, schema setup and repeated seed runs had succeeded on an isolated PostgreSQL 17 database, and the production server had authenticated a seeded account. The PostgreSQL check could not be repeated after the move because neither Docker nor a local PostgreSQL service was available.
+- No changes were made to `docs/api/` or `mock/`.
+
+## Remaining work
+
+Campaign and interview-setup APIs and R1 validation, application APIs and CV upload/access control, schedule and assessment APIs, the full Express contract check, and C1–C11 against the real server remain unfinished.
