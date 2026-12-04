@@ -36,16 +36,18 @@ export function useApi(path, { enabled = true } = {}) {
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   /** Put the server's answer into the screen after an action (shortlist, save…): no page reload. */
   const setData = useCallback(
-    (next) => setState((s) => (
-      s.requestKey === requestKey
-        ? { ...s, status: 'ready', data: typeof next === 'function' ? next(s.data) : next, error: null }
-        : s
-    )),
+    (next) =>
+      setState((s) =>
+        s.requestKey === requestKey
+          ? { ...s, status: 'ready', data: typeof next === 'function' ? next(s.data) : next, error: null }
+          : s,
+      ),
     [requestKey],
   );
-  const currentState = state.requestKey === requestKey
-    ? state
-    : { status: enabled && path ? 'loading' : 'ready', data: null, error: null };
+  const currentState =
+    state.requestKey === requestKey
+      ? state
+      : { status: enabled && path ? 'loading' : 'ready', data: null, error: null };
   return { ...currentState, loading: currentState.status === 'loading', retry, reload: retry, setData };
 }
 

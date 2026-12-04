@@ -53,13 +53,14 @@ export async function api(path, { method = 'GET', body, form, signal, responseTy
     });
   }
   const isJson = (res.headers.get('content-type') ?? '').includes('application/json');
-  const data = res.ok && responseType === 'blob'
-    ? await res.blob()
-    : isJson
-      ? await res.json().catch(() => null)
-      : res.ok
-        ? await res.blob()
-        : null;
+  const data =
+    res.ok && responseType === 'blob'
+      ? await res.blob()
+      : isJson
+        ? await res.json().catch(() => null)
+        : res.ok
+          ? await res.blob()
+          : null;
   if (!res.ok) {
     const err = new ApiError(res.status, data);
     if (res.status === 401 && token) onUnauthorized(err);

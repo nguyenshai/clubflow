@@ -43,7 +43,11 @@ export default function CampaignListPage() {
           {notice.text}
         </div>
       )}
-      <DataState state={state} isEmpty={(d) => d.items.length === 0} emptyText="No campaigns yet. Create the first one.">
+      <DataState
+        state={state}
+        isEmpty={(d) => d.items.length === 0}
+        emptyText="No campaigns yet. Create the first one."
+      >
         {({ items }) => (
           <div className="table-wrap">
             <table className="table align-middle">
@@ -65,10 +69,18 @@ export default function CampaignListPage() {
                     <td>{formatLongDate(c.opensAt)}</td>
                     <td>{formatLongDate(c.closesAt)}</td>
                     <td className="d-flex flex-wrap gap-2">
-                      <Link className="btn btn-outline-primary" to={`/executive/campaigns/${c.id}`} aria-label={`Edit ${c.name}`}>
+                      <Link
+                        className="btn btn-outline-primary"
+                        to={`/executive/campaigns/${c.id}`}
+                        aria-label={`Edit ${c.name}`}
+                      >
                         Edit
                       </Link>
-                      <Link className="btn btn-outline-secondary" to={`/executive/campaigns/${c.id}/preview`} aria-label={`Preview ${c.name}`}>
+                      <Link
+                        className="btn btn-outline-secondary"
+                        to={`/executive/campaigns/${c.id}/preview`}
+                        aria-label={`Preview ${c.name}`}
+                      >
                         Preview
                       </Link>
                       {c.status === 'open' && (

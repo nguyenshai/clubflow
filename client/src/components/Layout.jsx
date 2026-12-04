@@ -5,7 +5,7 @@ import { NAV, ROLE_LABEL } from '../auth/roles.js';
 export default function Layout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const links = user ? NAV[user.role] ?? [] : [];
+  const links = user ? (NAV[user.role] ?? []) : [];
 
   function handleSignOut() {
     signOut();

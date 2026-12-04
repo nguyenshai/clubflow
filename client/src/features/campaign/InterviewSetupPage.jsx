@@ -11,7 +11,8 @@ export default function InterviewSetupPage() {
   const people = useApi('/api/interviewers');
   const campaign = useApi('/api/campaigns/current');
   // 404 on the setup only means that nothing is saved yet: the form starts empty.
-  const setupState = setup.status === 'error' && setup.error.status === 404 ? { ...setup, status: 'ready', data: null } : setup;
+  const setupState =
+    setup.status === 'error' && setup.error.status === 404 ? { ...setup, status: 'ready', data: null } : setup;
   const parts = [setupState, rooms, people, campaign];
   const failed = parts.find((s) => s.status === 'error');
   const status = failed ? 'error' : parts.some((s) => s.status === 'loading') ? 'loading' : 'ready';
@@ -32,7 +33,11 @@ export default function InterviewSetupPage() {
   return (
     <>
       <h1>Interview setup</h1>
-      <DataState state={state} isEmpty={(d) => d.rooms.length === 0 || d.interviewers.length === 0} emptyText="There are no rooms or interviewers to set up yet.">
+      <DataState
+        state={state}
+        isEmpty={(d) => d.rooms.length === 0 || d.interviewers.length === 0}
+        emptyText="There are no rooms or interviewers to set up yet."
+      >
         {(d) => (
           <InterviewSetupForm
             setup={d.setup}

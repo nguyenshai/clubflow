@@ -10,7 +10,8 @@ export default function CampaignPage() {
   usePageTitle('Recruitment campaign');
   const state = useApi('/api/campaigns/current');
   // 404 means no campaign is published: that is an empty state, not an error.
-  const view = state.status === 'error' && state.error.status === 404 ? { ...state, status: 'ready', data: null } : state;
+  const view =
+    state.status === 'error' && state.error.status === 404 ? { ...state, status: 'ready', data: null } : state;
   const name = view.data?.campaign?.name ?? 'Recruitment campaign';
 
   return (

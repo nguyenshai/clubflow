@@ -16,7 +16,7 @@ export default function DataState({
 }) {
   const isLoading = state ? state.status === 'loading' : loading;
   const currentError = state ? state.error : error;
-  const retry = state ? state.retry ?? state.reload : onRetry;
+  const retry = state ? (state.retry ?? state.reload) : onRetry;
 
   if (isLoading) {
     return (
@@ -28,15 +28,27 @@ export default function DataState({
   }
   if (currentError) {
     if (currentError.status === 403) {
-      return <div role="alert" className="alert alert-warning">You don't have access to this page.</div>;
+      return (
+        <div role="alert" className="alert alert-warning">
+          You don't have access to this page.
+        </div>
+      );
     }
     if (currentError.status === 404) {
-      return <div role="alert" className="alert alert-warning">This item was not found.</div>;
+      return (
+        <div role="alert" className="alert alert-warning">
+          This item was not found.
+        </div>
+      );
     }
     return (
       <div role="alert" className="alert alert-danger d-flex flex-wrap align-items-center gap-3">
         <span>{currentError.status === 0 ? 'Could not reach the server.' : currentError.message}</span>
-        {retry && <button type="button" className="btn btn-outline-danger" onClick={retry}>Retry</button>}
+        {retry && (
+          <button type="button" className="btn btn-outline-danger" onClick={retry}>
+            Retry
+          </button>
+        )}
       </div>
     );
   }

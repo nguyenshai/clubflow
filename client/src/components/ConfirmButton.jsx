@@ -3,7 +3,14 @@
 // reach an enclosing drawer); focus returns to the button after Cancel.
 import { useEffect, useRef, useState } from 'react';
 
-export default function ConfirmButton({ label, question, confirmLabel, onConfirm, disabled, className = 'btn btn-outline-danger' }) {
+export default function ConfirmButton({
+  label,
+  question,
+  confirmLabel,
+  onConfirm,
+  disabled,
+  className = 'btn btn-outline-danger',
+}) {
   const [asking, setAsking] = useState(false);
   const cancelRef = useRef(null);
   const buttonRef = useRef(null);
@@ -37,7 +44,9 @@ export default function ConfirmButton({ label, question, confirmLabel, onConfirm
     >
       <p className="mb-2">{question}</p>
       <div className="d-flex flex-wrap gap-2">
-        <button ref={cancelRef} type="button" className="btn btn-outline-secondary" onClick={() => setAsking(false)}>Cancel</button>
+        <button ref={cancelRef} type="button" className="btn btn-outline-secondary" onClick={() => setAsking(false)}>
+          Cancel
+        </button>
         <button
           type="button"
           className="btn btn-danger"

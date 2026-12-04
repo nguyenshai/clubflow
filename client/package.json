@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test \"src/**/*.test.js\""
+    "test": "node --test \"src/**/*.test.js\"",
+    "lint": "eslint src",
+    "format:check": "prettier --check --config ../.prettierrc.json \"src/api/**/*.js\" \"src/app/**/*.jsx\" \"src/auth/**/*.{js,jsx}\" \"src/components/**/*.{js,jsx}\" \"src/features/auth/**/*.{js,jsx}\" \"src/features/campaign/**/*.{js,jsx,css}\" \"src/features/executive/**/*.{js,jsx}\" \"src/hooks/**/*.js\" \"src/lib/**/*.js\" \"src/main.jsx\" \"src/styles/**/*.css\" \"eslint.config.js\" \"package.json\" \"../.prettierrc.json\""
   },
   "dependencies": {
     "bootstrap": "5.3.3",
@@ -17,7 +19,13 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "9.39.5",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
     "vite": "^5.4.11"
   }
 }

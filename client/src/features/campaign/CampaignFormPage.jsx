@@ -22,7 +22,9 @@ export default function CampaignFormPage() {
     <>
       <h1>{state.data?.campaign?.name ?? 'Edit campaign'}</h1>
       <DataState state={state}>
-        {({ campaign }) => <CampaignForm key={campaign.id} campaign={campaign} initialMessage={navState?.message ?? null} />}
+        {({ campaign }) => (
+          <CampaignForm key={campaign.id} campaign={campaign} initialMessage={navState?.message ?? null} />
+        )}
       </DataState>
     </>
   );
