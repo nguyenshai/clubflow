@@ -539,3 +539,11 @@ Kept: the contract's open-then-latest-closed current campaign rule, public visib
 Changed: added the three GET routes, shared campaign loading/response mapping, and optional authentication for public campaign details; extended the HTTP tests for empty/current fallback behavior, draft visibility, published detail access, list shape and role checks; recorded the assignment in the brief using its existing Task/Prompt structure and a paraphrased task description.
 Rejected: changes to `docs/api/` or `mock/`, and campaign write or interview-setup endpoints in this task.
 By hand: `node --test test/r1-publish-campaign.test.js` passed 13/13; `npm test` passed 27/27. `git diff -- docs/api mock` remained empty.
+
+#### 2026-12-04 — PA4 brief task/prompt format
+Tool: Copilot SDK in VS Code.
+Asked for: present the PA4 tasks in the existing Task/Prompt format, describing the substantive work naturally rather than copying short acknowledgements.
+Kept: the earlier PA3 prompt history and all existing task facts.
+Changed: organized the PA4 foundation, R1 publication and campaign-read work under numbered task headings with a paraphrased prompt, tool and goal; retained completion and verification details.
+Rejected: rewriting earlier PA3 entries or inventing PA5 task prompts; no standalone PA5 task section exists in the current brief or AI-LOG.
+By hand: checked that the diff is confined to the newly written PA4 brief section and does not change `docs/api/` or `mock/`.

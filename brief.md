@@ -626,11 +626,20 @@ Continue and finish the rest of my PA#3 tasks based on what the other branches h
 
 # PA#4 — Hải (Express foundation, PostgreSQL and authentication)
 
-## Scope
+### Task 1: Express/PostgreSQL foundation and authentication
 
-Build the shared Express/PostgreSQL foundation used by the PA#4 API: validated configuration, schema and repeatable demo seed, password hashing, sign-in, expiring JWT verification, role middleware, and contract-shaped errors. Keep the existing API contract and PA#3 mock unchanged.
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Complete Hải's assigned PA#4 foundation work for the Express/PostgreSQL server and authentication.
 
-## Implemented
+**Prompt text:**
+
+```text
+Build the shared backend foundation assigned to Hải for PA#4: configure the Express server and PostgreSQL schema, make the demo seed repeatable, and implement sign-in with password hashing, expiring JWTs and role guards. Follow the existing API contract, keep the PA#3 mock unchanged, and verify the work with tests.
+```
+
+#### Completed work
 
 - Added the `server/` package, environment example, Express application and startup path. The server applies the committed database schema before listening.
 - Added PostgreSQL tables for users, campaigns, positions, interview setup, applications, interviews, assessments, results and notifications.
@@ -638,17 +647,17 @@ Build the shared Express/PostgreSQL foundation used by the PA#4 API: validated c
 - Implemented `POST /api/auth/login` and `GET /api/auth/me`. Login issues HS256 JWTs expiring within 24 hours; authenticated roles are taken from the verified token.
 - Added HTTP tests for login, invalid credentials, token refusal and expiry, role enforcement, SQL parameterization and CORS behavior.
 
-## Verification
+#### Verification
 
 - After porting to this layout, `npm ci --ignore-scripts` succeeded, `npm test` passed all 14 tests offline (including a check that the relocated schema is applied once), and all server JavaScript modules passed `node --check`.
 - Before the file move, schema setup and repeated seed runs had succeeded on an isolated PostgreSQL 17 database, and the production server had authenticated a seeded account. The PostgreSQL check could not be repeated after the move because neither Docker nor a local PostgreSQL service was available.
 - No changes were made to `docs/api/` or `mock/`.
 
-## Remaining work
+#### Remaining work at this point
 
 Campaign and interview-setup APIs and R1 validation, application APIs and CV upload/access control, schedule and assessment APIs, the full Express contract check, and C1–C11 against the real server remain unfinished.
 
-## PostgreSQL verification follow-up — 2026-12-04
+#### PostgreSQL verification follow-up — 2026-12-04
 
 After the Docker Engine became available, the checks were rerun on a fresh PostgreSQL 17 container:
 
