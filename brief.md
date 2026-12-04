@@ -647,3 +647,12 @@ Build the shared Express/PostgreSQL foundation used by the PA#4 API: validated c
 ## Remaining work
 
 Campaign and interview-setup APIs and R1 validation, application APIs and CV upload/access control, schedule and assessment APIs, the full Express contract check, and C1–C11 against the real server remain unfinished.
+
+## PostgreSQL verification follow-up — 2026-12-04
+
+After the Docker Engine became available, the checks were rerun on a fresh PostgreSQL 17 container:
+
+- `npm test`: 14/14 passed.
+- `npm run migrate` succeeded; `npm run seed` succeeded twice. Counts stayed at 5 users, 1 campaign, 3 departments, 4 positions, 6 interview slots and 1 schema record. All five users had bcrypt-formatted password hashes.
+- The production entry point started from the relocated schema, authenticated the seeded Executive, and returned the same user from `/api/auth/me`.
+- Startup without `JWT_SECRET` failed with the expected explicit error. The temporary database container was stopped and removed after verification.

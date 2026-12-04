@@ -499,3 +499,11 @@ Kept: the current `origin/main` project files and regrouped `docs/design/`, `doc
 Changed: brought the completed server onto a separate branch based on the updated `origin/main`; placed authentication, shared middleware, config, errors, database schema, seed and seed data under the new PA4 structure; added an ignore rule for local uploads; appended a concise implementation/scope/verification section to Hải's PA4 brief without copying prompts or setup acknowledgements.
 Rejected: modifying `main`, overwriting existing project documents or changing the contract/mock as part of this port.
 By hand: ran `npm ci --ignore-scripts`, `npm test` (14/14, including the relocated-schema migration check), and `node --check` for all 11 server source modules after the path changes; parsed the seed JSON; verified the new branch starts at `origin/main`, the existing `brief.md` and `AI-LOG.md` contents are intact as prefixes, and `git diff -- docs/api mock` is empty. A PostgreSQL recheck after moving the schema and seed could not run because both Docker contexts and local PostgreSQL were unavailable; the PostgreSQL runtime smoke test had passed before the move.
+
+#### 2026-12-04 — PostgreSQL recheck after Docker Engine became available
+Tool: Copilot SDK in VS Code.
+Asked for: repeat the PostgreSQL migration, seed and runtime checks after the database container could be started.
+Kept: the isolated PostgreSQL 17 container and throwaway credentials; no repository `.env` or database service configuration was added.
+Changed: no application code; added the completed post-port database verification to the PA4 progress record.
+Rejected: treating the earlier temporary Docker connection failure as a code or schema failure.
+By hand: `npm test` passed 14/14; `npm run migrate` and two `npm run seed` executions passed on a fresh database with stable counts of 5 users, 1 campaign, 3 departments, 4 positions, 6 interview slots and 1 schema record; verified all five password hashes, production startup, login, `/auth/me`, and startup refusal without `JWT_SECRET`; stopped and removed the temporary container. `git diff -- docs/api mock` remained empty.
