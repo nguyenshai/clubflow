@@ -507,3 +507,11 @@ Kept: the isolated PostgreSQL 17 container and throwaway credentials; no reposit
 Changed: no application code; added the completed post-port database verification to the PA4 progress record.
 Rejected: treating the earlier temporary Docker connection failure as a code or schema failure.
 By hand: `npm test` passed 14/14; `npm run migrate` and two `npm run seed` executions passed on a fresh database with stable counts of 5 users, 1 campaign, 3 departments, 4 positions, 6 interview slots and 1 schema record; verified all five password hashes, production startup, login, `/auth/me`, and startup refusal without `JWT_SECRET`; stopped and removed the temporary container. `git diff -- docs/api mock` remained empty.
+
+#### 2026-12-04 — R1 campaign publication tests
+Tool: Copilot SDK in VS Code.
+Asked for: begin the next PA4 backend task by adding HTTP tests for R1 before implementing campaign publication.
+Kept: the contract's validation requirements, exact invalid-date response example, and requirement that a refused campaign stays a draft.
+Changed: added four HTTP tests for valid publication, required campaign fields, date order and position quota; recorded the R1 test status in the PA4 brief.
+Rejected: changing `docs/api/` or `mock/`, or implementing the campaign endpoint before committing its failing tests.
+By hand: ran `node --test test/r1-publish-campaign.test.js`; all four tests failed because the campaign route is not implemented (404 instead of the expected 200/400). No implementation was included in this test-first commit.

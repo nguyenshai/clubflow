@@ -656,3 +656,7 @@ After the Docker Engine became available, the checks were rerun on a fresh Postg
 - `npm run migrate` succeeded; `npm run seed` succeeded twice. Counts stayed at 5 users, 1 campaign, 3 departments, 4 positions, 6 interview slots and 1 schema record. All five users had bcrypt-formatted password hashes.
 - The production entry point started from the relocated schema, authenticated the seeded Executive, and returned the same user from `/api/auth/me`.
 - Startup without `JWT_SECRET` failed with the expected explicit error. The temporary database container was stopped and removed after verification.
+
+## R1 — campaign publication tests (2026-12-04)
+
+Added HTTP tests for valid publication and for missing required fields, an invalid opening/closing date order, and a position with an invalid quota. The tests verify rejected campaigns remain drafts. All four fail before implementation because campaign routes are not present yet; the missing route currently returns 404 instead of the expected result. The contract is unchanged.
