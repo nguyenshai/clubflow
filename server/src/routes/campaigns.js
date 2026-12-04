@@ -661,6 +661,44 @@ export function createCampaignRouter({ pool, jwtSecret }) {
     return res.status(200).json({ campaign: outcome.campaign });
   });
 
+  router.post('/:id/close', authenticate, requireRole('executive'), async (req, res) => {
+    const outcome = await withTransaction(pool, async (client) => {
+      const result = await client.query(
+        `SELECT id, name, club, description, instructions, status, opens_at, closes_at
+         FROM campaigns WHERE id = $1 FOR UPDATE`,
+        [req.params.id],
+      );
+      const campaign = result.rows[0];
+      if (!campaign) {
+        return { error: { status: 404, code: 'NOT_FOUND', message: 'Campaign not found.' } };
+      }
+      if (campaign.status !== 'open') {
+        return {
+          error: {
+            status: 409,
+            code: 'CAMPAIGN_NOT_OPEN',
+            message: 'Only an open campaign can be closed.',
+          },
+        };
+      }
+
+      await client.query(
+        "UPDATE campaigns SET status = 'closed' WHERE id = $1 AND status = 'open'",
+        [campaign.id],
+      );
+      const data = await fetchCampaign(client, campaign.id);
+      return {
+        campaign: campaignView(data.campaign, data.departments, data.positions),
+      };
+    });
+
+    if (outcome.error) {
+      const { status, code, message, fields, details } = outcome.error;
+      return sendError(res, status, code, message, fields, details);
+    }
+    return res.status(200).json({ campaign: outcome.campaign });
+  });
+
   router.post('/:id/publish', authenticate, requireRole('executive'), async (req, res) => {
     const data = await fetchCampaign(pool, req.params.id);
     const campaign = data?.campaign;
