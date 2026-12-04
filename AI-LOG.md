@@ -515,3 +515,11 @@ Kept: the contract's validation requirements, exact invalid-date response exampl
 Changed: added four HTTP tests for valid publication, required campaign fields, date order and position quota; recorded the R1 test status in the PA4 brief.
 Rejected: changing `docs/api/` or `mock/`, or implementing the campaign endpoint before committing its failing tests.
 By hand: ran `node --test test/r1-publish-campaign.test.js`; all four tests failed because the campaign route is not implemented (404 instead of the expected 200/400). No implementation was included in this test-first commit.
+
+#### 2026-12-04 — R1 campaign publication implementation
+Tool: Copilot SDK in VS Code.
+Asked for: proceed from the committed red tests to implement campaign publishing.
+Kept: the R1 contract, existing auth and error response patterns, and the one-open-campaign database constraint.
+Changed: added the Executive-only `POST /api/campaigns/:id/publish` route, validation for campaign fields and nested departments/positions, the draft-to-open update, and handling for an already-open campaign; mounted the route and expanded the HTTP tests to cover success, validation, authorization, missing campaigns and state conflicts.
+Rejected: changes to `docs/api/` or `mock/`.
+By hand: `node --test test/r1-publish-campaign.test.js` passed 8/8; `npm test` passed 22/22. Successful publication returns the documented campaign shape and `+07:00` date-times; validation errors leave drafts unchanged.

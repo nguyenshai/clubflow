@@ -660,3 +660,5 @@ After the Docker Engine became available, the checks were rerun on a fresh Postg
 ## R1 — campaign publication tests (2026-12-04)
 
 Added HTTP tests for valid publication and for missing required fields, an invalid opening/closing date order, and a position with an invalid quota. The tests verify rejected campaigns remain drafts. All four fail before implementation because campaign routes are not present yet; the missing route currently returns 404 instead of the expected result. The contract is unchanged.
+
+R1 implementation is now complete. The Executive-only publish endpoint validates campaign and nested department/position fields, requires at least one position and a valid date order, keeps invalid drafts unchanged, and refuses an already-open or non-draft campaign. Successful responses use the documented campaign shape and `+07:00` date-time format. The endpoint and its edge cases are covered by eight HTTP tests.

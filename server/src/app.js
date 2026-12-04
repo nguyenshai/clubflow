@@ -1,5 +1,6 @@
 import express from 'express';
 import { createAuthRouter } from './routes/auth.js';
+import { createCampaignRouter } from './routes/campaigns.js';
 import { createErrorHandler } from './errors.js';
 
 export function createApp({ pool, jwtSecret }) {
@@ -12,6 +13,7 @@ export function createApp({ pool, jwtSecret }) {
   });
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', createAuthRouter({ pool, jwtSecret }));
+  app.use('/api/campaigns', createCampaignRouter({ pool, jwtSecret }));
 
   app.use((req, res) => {
     res.status(404).json({
