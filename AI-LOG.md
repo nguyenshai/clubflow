@@ -475,3 +475,127 @@ Rejected: merging the two `format.js` files into one date format: they print dat
 Follow-up (same day): `npm run build` said `vite` was not recognized: `client/node_modules` did not exist in this fresh clone, fixed by `npm ci`. Then, with the team's agreement, Hải's part: `client/src/utils/format.js` merged into `client/src/lib/format.js` (his functions keep their output, renamed `formatLongDate`, `formatZonedTime`, `formatDateTime` so they do not clash; imports updated in the campaign, schedule and assessments screens), new tests for them, and the unused `client/src/routes/` (`routeTable.js` and its 7 tests) removed. `client/dist/` rebuilt.
 By hand: (to fill in)
 Checked: no link in a Markdown file points to a missing file (script over 24 files); `git diff` shows only path text outside the new and rewritten files; mock tests 114/114 pass; client tests 58/58 pass; `npm run build` passes.
+
+#### 2026-12-01 — PA4 Express/PostgreSQL foundation
+Tool: Copilot SDK in VS Code.
+Asked for: implement the PA4 shared server foundation for the assigned backend work.
+Kept: the contract-driven `/api` boundary, PostgreSQL through `DATABASE_URL`, explicit configuration checks, and offline Node HTTP/configuration tests.
+Changed: added the Express server package and lockfile, environment example, validated configuration, error handling, startup entry point and initial HTTP/configuration tests. The pinned Multer dependency was updated to 2.5.0 after the audit identified a vulnerability in the earlier version.
+Rejected: adding endpoints not in the contract, unrestricted CORS and weak JWT-secret fallbacks.
+By hand: `npm ci --ignore-scripts` succeeded; 6 initial tests passed; the production dependency audit reported no vulnerabilities; syntax, startup and missing-`JWT_SECRET` checks passed.
+
+#### 2026-12-01 — PA4 PostgreSQL schema, repeatable seed and authentication
+Tool: Copilot SDK in VS Code.
+Asked for: implement the shared database schema and repeatable demo seed, login/JWT verification, role middleware, consistent errors and initial HTTP security tests.
+Kept: documented demo accounts, parameterized SQL, hashed passwords, and the unchanged API contract and mock.
+Changed: committed auth/security tests first (`8ff05b4`), then added the initial PostgreSQL schema, migration runner, seed command/data, login and `/auth/me`, HS256 tokens with a maximum 24-hour lifetime, JWT verification and role guards (`358224a`).
+Rejected: changes to `docs/api/` or `mock/`, CORS for arbitrary origins, and claims that unfinished business APIs were implemented.
+By hand: after implementation, 13 tests passed; migrations and repeated seed runs on isolated PostgreSQL 17 kept the expected 5 users, 1 campaign, 3 departments, 4 positions and 6 slots; the production entry point authenticated a seeded account; startup without `JWT_SECRET` failed explicitly.
+
+#### 2026-12-04 — PA4 foundation ported to the current repository layout
+Tool: Copilot SDK in VS Code.
+Asked for: carry the completed Express/PostgreSQL foundation, schema, seed and authentication into the updated `main` layout, preserve existing project content, and keep the PA4 brief focused on assigned implementation work rather than setup exchanges.
+Kept: the current `origin/main` project files and regrouped `docs/design/`, `docs/team/`, `docs/plans/` and `docs/evidence/`; the existing API contract and mock; the completed server behavior and demo data.
+Changed: brought the completed server onto a separate branch based on the updated `origin/main`; placed authentication, shared middleware, config, errors, database schema, seed and seed data under the new PA4 structure; added an ignore rule for local uploads; appended a concise implementation/scope/verification section to Hải's PA4 brief without copying prompts or setup acknowledgements.
+Rejected: modifying `main`, overwriting existing project documents or changing the contract/mock as part of this port.
+By hand: ran `npm ci --ignore-scripts`, `npm test` (14/14, including the relocated-schema migration check), and `node --check` for all 11 server source modules after the path changes; parsed the seed JSON; verified the new branch starts at `origin/main`, the existing `brief.md` and `AI-LOG.md` contents are intact as prefixes, and `git diff -- docs/api mock` is empty. A PostgreSQL recheck after moving the schema and seed could not run because both Docker contexts and local PostgreSQL were unavailable; the PostgreSQL runtime smoke test had passed before the move.
+
+#### 2026-12-04 — PostgreSQL recheck after Docker Engine became available
+Tool: Copilot SDK in VS Code.
+Asked for: repeat the PostgreSQL migration, seed and runtime checks after the database container could be started.
+Kept: the isolated PostgreSQL 17 container and throwaway credentials; no repository `.env` or database service configuration was added.
+Changed: no application code; added the completed post-port database verification to the PA4 progress record.
+Rejected: treating the earlier temporary Docker connection failure as a code or schema failure.
+By hand: `npm test` passed 14/14; `npm run migrate` and two `npm run seed` executions passed on a fresh database with stable counts of 5 users, 1 campaign, 3 departments, 4 positions, 6 interview slots and 1 schema record; verified all five password hashes, production startup, login, `/auth/me`, and startup refusal without `JWT_SECRET`; stopped and removed the temporary container. `git diff -- docs/api mock` remained empty.
+
+#### 2026-12-04 — R1 campaign publication tests
+Tool: Copilot SDK in VS Code.
+Asked for: begin the next PA4 backend task by adding HTTP tests for R1 before implementing campaign publication.
+Kept: the contract's validation requirements, exact invalid-date response example, and requirement that a refused campaign stays a draft.
+Changed: added four HTTP tests for valid publication, required campaign fields, date order and position quota; recorded the R1 test status in the PA4 brief.
+Rejected: changing `docs/api/` or `mock/`, or implementing the campaign endpoint before committing its failing tests.
+By hand: ran `node --test test/r1-publish-campaign.test.js`; all four tests failed because the campaign route is not implemented (404 instead of the expected 200/400). No implementation was included in this test-first commit.
+
+#### 2026-12-04 — R1 campaign publication implementation
+Tool: Copilot SDK in VS Code.
+Asked for: proceed from the committed red tests to implement campaign publishing.
+Kept: the R1 contract, existing auth and error response patterns, and the one-open-campaign database constraint.
+Changed: added the Executive-only `POST /api/campaigns/:id/publish` route, validation for campaign fields and nested departments/positions, the draft-to-open update, and handling for an already-open campaign; mounted the route and expanded the HTTP tests to cover success, validation, authorization, missing campaigns and state conflicts.
+Rejected: changes to `docs/api/` or `mock/`.
+By hand: `node --test test/r1-publish-campaign.test.js` passed 8/8; `npm test` passed 22/22. Successful publication returns the documented campaign shape and `+07:00` date-times; validation errors leave drafts unchanged.
+
+#### 2026-12-04 — Campaign read API tests
+Tool: Copilot SDK in VS Code.
+Asked for: continue the PA4 campaign work with public and Executive campaign read endpoints.
+Kept: the documented visibility rules for current campaigns, campaign details and the Executive list.
+Changed: added HTTP tests for current-campaign selection, campaign visibility by status/role, and the Executive-only summary list.
+Rejected: changes to `docs/api/` or `mock/`, and work on campaign writes or interview setup in this task.
+By hand: before adding the routes, `node --test test/r1-publish-campaign.test.js` had four failures: the new read requests received 404 because those endpoints did not exist; the existing eight R1 cases still passed.
+
+#### 2026-12-04 — Campaign read API implementation
+Tool: Copilot SDK in VS Code.
+Asked for: continue with the planned campaign read endpoints after the test-first commit.
+Kept: the contract's open-then-latest-closed current campaign rule, public visibility for published campaigns, Executive-only draft visibility, and Executive-only campaign listing.
+Changed: added the three GET routes, shared campaign loading/response mapping, and optional authentication for public campaign details; extended the HTTP tests for empty/current fallback behavior, draft visibility, published detail access, list shape and role checks; recorded the assignment in the brief using its existing Task/Prompt structure and a paraphrased task description.
+Rejected: changes to `docs/api/` or `mock/`, and campaign write or interview-setup endpoints in this task.
+By hand: `node --test test/r1-publish-campaign.test.js` passed 13/13; `npm test` passed 27/27. `git diff -- docs/api mock` remained empty.
+
+#### 2026-12-04 — Campaign write API tests
+Tool: Copilot SDK in VS Code.
+Asked for: implement the next campaign task test-first, covering creation of drafts and full-campaign updates.
+Kept: the contract's draft allowances, Executive role restriction, open-campaign publish checks, position-use protection and confirmed-schedule lock.
+Changed: added ten HTTP cases for campaign creation, draft replacement, open-campaign validation, protected positions, schedule confirmation and authorization.
+Rejected: changes to `docs/api/` or `mock/`; the campaign contract remains the authority.
+By hand: `node --test test/campaign-write.test.js` had nine expected failures because the POST and PUT routes are not implemented yet (404); the missing-campaign case already returned its expected 404.
+
+#### 2026-12-04 — Campaign creation and full updates
+Tool: Copilot SDK in VS Code.
+Asked for: implement Executive-only campaign creation and full updates while respecting draft flexibility, publish validation, protected positions and the confirmed-schedule lock.
+Kept: the existing API contract, transactional database pattern and server-generated IDs for new campaign records.
+Changed: added draft creation and full campaign replacement; preserved valid child IDs, validated open and closed campaign updates, and refused removal of positions with applications or interviewer assignments. Corrected the test database's SQL dispatch so DELETE statements cannot be mistaken for SELECTs, and made its retained-child assertions campaign-scoped.
+Rejected: changes to `docs/api/` or `mock/`, and edits after a schedule is confirmed.
+By hand: `node --test test/campaign-write.test.js` passed 13/13; `npm test` passed 40/40; `git diff --check` passed and `git diff -- docs/api mock` remained empty.
+
+#### 2026-12-04 — Campaign close API
+Tool: Copilot SDK in VS Code.
+Asked for: complete the campaign lifecycle with the documented Executive-only close endpoint.
+Kept: the contract's open-only transition, error codes, response shape and existing authentication.
+Changed: added `POST /api/campaigns/:id/close` with a row lock and transactional status update; added HTTP coverage for success, invalid states, missing campaigns and role access.
+Rejected: changes to `docs/api/` or `mock/`.
+By hand: committed the close tests before implementation; campaign HTTP tests passed 17/17 and `npm test` passed 44/44.
+
+#### 2026-12-04 — Interview setup API and slots (C4)
+Tool: Copilot SDK in VS Code.
+Asked for: implement the documented Express/PostgreSQL interview setup reads, save operation and applicant/Executive slot list.
+Kept: the contract's roles, validation rules, `SCHEDULE_CONFIRMED` lock, `SLOTS_IN_USE` behavior and Vietnam-offset slot format.
+Changed: added the room/interviewer lists, campaign-specific setup read and replacement, and generated slot routes. Extracted the shared transaction helper for the campaign and setup writes; added test coverage for roles, validation, slot preservation, no-setup and no-active-campaign cases.
+Rejected: changes to `docs/api/` or `mock/`; BACKEND.md remains Trung's task.
+By hand: committed the red HTTP tests first; `node --test test/interview-setup.test.js` passed 11/11 and `npm test` passed 55/55. A fresh PostgreSQL 17 migration/seed and live HTTP smoke test passed; the throwaway container was stopped and removed.
+
+#### 2026-12-04 — PA4 brief task/prompt format
+Tool: Copilot SDK in VS Code.
+Asked for: present the PA4 tasks in the existing Task/Prompt format, describing the substantive work naturally rather than copying short acknowledgements.
+Kept: the earlier PA3 prompt history and all existing task facts.
+Changed: organized the PA4 foundation, R1 publication and campaign-read work under numbered task headings with a paraphrased prompt, tool and goal; retained completion and verification details.
+Rejected: rewriting earlier PA3 entries or inventing PA5 task prompts; no standalone PA5 task section exists in the current brief or AI-LOG.
+By hand: checked that the diff is confined to the newly written PA4 brief section and does not change `docs/api/` or `mock/`.
+
+## PA#5
+
+### Hải
+
+#### 2026-12-04 — formatter, linter and CI gates
+Tool: Copilot SDK in VS Code.
+Asked for: continue Hải's assigned PA#5 work one step at a time, rechecking each task before proceeding.
+Kept: the client, mock and server test commands; the existing member ownership boundaries; the earlier PA3 and PA4 records.
+Changed: added pinned ESLint/Prettier dependencies to `client/`, a fail-capable linter and formatter check, and a GitHub Actions workflow for the same gates, all three test suites and the client build. The workflow uses a disposable PostgreSQL 17 service for migration and two seed runs. Added commands to `AGENTS.md`.
+Rejected: no change to `docs/api/` or `mock/`; no invented historical or remote CI runs; `HARNESS.md` remains Huy's assignment.
+By hand: clean client and server installs passed; formatting and lint passed; an intentional unused-variable probe made ESLint fail as expected. Client tests passed 58/58, mock tests 114/114 and server tests 55/55. The client build passed in a temporary output directory to avoid touching the tracked bundle. `npm audit` reported advisories in the existing React Router and Vite dependency lines; no breaking upgrades were included. GitHub Actions has not run because this branch is not pushed yet.
+
+#### 2026-12-04 — PA#5 rules from PA3 and PA4 incidents
+Tool: Copilot SDK in VS Code.
+Asked for: use real earlier incidents to make the assistant rules more specific while preserving all previous milestone entries.
+Kept: the existing PA3 and PA4 entries in `brief.md` and `AI-LOG.md`.
+Changed: added a replacement-update rule from the PA3 missing-`departments` incident (`27e6eca`), and a SQL-test-double rule from the PA4 `DELETE`/`SELECT` dispatch defect (`148c0d1`).
+Rejected: rewriting earlier entries, claiming a GitHub run that has not happened, or taking over Huy's `HARNESS.md`.
+By hand: checked both commit references against the repository history and verified `git diff --check`.

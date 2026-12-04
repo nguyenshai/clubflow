@@ -7,3 +7,6 @@ node_modules/
 
 # Course material, not ours to publish
 docs/.instruction/
+
+# Local uploaded files
+server/uploads/

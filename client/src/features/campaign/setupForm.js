@@ -33,7 +33,8 @@ export function fromSetup(setup, interviewers) {
 }
 
 /** An interviewer is part of the setup once at least one position is ticked. */
-export const includedIds = (values, interviewers) => interviewers.map((p) => p.id).filter((id) => values.interviewers[id].positionIds.length > 0);
+export const includedIds = (values, interviewers) =>
+  interviewers.map((p) => p.id).filter((id) => values.interviewers[id].positionIds.length > 0);
 
 export function toBody(values, ids) {
   return {
@@ -75,16 +76,19 @@ export function slotSummary(values) {
 export function validate(values, interviewers, closeDay) {
   const e = {};
   if (!values.interviewDate) e.interviewDate = 'Enter the interview day.';
-  else if (closeDay && values.interviewDate <= closeDay) e.interviewDate = 'The interview day must be after the applications close.';
+  else if (closeDay && values.interviewDate <= closeDay)
+    e.interviewDate = 'The interview day must be after the applications close.';
   if (!values.windowStart) e.windowStart = 'Enter the start time.';
   if (!values.windowEnd) e.windowEnd = 'Enter the end time.';
-  if (values.windowStart && values.windowEnd && toMin(values.windowStart) >= toMin(values.windowEnd)) e.windowEnd = 'End time must be after the start time.';
+  if (values.windowStart && values.windowEnd && toMin(values.windowStart) >= toMin(values.windowEnd))
+    e.windowEnd = 'End time must be after the start time.';
   if (!DURATIONS.includes(Number(values.slotDuration))) e.slotDuration = 'Choose 15, 20 or 30 minutes.';
   if (values.roomIds.length === 0) e.roomIds = 'Select at least one room.';
   const windowOk = values.windowStart && values.windowEnd && toMin(values.windowStart) < toMin(values.windowEnd);
   for (const p of interviewers) {
     const v = values.interviewers[p.id];
-    if (v.positionIds.length === 0 && v.availability.length > 0) e[`iv.${p.id}.positionIds`] = 'Choose at least one position.';
+    if (v.positionIds.length === 0 && v.availability.length > 0)
+      e[`iv.${p.id}.positionIds`] = 'Choose at least one position.';
     v.availability.forEach((a, m) => {
       const at = `iv.${p.id}.availability.${m}`;
       if (!a.start) e[`${at}.start`] = 'Enter the start time.';

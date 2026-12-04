@@ -81,10 +81,15 @@ export default function CampaignForm({ campaign, initialMessage = null }) {
         setErrors(err.fields); // the API's messages land on the matching fields
         setMessage({
           type: 'danger',
-          text: saved ? 'The draft was saved, but the campaign cannot be published yet. Fix the fields marked below.' : err.message,
+          text: saved
+            ? 'The draft was saved, but the campaign cannot be published yet. Fix the fields marked below.'
+            : err.message,
         });
       } else {
-        setMessage({ type: 'danger', text: err instanceof ApiError ? err.message : 'Something went wrong. Try again.' });
+        setMessage({
+          type: 'danger',
+          text: err instanceof ApiError ? err.message : 'Something went wrong. Try again.',
+        });
       }
     } finally {
       setBusy(false);
@@ -98,21 +103,45 @@ export default function CampaignForm({ campaign, initialMessage = null }) {
       </p>
       {message && (
         <div role={message.type === 'danger' ? 'alert' : 'status'} className={`alert alert-${message.type}`}>
-          {message.text}{' '}
-          {message.link && <Link to={message.link.to}>{message.link.label}</Link>}
+          {message.text} {message.link && <Link to={message.link.to}>{message.link.label}</Link>}
         </div>
       )}
 
       <h2 className="h4">1. Campaign overview and timeline</h2>
-      <Field label="Campaign name" value={values.name} onChange={setField('name')} error={errors.name} autoComplete="off" />
+      <Field
+        label="Campaign name"
+        value={values.name}
+        onChange={setField('name')}
+        error={errors.name}
+        autoComplete="off"
+      />
       <Field label="Host club" value={values.club} onChange={setField('club')} error={errors.club} autoComplete="off" />
-      <Field label="Description" as="textarea" rows={3} value={values.description} onChange={setField('description')} error={errors.description} />
+      <Field
+        label="Description"
+        as="textarea"
+        rows={3}
+        value={values.description}
+        onChange={setField('description')}
+        error={errors.description}
+      />
       <div className="row">
         <div className="col-12 col-md-6">
-          <Field label="Applications open" type="datetime-local" value={values.opensAt} onChange={setField('opensAt')} error={errors.opensAt} />
+          <Field
+            label="Applications open"
+            type="datetime-local"
+            value={values.opensAt}
+            onChange={setField('opensAt')}
+            error={errors.opensAt}
+          />
         </div>
         <div className="col-12 col-md-6">
-          <Field label="Applications close" type="datetime-local" value={values.closesAt} onChange={setField('closesAt')} error={errors.closesAt} />
+          <Field
+            label="Applications close"
+            type="datetime-local"
+            value={values.closesAt}
+            onChange={setField('closesAt')}
+            error={errors.closesAt}
+          />
         </div>
       </div>
       <Field
@@ -134,7 +163,12 @@ export default function CampaignForm({ campaign, initialMessage = null }) {
       {values.departments.map((d, i) => (
         <fieldset key={d.key} className="border rounded p-3 mb-3">
           <legend className="h5 px-2 float-none w-auto">Department {i + 1}</legend>
-          <Field label="Department name" value={d.name} onChange={(e) => setDept(i, { name: e.target.value })} error={errors[`departments.${i}.name`]} />
+          <Field
+            label="Department name"
+            value={d.name}
+            onChange={(e) => setDept(i, { name: e.target.value })}
+            error={errors[`departments.${i}.name`]}
+          />
           {d.positions.map((p, j) => {
             const at = `departments.${i}.positions.${j}`;
             return (
@@ -144,7 +178,12 @@ export default function CampaignForm({ campaign, initialMessage = null }) {
                 </legend>
                 <div className="row">
                   <div className="col-12 col-md-8">
-                    <Field label="Position title" value={p.title} onChange={(e) => setPos(i, j, { title: e.target.value })} error={errors[`${at}.title`]} />
+                    <Field
+                      label="Position title"
+                      value={p.title}
+                      onChange={(e) => setPos(i, j, { title: e.target.value })}
+                      error={errors[`${at}.title`]}
+                    />
                   </div>
                   <div className="col-12 col-md-4">
                     <Field
@@ -186,16 +225,31 @@ export default function CampaignForm({ campaign, initialMessage = null }) {
             );
           })}
           <div className="d-flex flex-wrap gap-2">
-            <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={() => setDept(i, { positions: [...d.positions, emptyPosition()] })}>
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              disabled={busy}
+              onClick={() => setDept(i, { positions: [...d.positions, emptyPosition()] })}
+            >
               Add position to department {i + 1}
             </button>
-            <button type="button" className="btn btn-outline-danger" disabled={busy} onClick={() => setDepartments(values.departments.filter((_, n) => n !== i))}>
+            <button
+              type="button"
+              className="btn btn-outline-danger"
+              disabled={busy}
+              onClick={() => setDepartments(values.departments.filter((_, n) => n !== i))}
+            >
               Remove department {i + 1}
             </button>
           </div>
         </fieldset>
       ))}
-      <button type="button" className="btn btn-outline-primary mb-4" disabled={busy} onClick={() => setDepartments([...values.departments, emptyDepartment()])}>
+      <button
+        type="button"
+        className="btn btn-outline-primary mb-4"
+        disabled={busy}
+        onClick={() => setDepartments([...values.departments, emptyDepartment()])}
+      >
         Add department
       </button>
 

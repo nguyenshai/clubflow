@@ -34,9 +34,13 @@ export function formatTimeRange(start, end) {
 const TZ = 'Asia/Ho_Chi_Minh';
 
 export const formatLongDate = (iso) =>
-  iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  iso
+    ? new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' })
+    : '';
 
 export const formatZonedTime = (iso) =>
-  iso ? new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+  iso
+    ? new Date(iso).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false })
+    : '';
 
 export const formatDateTime = (iso) => (iso ? `${formatLongDate(iso)}, ${formatZonedTime(iso)}` : '');

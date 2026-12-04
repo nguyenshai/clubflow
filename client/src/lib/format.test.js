@@ -1,7 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  formatDate, formatDay, formatTime, formatTimeRange, formatLongDate, formatZonedTime, formatDateTime,
+  formatDate,
+  formatDay,
+  formatTime,
+  formatTimeRange,
+  formatLongDate,
+  formatZonedTime,
+  formatDateTime,
 } from './format.js';
 
 test('formats ISO dates in campaign time', () => {

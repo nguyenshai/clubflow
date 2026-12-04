@@ -1,0 +1,81 @@
+name: ClubFlow gates
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: clubflow_ci
+          POSTGRES_USER: clubflow
+          POSTGRES_PASSWORD: clubflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clubflow -d clubflow_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install client dependencies
+        run: npm ci
+        working-directory: client
+
+      - name: Install server dependencies
+        run: npm ci --ignore-scripts
+        working-directory: server
+
+      - name: Check formatting
+        run: npm run format:check
+        working-directory: client
+
+      - name: Lint client
+        run: npm run lint
+        working-directory: client
+
+      - name: Test client
+        run: npm test
+        working-directory: client
+
+      - name: Test mock
+        run: node --test "mock/tests/**/*.test.mjs"
+
+      - name: Migrate and seed the disposable database
+        run: |
+          npm run migrate
+          npm run seed
+          npm run seed
+        working-directory: server
+        env:
+          DATABASE_URL: postgres://clubflow:clubflow@localhost:5432/clubflow_ci
+          JWT_SECRET: ci-test-only-not-a-secret
+
+      - name: Test server
+        run: npm test
+        working-directory: server
+
+      - name: Build client
+        run: npm run build
+        working-directory: client

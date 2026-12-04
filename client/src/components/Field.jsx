@@ -12,8 +12,7 @@ export default function Field({ label, error, hint, as: Control = 'input', class
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
   const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ') || undefined;
-  const isControlChild =
-    isValidElement(children) && ['input', 'select', 'textarea'].includes(children.type);
+  const isControlChild = isValidElement(children) && ['input', 'select', 'textarea'].includes(children.type);
   if (isControlChild) {
     const childDescribedBy = [children.props['aria-describedby'], describedBy].filter(Boolean).join(' ') || undefined;
     const input = cloneElement(children, {
@@ -24,10 +23,20 @@ export default function Field({ label, error, hint, as: Control = 'input', class
     });
     return (
       <div className="mb-3">
-        <label htmlFor={controlId} className="form-label">{label}</label>
+        <label htmlFor={controlId} className="form-label">
+          {label}
+        </label>
         {input}
-        {hint && <div id={hintId} className="form-text">{hint}</div>}
-        {error && <div id={errorId} className="invalid-feedback d-block">{error}</div>}
+        {hint && (
+          <div id={hintId} className="form-text">
+            {hint}
+          </div>
+        )}
+        {error && (
+          <div id={errorId} className="invalid-feedback d-block">
+            {error}
+          </div>
+        )}
       </div>
     );
   }

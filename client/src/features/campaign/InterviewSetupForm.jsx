@@ -2,7 +2,16 @@ import { useState } from 'react';
 import { api, ApiError } from '../../api/client.js';
 import Check from '../../components/Check.jsx';
 import Field from '../../components/Field.jsx';
-import { DURATIONS, emptyRange, fromSetup, includedIds, mapApiFields, slotSummary, toBody, validate } from './setupForm.js';
+import {
+  DURATIONS,
+  emptyRange,
+  fromSetup,
+  includedIds,
+  mapApiFields,
+  slotSummary,
+  toBody,
+  validate,
+} from './setupForm.js';
 
 // C4: interviewers with their positions and availability, rooms from the list, one slot duration for the campaign.
 export default function InterviewSetupForm({ setup, rooms, interviewers, positions, closeDay }) {
@@ -18,9 +27,12 @@ export default function InterviewSetupForm({ setup, rooms, interviewers, positio
   };
   const setField = (name) => (event) => edit({ ...values, [name]: event.target.value });
   const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  const setPerson = (id, patch) => edit({ ...values, interviewers: { ...values.interviewers, [id]: { ...values.interviewers[id], ...patch } } });
+  const setPerson = (id, patch) =>
+    edit({ ...values, interviewers: { ...values.interviewers, [id]: { ...values.interviewers[id], ...patch } } });
   const setRange = (id, m, patch) =>
-    setPerson(id, { availability: values.interviewers[id].availability.map((a, n) => (n === m ? { ...a, ...patch } : a)) });
+    setPerson(id, {
+      availability: values.interviewers[id].availability.map((a, n) => (n === m ? { ...a, ...patch } : a)),
+    });
 
   async function save() {
     if (busy) return; // no double submit while a request is out
@@ -44,7 +56,10 @@ export default function InterviewSetupForm({ setup, rooms, interviewers, positio
         setErrors(mapApiFields(err.fields, ids)); // the API's messages land on the matching fields
         setMessage({ type: 'danger', text: err.message });
       } else {
-        setMessage({ type: 'danger', text: err instanceof ApiError ? err.message : 'Something went wrong. Try again.' });
+        setMessage({
+          type: 'danger',
+          text: err instanceof ApiError ? err.message : 'Something went wrong. Try again.',
+        });
       }
     } finally {
       setBusy(false);
@@ -64,7 +79,13 @@ export default function InterviewSetupForm({ setup, rooms, interviewers, positio
       <h2 className="h4">1. Interview day and slots</h2>
       <div className="row">
         <div className="col-12 col-md-6">
-          <Field label="Interview day" type="date" value={values.interviewDate} onChange={setField('interviewDate')} error={errors.interviewDate} />
+          <Field
+            label="Interview day"
+            type="date"
+            value={values.interviewDate}
+            onChange={setField('interviewDate')}
+            error={errors.interviewDate}
+          />
         </div>
         <div className="col-12 col-md-6">
           <Field
@@ -82,21 +103,40 @@ export default function InterviewSetupForm({ setup, rooms, interviewers, positio
           </Field>
         </div>
         <div className="col-12 col-md-6">
-          <Field label="Window start" type="time" value={values.windowStart} onChange={setField('windowStart')} error={errors.windowStart} />
+          <Field
+            label="Window start"
+            type="time"
+            value={values.windowStart}
+            onChange={setField('windowStart')}
+            error={errors.windowStart}
+          />
         </div>
         <div className="col-12 col-md-6">
-          <Field label="Window end" type="time" value={values.windowEnd} onChange={setField('windowEnd')} error={errors.windowEnd} />
+          <Field
+            label="Window end"
+            type="time"
+            value={values.windowEnd}
+            onChange={setField('windowEnd')}
+            error={errors.windowEnd}
+          />
         </div>
       </div>
       <p className="text-body-secondary" role="status">
-        {summary.count > 0 ? `This gives ${summary.count} slots of ${values.slotDuration} minutes, from ${summary.first} to ${summary.last}.` : 'Enter a time window to see the slots.'}
+        {summary.count > 0
+          ? `This gives ${summary.count} slots of ${values.slotDuration} minutes, from ${summary.first} to ${summary.last}.`
+          : 'Enter a time window to see the slots.'}
       </p>
 
       <h2 className="h4 mt-4">2. Rooms</h2>
       <fieldset aria-describedby={errors.roomIds ? 'rooms-error' : undefined}>
         <legend className="h6">Choose the rooms the interviews can use</legend>
         {rooms.map((r) => (
-          <Check key={r.id} label={r.name} checked={values.roomIds.includes(r.id)} onChange={() => edit({ ...values, roomIds: toggle(values.roomIds, r.id) })} />
+          <Check
+            key={r.id}
+            label={r.name}
+            checked={values.roomIds.includes(r.id)}
+            onChange={() => edit({ ...values, roomIds: toggle(values.roomIds, r.id) })}
+          />
         ))}
         {errors.roomIds && (
           <div id="rooms-error" className="text-danger">
@@ -106,7 +146,10 @@ export default function InterviewSetupForm({ setup, rooms, interviewers, positio
       </fieldset>
 
       <h2 className="h4 mt-4">3. Interviewers</h2>
-      <p className="text-body-secondary">Tick the positions an interviewer covers, then add the times they are free. An interviewer with no position ticked is left out.</p>
+      <p className="text-body-secondary">
+        Tick the positions an interviewer covers, then add the times they are free. An interviewer with no position
+        ticked is left out.
+      </p>
       {interviewers.map((p) => {
         const v = values.interviewers[p.id];
         return (
@@ -132,10 +175,22 @@ export default function InterviewSetupForm({ setup, rooms, interviewers, positio
             {v.availability.map((a, m) => (
               <div key={a.key} className="row align-items-start mt-2">
                 <div className="col-12 col-md-4">
-                  <Field label={`Free from (range ${m + 1})`} type="time" value={a.start} onChange={(e) => setRange(p.id, m, { start: e.target.value })} error={errors[`iv.${p.id}.availability.${m}.start`]} />
+                  <Field
+                    label={`Free from (range ${m + 1})`}
+                    type="time"
+                    value={a.start}
+                    onChange={(e) => setRange(p.id, m, { start: e.target.value })}
+                    error={errors[`iv.${p.id}.availability.${m}.start`]}
+                  />
                 </div>
                 <div className="col-12 col-md-4">
-                  <Field label={`Free until (range ${m + 1})`} type="time" value={a.end} onChange={(e) => setRange(p.id, m, { end: e.target.value })} error={errors[`iv.${p.id}.availability.${m}.end`]} />
+                  <Field
+                    label={`Free until (range ${m + 1})`}
+                    type="time"
+                    value={a.end}
+                    onChange={(e) => setRange(p.id, m, { end: e.target.value })}
+                    error={errors[`iv.${p.id}.availability.${m}.end`]}
+                  />
                 </div>
                 <div className="col-12 col-md-4 mb-3">
                   <button
@@ -149,7 +204,12 @@ export default function InterviewSetupForm({ setup, rooms, interviewers, positio
                 </div>
               </div>
             ))}
-            <button type="button" className="btn btn-outline-primary mt-2" disabled={busy} onClick={() => setPerson(p.id, { availability: [...v.availability, emptyRange()] })}>
+            <button
+              type="button"
+              className="btn btn-outline-primary mt-2"
+              disabled={busy}
+              onClick={() => setPerson(p.id, { availability: [...v.availability, emptyRange()] })}
+            >
               Add availability for {p.name}
             </button>
           </fieldset>

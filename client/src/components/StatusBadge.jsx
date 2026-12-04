@@ -2,9 +2,18 @@
 // Labels and tones from docs/design/ui.md §1 "Status pills". A raw status value is never shown without this.
 const MAP = {
   campaign: { draft: ['Draft', 'neutral'], open: ['Open', 'success'], closed: ['Applications closed', 'info'] },
-  application: { submitted: ['Pending review', 'pending'], shortlisted: ['Shortlisted', 'success'], rejected: ['Rejected', 'danger'] },
+  application: {
+    submitted: ['Pending review', 'pending'],
+    shortlisted: ['Shortlisted', 'success'],
+    rejected: ['Rejected', 'danger'],
+  },
   schedule: { none: ['Not started', 'neutral'], draft: ['Draft', 'neutral'], confirmed: ['Confirmed', 'success'] },
-  slot: { proposed: ['Proposed', 'info'], unassigned: ['Unassigned', 'neutral'], conflict: ['Conflict', 'danger'], confirmed: ['Confirmed', 'success'] },
+  slot: {
+    proposed: ['Proposed', 'info'],
+    unassigned: ['Unassigned', 'neutral'],
+    conflict: ['Conflict', 'danger'],
+    confirmed: ['Confirmed', 'success'],
+  },
   result: { pass: ['Passed', 'success'], fail: ['Not passed', 'danger'] },
 };
 

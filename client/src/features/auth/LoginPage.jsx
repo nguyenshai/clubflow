@@ -65,7 +65,15 @@ export default function LoginPage() {
           </div>
         )}
         <form onSubmit={submit} noValidate>
-          <Field label="E-mail" name="email" type="email" autoComplete="username" value={values.email} onChange={change} error={errors.email} />
+          <Field
+            label="E-mail"
+            name="email"
+            type="email"
+            autoComplete="username"
+            value={values.email}
+            onChange={change}
+            error={errors.email}
+          />
           <Field
             label="Password"
             name="password"

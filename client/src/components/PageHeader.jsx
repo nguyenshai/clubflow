@@ -10,7 +10,11 @@ export default function PageHeader({ crumbs, title, badge, meta, actions }) {
           <nav aria-label="Breadcrumb">
             <ol className="breadcrumb mb-2">
               {crumbs.map((c, i) => (
-                <li key={c.label} className={`breadcrumb-item${i === crumbs.length - 1 ? ' active' : ''}`} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
+                <li
+                  key={c.label}
+                  className={`breadcrumb-item${i === crumbs.length - 1 ? ' active' : ''}`}
+                  aria-current={i === crumbs.length - 1 ? 'page' : undefined}
+                >
                   {c.to && i < crumbs.length - 1 ? <Link to={c.to}>{c.label}</Link> : c.label}
                 </li>
               ))}

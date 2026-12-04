@@ -621,3 +621,210 @@ I am Huy — complete my tasks as instructed above on branch huy, and write a na
 ```text
 Continue and finish the rest of my PA#3 tasks based on what the other branches have already completed.
 ```
+
+---
+
+# PA#4 — Hải (Express foundation, PostgreSQL and authentication)
+
+### Task 1: Express/PostgreSQL foundation and authentication
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Complete Hải's assigned PA#4 foundation work for the Express/PostgreSQL server and authentication.
+
+**Prompt text:**
+
+```text
+Build the shared backend foundation assigned to Hải for PA#4: configure the Express server and PostgreSQL schema, make the demo seed repeatable, and implement sign-in with password hashing, expiring JWTs and role guards. Follow the existing API contract, keep the PA#3 mock unchanged, and verify the work with tests.
+```
+
+#### Completed work
+
+- Added the `server/` package, environment example, Express application and startup path. The server applies the committed database schema before listening.
+- Added PostgreSQL tables for users, campaigns, positions, interview setup, applications, interviews, assessments, results and notifications.
+- Added repeatable seed data for the documented demo accounts, campaign, positions, rooms, interviewer setup and interview slots. Account passwords are stored as bcrypt hashes.
+- Implemented `POST /api/auth/login` and `GET /api/auth/me`. Login issues HS256 JWTs expiring within 24 hours; authenticated roles are taken from the verified token.
+- Added HTTP tests for login, invalid credentials, token refusal and expiry, role enforcement, SQL parameterization and CORS behavior.
+
+#### Verification
+
+- After porting to this layout, `npm ci --ignore-scripts` succeeded, `npm test` passed all 14 tests offline (including a check that the relocated schema is applied once), and all server JavaScript modules passed `node --check`.
+- Before the file move, schema setup and repeated seed runs had succeeded on an isolated PostgreSQL 17 database, and the production server had authenticated a seeded account. The PostgreSQL check could not be repeated after the move because neither Docker nor a local PostgreSQL service was available.
+- No changes were made to `docs/api/` or `mock/`.
+
+#### Remaining work at this point
+
+Campaign and interview-setup APIs and R1 validation, application APIs and CV upload/access control, schedule and assessment APIs, the full Express contract check, and C1–C11 against the real server remain unfinished.
+
+#### PostgreSQL verification follow-up — 2026-12-04
+
+After the Docker Engine became available, the checks were rerun on a fresh PostgreSQL 17 container:
+
+- `npm test`: 14/14 passed.
+- `npm run migrate` succeeded; `npm run seed` succeeded twice. Counts stayed at 5 users, 1 campaign, 3 departments, 4 positions, 6 interview slots and 1 schema record. All five users had bcrypt-formatted password hashes.
+- The production entry point started from the relocated schema, authenticated the seeded Executive, and returned the same user from `/api/auth/me`.
+- Startup without `JWT_SECRET` failed with the expected explicit error. The temporary database container was stopped and removed after verification.
+
+## PA#4 — task-by-task prompt record
+
+### Task 2: Campaign publication and R1 validation
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Implement R1 campaign publishing test-first, following the API contract and preserving the draft when validation fails.
+
+**Prompt text:**
+
+```text
+Implement the R1 campaign-publishing task on the assigned branch. First add HTTP tests for successful publication and the contract's validation failures, including the requirement that a refused campaign stays a draft. Then implement the Executive-only endpoint and recheck its behavior without changing the API contract or mock.
+```
+
+The initial four tests failed because the campaign route did not exist. The completed endpoint validates campaign and nested department/position fields, requires at least one position and a valid date order, keeps invalid drafts unchanged, and refuses an already-open or non-draft campaign. Successful responses use the documented campaign shape and `+07:00` date-time format. Eight R1 HTTP cases pass.
+
+### Task 3: Campaign read APIs (C1/C3)
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Implement the campaign read endpoints required by the visitor and Executive flows, using the existing API contract.
+
+**Prompt text:**
+
+```text
+Continue with the next PA4 task on the assigned branch. Implement the documented campaign read endpoints for the visitor and Executive flows. Follow the campaign visibility rules, add HTTP tests for the expected states and roles, and recheck the work before moving on to campaign writes or interview setup.
+```
+
+The task is complete: the current campaign, campaign-by-id and Executive campaign-list endpoints are implemented, with focused HTTP cases. No contract or mock changes were needed. Campaign closing and interview-setup endpoints remain in the PA4 scope.
+
+### Task 4: Campaign creation and full updates
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Add the documented Executive-only campaign write operations while preserving draft flexibility and the campaign lifecycle rules.
+
+**Prompt text:**
+
+```text
+Continue the assigned PA4 campaign backend work by implementing Executive-only draft creation and full campaign updates. Allow incomplete values for drafts, require publish-valid data for open and closed campaigns, preserve existing child IDs, and protect positions with applications or interviewer assignments. Lock edits after schedule confirmation. Add HTTP tests first, then implement without changing the contract or mock, and recheck all server tests.
+```
+
+#### Completed work
+
+- Added `POST /api/campaigns` to create drafts with server-generated campaign, department and position IDs. A draft can be created with only its required name.
+- Added `PUT /api/campaigns/:id` as a full replacement: supplied child IDs must belong to the campaign and are preserved; new children receive server-generated IDs.
+- Draft updates may remain incomplete. Open and closed campaigns must satisfy the publish checks; confirmed interview schedules make campaigns read-only.
+- Prevented removal of positions that already have applications or interviewer assignments. Campaign and child-record writes run in one transaction.
+- Added HTTP coverage for validation, authorization, successful draft/open updates, missing position quotas on open/closed campaigns, protected positions, schedule locks and missing campaigns.
+
+#### Verification
+
+- `node --test test/campaign-write.test.js`: 13/13 passed.
+- `npm test`: 40/40 passed.
+- `git diff --check` passed; `docs/api/` and `mock/` remain unchanged.
+
+### Task 5: Campaign close endpoint
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Complete the documented campaign lifecycle by adding the Executive-only close operation.
+
+**Prompt text:**
+
+```text
+Implement the documented Executive-only POST /api/campaigns/:id/close endpoint. It must close only an open campaign, reject drafts and already-closed campaigns with the documented conflict, and return the updated campaign. Add HTTP tests first, then implement and recheck without changing the contract or mock.
+```
+
+#### Completed work
+
+- Added the close endpoint. It locks and updates the campaign in a transaction, returns `CAMPAIGN_NOT_OPEN` for drafts/already-closed campaigns, and returns `NOT_FOUND` for unknown IDs.
+- Added HTTP cases for successful close, invalid campaign states, unknown campaigns and Executive-only access.
+
+#### Verification
+
+- The new close tests first failed because the endpoint did not exist; after implementation, campaign HTTP tests passed 17/17 and `npm test` passed 44/44.
+- No changes were made to `docs/api/` or `mock/`.
+
+### Task 6: Interview setup API and slots (C4)
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Implement the documented C4 interview setup operations on the Express/PostgreSQL backend.
+
+**Prompt text:**
+
+```text
+Continue Hải's PA4 backend work with the interview setup API: implement the documented room and interviewer lists, setup read/save operations, and applicant/Executive slot list. Enforce the documented roles, field validation, campaign-specific setup, confirmed-schedule lock and SLOTS_IN_USE behavior. Write HTTP tests first, then verify the routes against PostgreSQL without changing the API contract or mock.
+```
+
+#### Completed work
+
+- Added Executive-only room, interviewer and saved-setup reads; added setup replacement with validation for date, time window, slot duration, rooms, interviewer positions and availability.
+- Generated whole interview slots with the documented Vietnam offset, preserving slots already chosen by applicants and refusing a save after schedule confirmation.
+- Added applicant/Executive slot access and campaign-specific setup handling so an older setup does not become the setup for a newer campaign.
+
+#### Verification
+
+- `node --test test/interview-setup.test.js`: 11/11 passed; `npm test`: 55/55 passed.
+- On a throwaway PostgreSQL 17 database, migration, seed and live HTTP checks passed for room/interviewer/setup reads, applicant slots, setup save/slot replacement and campaign close. The temporary container was removed afterward.
+- `git diff --check` passed; `docs/api/` and `mock/` remain unchanged.
+
+## PA#5 — task-by-task prompt record
+
+### Task 1: Formatter, linter and CI gates
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Continue Hải's PA#5 harness work by adding formatter and linter gates, then run the same checks in CI and verify each task before moving on.
+
+**Prompt text:**
+
+```text
+Continue.
+```
+
+(This continuation referred to Hải's PA#5 gate work: first the local formatter/linter, then the GitHub Actions workflow. It was not a request to repeat the PA#3 setup or take over Trung's `BACKEND.md`.)
+
+#### Completed work
+
+- Added pinned ESLint and Prettier tooling to the existing `client/` package. The linter checks all client source; the formatter checks the shared client foundation and Hải-owned feature folders, respecting the team's screen ownership.
+- Added `.github/workflows/ci.yml` for pushes, pull requests and manual runs. It installs the client and server dependencies, starts a disposable PostgreSQL 17 service, applies migrations and seeds twice, runs the client, mock and server tests, and builds the client.
+- Documented the commands and two incident-derived rules in `AGENTS.md`; they distinguish an omitted child collection from an explicit empty one and require SQL test doubles to handle `DELETE` separately from `SELECT`.
+
+#### Verification
+
+- Clean `npm ci` installs passed for both `client/` and `server/`.
+- Formatter and linter passed; client tests passed 58/58, mock tests 114/114 and server tests 55/55.
+- The client production build passed into an ignored temporary directory so the tracked `client/dist/` bundle was not overwritten. The workflow YAML passed Prettier parsing/formatting.
+- GitHub Actions has not run yet because this branch has not been pushed; no remote green or red run is claimed.
+
+### Task 2: PA#5 rules grounded in prior incidents
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Continue Hải's PA#5 work by turning concrete PA#3 and PA#4 incidents into actionable rules and recording the completed work without rewriting earlier milestone history.
+
+**Prompt text:**
+
+```text
+Continue.
+```
+
+(The continuation followed the checked CI step and referred to the remaining rule-and-evidence task, not to an unrelated new feature.)
+
+#### Completed work
+
+- Added a rule to validate omitted versus explicitly empty child collections before a replacement can delete stored data, grounded in the PA#3 campaign update fix (`27e6eca`).
+- Added a rule requiring SQL test doubles to dispatch by operation and assert stored state, grounded in the PA#4 campaign-write test fix (`148c0d1`).
+- Added PA#5 records to `brief.md` and `AI-LOG.md` without editing earlier PA3 or PA4 entries. `HARNESS.md` remains Huy's assignment.
+
+#### Verification
+
+- Checked the two incident references against the repository history.
+- `git diff --check` passed; the earlier milestone entries remain unchanged.

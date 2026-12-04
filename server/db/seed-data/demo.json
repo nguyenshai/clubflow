@@ -1,0 +1,83 @@
+{
+  "users": [
+    { "id": "u-exec", "name": "Phạm Ngọc Anh", "role": "executive", "email": "exec@clubflow.test", "password": "exec-demo" },
+    { "id": "u-studenta", "name": "Student A", "role": "applicant", "email": "studenta@clubflow.test", "password": "studenta-demo" },
+    { "id": "u-studentb", "name": "Student B", "role": "applicant", "email": "studentb@clubflow.test", "password": "studentb-demo" },
+    { "id": "u-int-content", "name": "Trần Quốc Bảo", "role": "interviewer", "email": "int-content@clubflow.test", "password": "int-content-demo" },
+    { "id": "u-int-comms", "name": "Lê Hải Yến", "role": "interviewer", "email": "int-comms@clubflow.test", "password": "int-comms-demo" }
+  ],
+  "campaign": {
+    "id": "c-2026",
+    "name": "SAB Recruitment 2026",
+    "club": "Student Activities Board (SAB)",
+    "description": "Join our student community and help organize creative campus events, lead impactful multimedia storytelling, and foster campus life across university cohorts.",
+    "instructions": "Submit one application per position. Attach your CV as a PDF (at most 5 MB), write a motivation statement of at most 300 words, and choose the interview times you are free.",
+    "status": "open",
+    "opensAt": "2026-11-16T00:00:00+07:00",
+    "closesAt": "2026-12-14T23:59:00+07:00",
+    "departments": [
+      {
+        "id": "d-media",
+        "name": "Media & Communications",
+        "positions": [
+          {
+            "id": "p-content",
+            "title": "Content",
+            "quota": 3,
+            "description": "Write engaging social media posts, press copy, and thematic campaign narratives.",
+            "requirements": "Strong copywriting skills, familiarity with university channels, creative storytelling."
+          },
+          {
+            "id": "p-comms",
+            "title": "Communications",
+            "quota": 2,
+            "description": "Run the club's announcements and partner communication.",
+            "requirements": "Clear writing, reliable follow-up, comfortable speaking in public."
+          }
+        ]
+      },
+      {
+        "id": "d-events",
+        "name": "Logistics & Events",
+        "positions": [
+          {
+            "id": "p-events",
+            "title": "Event Operations",
+            "quota": 5,
+            "description": "Support on-ground logistics, venue booking coordination, and stage management during events.",
+            "requirements": "Teamwork, problem-solving under pressure, on-site event coordination experience."
+          }
+        ]
+      },
+      {
+        "id": "d-creative",
+        "name": "Creative Arts",
+        "positions": [
+          {
+            "id": "p-design",
+            "title": "Design & Media",
+            "quota": 2,
+            "description": "Produce poster designs, stage visuals, digital flyers, and event photography.",
+            "requirements": "Proficiency in Canva or Adobe Creative Suite, basic photography, a visual design portfolio."
+          }
+        ]
+      }
+    ]
+  },
+  "rooms": [
+    { "id": "room-a", "name": "Room A (Media Lab)" },
+    { "id": "room-b", "name": "Room B (Conference Room)" },
+    { "id": "room-c", "name": "Room C (Studio)" }
+  ],
+  "interviewSetup": {
+    "campaignId": "c-2026",
+    "interviewDate": "2026-12-16",
+    "windowStart": "09:00",
+    "windowEnd": "11:00",
+    "slotDuration": 20,
+    "interviewers": [
+      { "userId": "u-int-content", "positionIds": ["p-content"], "start": "09:00", "end": "11:00" },
+      { "userId": "u-int-comms", "positionIds": ["p-comms"], "start": "09:00", "end": "11:00" }
+    ]
+  }
+}
