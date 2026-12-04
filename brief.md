@@ -724,3 +724,51 @@ Continue the assigned PA4 campaign backend work by implementing Executive-only d
 - `node --test test/campaign-write.test.js`: 13/13 passed.
 - `npm test`: 40/40 passed.
 - `git diff --check` passed; `docs/api/` and `mock/` remain unchanged.
+
+### Task 5: Campaign close endpoint
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Complete the documented campaign lifecycle by adding the Executive-only close operation.
+
+**Prompt text:**
+
+```text
+Implement the documented Executive-only POST /api/campaigns/:id/close endpoint. It must close only an open campaign, reject drafts and already-closed campaigns with the documented conflict, and return the updated campaign. Add HTTP tests first, then implement and recheck without changing the contract or mock.
+```
+
+#### Completed work
+
+- Added the close endpoint. It locks and updates the campaign in a transaction, returns `CAMPAIGN_NOT_OPEN` for drafts/already-closed campaigns, and returns `NOT_FOUND` for unknown IDs.
+- Added HTTP cases for successful close, invalid campaign states, unknown campaigns and Executive-only access.
+
+#### Verification
+
+- The new close tests first failed because the endpoint did not exist; after implementation, campaign HTTP tests passed 17/17 and `npm test` passed 44/44.
+- No changes were made to `docs/api/` or `mock/`.
+
+### Task 6: Interview setup API and slots (C4)
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Implement the documented C4 interview setup operations on the Express/PostgreSQL backend.
+
+**Prompt text:**
+
+```text
+Continue Hải's PA4 backend work with the interview setup API: implement the documented room and interviewer lists, setup read/save operations, and applicant/Executive slot list. Enforce the documented roles, field validation, campaign-specific setup, confirmed-schedule lock and SLOTS_IN_USE behavior. Write HTTP tests first, then verify the routes against PostgreSQL without changing the API contract or mock.
+```
+
+#### Completed work
+
+- Added Executive-only room, interviewer and saved-setup reads; added setup replacement with validation for date, time window, slot duration, rooms, interviewer positions and availability.
+- Generated whole interview slots with the documented Vietnam offset, preserving slots already chosen by applicants and refusing a save after schedule confirmation.
+- Added applicant/Executive slot access and campaign-specific setup handling so an older setup does not become the setup for a newer campaign.
+
+#### Verification
+
+- `node --test test/interview-setup.test.js`: 11/11 passed; `npm test`: 55/55 passed.
+- On a throwaway PostgreSQL 17 database, migration, seed and live HTTP checks passed for room/interviewer/setup reads, applicant slots, setup save/slot replacement and campaign close. The temporary container was removed afterward.
+- `git diff --check` passed; `docs/api/` and `mock/` remain unchanged.

@@ -556,6 +556,22 @@ Changed: added draft creation and full campaign replacement; preserved valid chi
 Rejected: changes to `docs/api/` or `mock/`, and edits after a schedule is confirmed.
 By hand: `node --test test/campaign-write.test.js` passed 13/13; `npm test` passed 40/40; `git diff --check` passed and `git diff -- docs/api mock` remained empty.
 
+#### 2026-12-04 — Campaign close API
+Tool: Copilot SDK in VS Code.
+Asked for: complete the campaign lifecycle with the documented Executive-only close endpoint.
+Kept: the contract's open-only transition, error codes, response shape and existing authentication.
+Changed: added `POST /api/campaigns/:id/close` with a row lock and transactional status update; added HTTP coverage for success, invalid states, missing campaigns and role access.
+Rejected: changes to `docs/api/` or `mock/`.
+By hand: committed the close tests before implementation; campaign HTTP tests passed 17/17 and `npm test` passed 44/44.
+
+#### 2026-12-04 — Interview setup API and slots (C4)
+Tool: Copilot SDK in VS Code.
+Asked for: implement the documented Express/PostgreSQL interview setup reads, save operation and applicant/Executive slot list.
+Kept: the contract's roles, validation rules, `SCHEDULE_CONFIRMED` lock, `SLOTS_IN_USE` behavior and Vietnam-offset slot format.
+Changed: added the room/interviewer lists, campaign-specific setup read and replacement, and generated slot routes. Extracted the shared transaction helper for the campaign and setup writes; added test coverage for roles, validation, slot preservation, no-setup and no-active-campaign cases.
+Rejected: changes to `docs/api/` or `mock/`; BACKEND.md remains Trung's task.
+By hand: committed the red HTTP tests first; `node --test test/interview-setup.test.js` passed 11/11 and `npm test` passed 55/55. A fresh PostgreSQL 17 migration/seed and live HTTP smoke test passed; the throwaway container was stopped and removed.
+
 #### 2026-12-04 — PA4 brief task/prompt format
 Tool: Copilot SDK in VS Code.
 Asked for: present the PA4 tasks in the existing Task/Prompt format, describing the substantive work naturally rather than copying short acknowledgements.
