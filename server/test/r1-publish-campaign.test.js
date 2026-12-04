@@ -91,6 +91,16 @@ invalidNestedFields.departments[0].positions[0].quota = 1000;
 invalidNestedFields.departments[0].positions[0].description = '';
 invalidNestedFields.departments[0].positions[0].requirements = null;
 campaigns.set(invalidNestedFields.id, invalidNestedFields);
+const closedOlder = structuredClone(campaigns.get('c-r1-valid'));
+closedOlder.id = 'c-r1-closed-older';
+closedOlder.status = 'closed';
+closedOlder.opened_at = new Date('2026-11-20T00:00:00.000Z');
+campaigns.set(closedOlder.id, closedOlder);
+const closedLatest = structuredClone(campaigns.get('c-r1-valid'));
+closedLatest.id = 'c-r1-closed-latest';
+closedLatest.status = 'closed';
+closedLatest.opened_at = new Date('2026-11-25T00:00:00.000Z');
+campaigns.set(closedLatest.id, closedLatest);
 let openCampaignOverride = null;
 
 function createTestPool() {
@@ -105,9 +115,32 @@ function createTestPool() {
       }
 
       if (text.includes('FROM campaigns') && text.includes("status = 'open'")) {
-        const campaign = openCampaignOverride
-          ?? [...campaigns.values()].find((item) => item.status === 'open' && item.id !== values[0]);
+        const campaign = text.includes('id <> $1')
+          ? openCampaignOverride
+            ?? [...campaigns.values()].find((item) => item.status === 'open' && item.id !== values[0])
+          : [...campaigns.values()]
+            .filter((item) => item.status === 'open')
+            .sort((left, right) => new Date(right.opened_at ?? 0) - new Date(left.opened_at ?? 0))[0];
         return { rows: campaign ? [{ id: campaign.id, name: campaign.name }] : [] };
+      }
+
+      if (text.includes('FROM campaigns') && text.includes("status = 'closed'")) {
+        const campaign = [...campaigns.values()]
+          .filter((item) => item.status === 'closed')
+          .sort((left, right) => new Date(right.opened_at) - new Date(left.opened_at))[0];
+        return { rows: campaign ? [{ id: campaign.id }] : [] };
+      }
+
+      if (text.includes('FROM campaigns') && text.includes('ORDER BY created_at')) {
+        return {
+          rows: [...campaigns.values()].map((campaign) => ({
+            id: campaign.id,
+            name: campaign.name,
+            status: campaign.status,
+            opens_at: campaign.opens_at,
+            closes_at: campaign.closes_at,
+          })),
+        };
       }
 
       if (text.includes('FROM campaigns')) {
@@ -165,6 +198,21 @@ async function publish(campaignId, token = executiveToken) {
   });
 }
 
+async function getCampaign(path, token = null) {
+  return fetch(`${baseUrl}/api/campaigns${path}`, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+  });
+}
+
+test('campaign current returns the most recently opened closed campaign when none is open', async () => {
+  const response = await getCampaign('/current');
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.campaign.id, 'c-r1-closed-latest');
+  assert.equal(body.campaign.status, 'closed');
+});
+
 test('R1 publishes a complete campaign', async () => {
   const response = await publish('c-r1-valid');
   const body = await response.json();
@@ -193,6 +241,64 @@ test('R1 publishes a complete campaign', async () => {
     }],
   });
   assert.equal(campaigns.get('c-r1-valid').status, 'open');
+});
+
+test('campaign current prefers the open campaign', async () => {
+  const response = await getCampaign('/current');
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.campaign.id, 'c-r1-valid');
+  assert.equal(body.campaign.status, 'open');
+});
+
+test('campaign by id is public when published and only the Executive can read drafts', async () => {
+  const applicantToken = jwt.sign(
+    { name: 'Student A', role: 'applicant' },
+    jwtSecret,
+    { subject: 'u-studenta', expiresIn: '1h' },
+  );
+  const [publicCampaign, executiveDraft, hiddenDraft] = await Promise.all([
+    getCampaign('/c-r1-valid'),
+    getCampaign('/c-r1-missing-fields', executiveToken),
+    getCampaign('/c-r1-missing-fields', applicantToken),
+  ]);
+
+  assert.equal(publicCampaign.status, 200);
+  assert.equal((await publicCampaign.json()).campaign.id, 'c-r1-valid');
+  assert.equal(executiveDraft.status, 200);
+  assert.equal((await executiveDraft.json()).campaign.status, 'draft');
+  assert.equal(hiddenDraft.status, 404);
+  assert.equal((await hiddenDraft.json()).error.code, 'NOT_FOUND');
+});
+
+test('campaign list is Executive-only and contains summary fields', async () => {
+  const applicantToken = jwt.sign(
+    { name: 'Student A', role: 'applicant' },
+    jwtSecret,
+    { subject: 'u-studenta', expiresIn: '1h' },
+  );
+  const [executiveList, unauthenticated, forbidden] = await Promise.all([
+    getCampaign('', executiveToken),
+    getCampaign(''),
+    getCampaign('', applicantToken),
+  ]);
+
+  assert.equal(executiveList.status, 200);
+  const body = await executiveList.json();
+  assert.ok(Array.isArray(body.items));
+  assert.ok(body.items.some((campaign) => campaign.id === 'c-r1-valid'));
+  assert.deepEqual(Object.keys(body.items[0]).sort(), [
+    'closesAt',
+    'id',
+    'name',
+    'opensAt',
+    'status',
+  ]);
+  assert.equal(unauthenticated.status, 401);
+  assert.equal((await unauthenticated.json()).error.code, 'UNAUTHENTICATED');
+  assert.equal(forbidden.status, 403);
+  assert.equal((await forbidden.json()).error.code, 'FORBIDDEN');
 });
 
 test('R1 rejects a closing date before the opening date and leaves the campaign draft', async () => {

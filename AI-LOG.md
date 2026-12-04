@@ -523,3 +523,11 @@ Kept: the R1 contract, existing auth and error response patterns, and the one-op
 Changed: added the Executive-only `POST /api/campaigns/:id/publish` route, validation for campaign fields and nested departments/positions, the draft-to-open update, and handling for an already-open campaign; mounted the route and expanded the HTTP tests to cover success, validation, authorization, missing campaigns and state conflicts.
 Rejected: changes to `docs/api/` or `mock/`.
 By hand: `node --test test/r1-publish-campaign.test.js` passed 8/8; `npm test` passed 22/22. Successful publication returns the documented campaign shape and `+07:00` date-times; validation errors leave drafts unchanged.
+
+#### 2026-12-04 — Campaign read API tests
+Tool: Copilot SDK in VS Code.
+Asked for: continue the PA4 campaign work with public and Executive campaign read endpoints.
+Kept: the documented visibility rules for current campaigns, campaign details and the Executive list.
+Changed: added HTTP tests for current-campaign selection, campaign visibility by status/role, and the Executive-only summary list.
+Rejected: changes to `docs/api/` or `mock/`, and work on campaign writes or interview setup in this task.
+By hand: before adding the routes, `node --test test/r1-publish-campaign.test.js` had four failures: the new read requests received 404 because those endpoints did not exist; the existing eight R1 cases still passed.
