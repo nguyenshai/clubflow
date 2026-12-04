@@ -108,13 +108,13 @@ function createTestPool() {
       const setup = state.setups.get(values[0]);
       return { rows: setup ? [setup] : [], rowCount: setup ? 1 : 0 };
     }
-    if (sql.includes('FROM interview_setup_rooms')) {
+    if (sql.startsWith('SELECT') && sql.includes('FROM interview_setup_rooms')) {
       const rows = [...state.setupRooms]
         .filter((key) => key.startsWith(`${values[0]}:`))
         .map((key) => ({ room_id: key.slice(key.indexOf(':') + 1) }));
       return { rows, rowCount: rows.length };
     }
-    if (sql.includes('FROM interviewer_position_qualifications')) {
+    if (sql.startsWith('SELECT') && sql.includes('FROM interviewer_position_qualifications')) {
       const rows = state.qualifications
         .filter((item) => item.campaign_id === values[0])
         .map((item) => ({
@@ -124,7 +124,7 @@ function createTestPool() {
         }));
       return { rows, rowCount: rows.length };
     }
-    if (sql.includes('FROM interviewer_availability')) {
+    if (sql.startsWith('SELECT') && sql.includes('FROM interviewer_availability')) {
       const rows = state.availabilities
         .filter((item) => item.campaign_id === values[0])
         .map((item) => ({
@@ -134,13 +134,13 @@ function createTestPool() {
         }));
       return { rows, rowCount: rows.length };
     }
-    if (sql.includes('FROM interview_slots')) {
+    if (sql.startsWith('SELECT') && sql.includes('FROM interview_slots')) {
       const rows = [...state.slots.values()]
         .filter((item) => item.campaign_id === values[0])
         .sort((left, right) => left.starts_at.localeCompare(right.starts_at));
       return { rows, rowCount: rows.length };
     }
-    if (sql.includes('FROM application_availability')) {
+    if (sql.startsWith('SELECT') && sql.includes('FROM application_availability')) {
       const rows = [...new Set(state.applicationAvailability
         .filter((item) => item.campaign_id === values[0])
         .map((item) => item.slot_id))]
@@ -155,6 +155,8 @@ function createTestPool() {
       const rows = state.users.filter((user) => (
         user.role === 'interviewer' &&
         (!sql.includes('ANY') || values[0].includes(user.id))
+      )).map((user) => (
+        sql.startsWith('SELECT id, name') ? { id: user.id, name: user.name } : { id: user.id }
       ));
       return { rows, rowCount: rows.length };
     }
@@ -383,6 +385,10 @@ test('missing setup is 404 for the Executive and gives applicants an empty slot 
   assert.equal((await setupResponse.json()).error.code, 'NOT_FOUND');
   assert.equal(slotsResponse.status, 200);
   assert.deepEqual(await slotsResponse.json(), { items: [] });
+
+  const savedResponse = await request('PUT', '/api/interview-setup', validSetup());
+  assert.equal(savedResponse.status, 200);
+  assert.equal((await savedResponse.json()).setup.campaignId, 'c-open');
 });
 
 test('PUT replaces setup details and regenerates slots without losing selected slots', async () => {
@@ -419,7 +425,10 @@ test('PUT validates all setup fields before writing any changes', async () => {
     interviewers: [{
       userId: 'u-applicant',
       positionIds: ['p-other'],
-      availability: [{ start: '08:00', end: '11:00' }],
+      availability: [
+        { start: '08:00', end: '11:00' },
+        { start: '10:00', end: '09:30' },
+      ],
     }],
   }));
   const result = await response.json();
@@ -433,6 +442,7 @@ test('PUT validates all setup fields before writing any changes', async () => {
   assert.ok(result.error.fields['interviewers.0.userId']);
   assert.ok(result.error.fields['interviewers.0.positionIds']);
   assert.ok(result.error.fields['interviewers.0.availability.0.start']);
+  assert.ok(result.error.fields['interviewers.0.availability.1.end']);
   assert.deepEqual(pool.state, before);
 });
 
@@ -460,6 +470,25 @@ test('PUT locks the setup after schedule confirmation', async () => {
   assert.equal(response.status, 409);
   assert.equal(result.error.code, 'SCHEDULE_CONFIRMED');
   assert.deepEqual(pool.state, before);
+});
+
+test('PUT generates only whole slots and deletes unused slots', async () => {
+  pool.state.applicationAvailability = [];
+  const response = await request('PUT', '/api/interview-setup', validSetup({
+    windowEnd: '10:10',
+    slotDuration: 30,
+  }));
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.setup.windowEnd, '10:10');
+  assert.deepEqual(
+    [...pool.state.slots.values()]
+      .filter((slot) => slot.campaign_id === 'c-open')
+      .map((slot) => slot.id)
+      .sort(),
+    ['s-0900', 's-0930'],
+  );
 });
 
 test('setup endpoints require the documented roles', async () => {

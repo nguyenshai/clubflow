@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import express from 'express';
+import { withTransaction } from '../db/transaction.js';
 import { sendError } from '../errors.js';
 import { createAuthenticate, requireRole } from '../middleware/auth.js';
 import { bodyOf } from '../validate.js';
@@ -294,23 +295,6 @@ function readableFields(body) {
     opens_at: body.opensAt ?? null,
     closes_at: body.closesAt ?? null,
   };
-}
-
-async function withTransaction(pool, callback) {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    try {
-      const result = await callback(client);
-      await client.query('COMMIT');
-      return result;
-    } catch (err) {
-      await client.query('ROLLBACK');
-      throw err;
-    }
-  } finally {
-    client.release();
-  }
 }
 
 async function insertDepartmentGraph(client, campaignId, departments) {
