@@ -60,6 +60,7 @@ function createDatabase() {
     status: 'open',
     departmentId: 'd-open',
     positions: [
+      { id: 'p-open-unprotected', title: 'Unused role', quota: 1, description: 'Help events.', requirements: 'Planning.' },
       { id: 'p-open-applied', title: 'Applied role', quota: 3, description: 'Write posts.', requirements: 'Writing.' },
       { id: 'p-open-assigned', title: 'Assigned role', quota: 2, description: 'Make designs.', requirements: 'Design.' },
       { id: 'p-open-keep', title: 'Other role', quota: 1, description: 'Help events.', requirements: 'Planning.' },
@@ -72,6 +73,18 @@ function createDatabase() {
     description: '',
     instructions: '',
     status: 'draft',
+  });
+  addCampaign({
+    id: 'c-closed',
+    name: 'Closed campaign',
+    club: 'Student Activities Board (SAB)',
+    description: 'Existing closed campaign.',
+    instructions: 'Attach a CV.',
+    status: 'closed',
+    departmentId: 'd-closed',
+    positions: [
+      { id: 'p-closed', title: 'Closed role', quota: 1, description: 'Help events.', requirements: 'Planning.' },
+    ],
   });
 
   return state;
@@ -104,7 +117,7 @@ function createTestPool() {
       const campaign = state.campaigns.get(values[0]);
       return { rows: campaign ? [campaign] : [], rowCount: campaign ? 1 : 0 };
     }
-    if (text.includes('FROM departments WHERE campaign_id = $1')) {
+    if (text.startsWith('SELECT') && text.includes('FROM departments WHERE campaign_id = $1')) {
       const rows = [...state.departments.values()]
         .filter((department) => department.campaign_id === values[0]);
       return { rows, rowCount: rows.length };
@@ -112,13 +125,7 @@ function createTestPool() {
     if (text.includes('FROM positions p')) {
       const [campaignId, removedIds] = values;
       const rows = [...state.positions.values()]
-        .filter((position) => (
-          position.campaign_id === campaignId && removedIds.includes(position.id)
-        ))
-        .filter((position) => (
-          state.applicationPositionIds.has(position.id) ||
-          state.assignedPositionIds.has(position.id)
-        ))
+        .filter((position) => position.campaign_id === campaignId && removedIds.includes(position.id))
         .map((position) => ({
           id: position.id,
           title: position.title,
@@ -127,7 +134,7 @@ function createTestPool() {
         }));
       return { rows, rowCount: rows.length };
     }
-    if (text.includes('FROM positions WHERE campaign_id = $1')) {
+    if (text.startsWith('SELECT') && text.includes('FROM positions WHERE campaign_id = $1')) {
       const rows = [...state.positions.values()]
         .filter((position) => position.campaign_id === values[0]);
       return { rows, rowCount: rows.length };
@@ -140,14 +147,14 @@ function createTestPool() {
     }
 
     if (text.startsWith('INSERT INTO campaigns')) {
-      const [id, name, club, description, instructions, status, opensAt, closesAt] = values;
+      const [id, name, club, description, instructions, opensAt, closesAt] = values;
       const campaign = {
         id,
         name,
         club,
         description,
         instructions,
-        status,
+        status: 'draft',
         opens_at: opensAt,
         closes_at: closesAt,
       };
@@ -271,7 +278,12 @@ async function request(method, path, body, token = executiveToken) {
   });
 }
 
-function completeOpenBody(positionIds = ['p-open-applied', 'p-open-assigned', 'p-open-keep']) {
+function completeOpenBody(positionIds = [
+  'p-open-unprotected',
+  'p-open-applied',
+  'p-open-assigned',
+  'p-open-keep',
+]) {
   return {
     name: 'Open campaign revised',
     club: 'Student Activities Board (SAB)',
@@ -284,6 +296,7 @@ function completeOpenBody(positionIds = ['p-open-applied', 'p-open-assigned', 'p
       name: 'Media & Communications',
       positions: positionIds.map((id) => {
         const titles = {
+          'p-open-unprotected': 'Unused role',
           'p-open-applied': 'Applied role',
           'p-open-assigned': 'Assigned role',
           'p-open-keep': 'Other role',
@@ -417,11 +430,13 @@ test('campaign PUT replaces a draft while preserving supplied ids and allowing i
   assert.equal(body.campaign.departments[0].positions[0].id, 'p-keep');
   assert.match(body.campaign.departments[0].positions[1].id, /^p-[0-9a-f-]{36}$/);
   assert.match(body.campaign.departments[1].id, /^d-[0-9a-f-]{36}$/);
-  assert.deepEqual([...pool.state.departments.keys()].filter((id) => id.startsWith('d-')), [
-    'd-edit',
-    body.campaign.departments[1].id,
-    'd-open',
-  ]);
+  assert.deepEqual(
+    [...pool.state.departments.values()]
+      .filter((department) => department.campaign_id === 'c-draft')
+      .map((department) => department.id)
+      .sort(),
+    ['d-edit', body.campaign.departments[1].id].sort(),
+  );
   assert.equal(pool.state.positions.has('p-remove'), false);
 });
 
@@ -446,6 +461,40 @@ test('campaign PUT applies publish validation to an open campaign', async () => 
   assert.equal(response.status, 400);
   assert.equal(result.error.fields.closesAt, 'Closing date must be after the opening date.');
   assert.deepEqual(pool.state, before);
+});
+
+test('campaign PUT allows a valid open campaign update without changing its status', async () => {
+  const response = await request('PUT', '/c-open', completeOpenBody());
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.campaign.status, 'open');
+  assert.equal(body.campaign.name, 'Open campaign revised');
+  assert.deepEqual(
+    body.campaign.departments[0].positions.map((position) => position.id),
+    ['p-open-unprotected', 'p-open-applied', 'p-open-assigned', 'p-open-keep'],
+  );
+});
+
+test('campaign PUT requires every position quota when updating an open campaign', async () => {
+  const body = completeOpenBody();
+  delete body.departments[0].positions[0].quota;
+  const response = await request('PUT', '/c-open', body);
+  const result = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(result.error.fields['departments.0.positions.0.quota'], 'Quota must be an integer from 1 to 999.');
+});
+
+test('campaign PUT requires publish-complete values when updating a closed campaign', async () => {
+  const body = completeOpenBody(['p-closed']);
+  body.departments[0].id = 'd-closed';
+  delete body.departments[0].positions[0].quota;
+  const response = await request('PUT', '/c-closed', body);
+  const result = await response.json();
+
+  assert.equal(response.status, 400);
+  assert.equal(result.error.fields['departments.0.positions.0.quota'], 'Quota must be an integer from 1 to 999.');
 });
 
 test('campaign PUT refuses to remove positions with applications or interviewer assignments', async () => {

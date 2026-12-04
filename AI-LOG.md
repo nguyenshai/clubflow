@@ -548,6 +548,14 @@ Changed: added ten HTTP cases for campaign creation, draft replacement, open-cam
 Rejected: changes to `docs/api/` or `mock/`; the campaign contract remains the authority.
 By hand: `node --test test/campaign-write.test.js` had nine expected failures because the POST and PUT routes are not implemented yet (404); the missing-campaign case already returned its expected 404.
 
+#### 2026-12-04 — Campaign creation and full updates
+Tool: Copilot SDK in VS Code.
+Asked for: implement Executive-only campaign creation and full updates while respecting draft flexibility, publish validation, protected positions and the confirmed-schedule lock.
+Kept: the existing API contract, transactional database pattern and server-generated IDs for new campaign records.
+Changed: added draft creation and full campaign replacement; preserved valid child IDs, validated open and closed campaign updates, and refused removal of positions with applications or interviewer assignments. Corrected the test database's SQL dispatch so DELETE statements cannot be mistaken for SELECTs, and made its retained-child assertions campaign-scoped.
+Rejected: changes to `docs/api/` or `mock/`, and edits after a schedule is confirmed.
+By hand: `node --test test/campaign-write.test.js` passed 13/13; `npm test` passed 40/40; `git diff --check` passed and `git diff -- docs/api mock` remained empty.
+
 #### 2026-12-04 — PA4 brief task/prompt format
 Tool: Copilot SDK in VS Code.
 Asked for: present the PA4 tasks in the existing Task/Prompt format, describing the substantive work naturally rather than copying short acknowledgements.

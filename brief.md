@@ -696,4 +696,31 @@ The initial four tests failed because the campaign route did not exist. The comp
 Continue with the next PA4 task on the assigned branch. Implement the documented campaign read endpoints for the visitor and Executive flows. Follow the campaign visibility rules, add HTTP tests for the expected states and roles, and recheck the work before moving on to campaign writes or interview setup.
 ```
 
-The task is complete: the current campaign, campaign-by-id and Executive campaign-list endpoints are implemented, with five focused HTTP cases. No contract or mock changes were needed. Campaign creation, editing, closing and interview-setup endpoints remain in the PA4 scope.
+The task is complete: the current campaign, campaign-by-id and Executive campaign-list endpoints are implemented, with focused HTTP cases. No contract or mock changes were needed. Campaign closing and interview-setup endpoints remain in the PA4 scope.
+
+### Task 4: Campaign creation and full updates
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Add the documented Executive-only campaign write operations while preserving draft flexibility and the campaign lifecycle rules.
+
+**Prompt text:**
+
+```text
+Continue the assigned PA4 campaign backend work by implementing Executive-only draft creation and full campaign updates. Allow incomplete values for drafts, require publish-valid data for open and closed campaigns, preserve existing child IDs, and protect positions with applications or interviewer assignments. Lock edits after schedule confirmation. Add HTTP tests first, then implement without changing the contract or mock, and recheck all server tests.
+```
+
+#### Completed work
+
+- Added `POST /api/campaigns` to create drafts with server-generated campaign, department and position IDs. A draft can be created with only its required name.
+- Added `PUT /api/campaigns/:id` as a full replacement: supplied child IDs must belong to the campaign and are preserved; new children receive server-generated IDs.
+- Draft updates may remain incomplete. Open and closed campaigns must satisfy the publish checks; confirmed interview schedules make campaigns read-only.
+- Prevented removal of positions that already have applications or interviewer assignments. Campaign and child-record writes run in one transaction.
+- Added HTTP coverage for validation, authorization, successful draft/open updates, missing position quotas on open/closed campaigns, protected positions, schedule locks and missing campaigns.
+
+#### Verification
+
+- `node --test test/campaign-write.test.js`: 13/13 passed.
+- `npm test`: 40/40 passed.
+- `git diff --check` passed; `docs/api/` and `mock/` remain unchanged.
