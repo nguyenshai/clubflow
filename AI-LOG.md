@@ -540,6 +540,14 @@ Changed: added the three GET routes, shared campaign loading/response mapping, a
 Rejected: changes to `docs/api/` or `mock/`, and campaign write or interview-setup endpoints in this task.
 By hand: `node --test test/r1-publish-campaign.test.js` passed 13/13; `npm test` passed 27/27. `git diff -- docs/api mock` remained empty.
 
+#### 2026-12-04 — Campaign write API tests
+Tool: Copilot SDK in VS Code.
+Asked for: implement the next campaign task test-first, covering creation of drafts and full-campaign updates.
+Kept: the contract's draft allowances, Executive role restriction, open-campaign publish checks, position-use protection and confirmed-schedule lock.
+Changed: added ten HTTP cases for campaign creation, draft replacement, open-campaign validation, protected positions, schedule confirmation and authorization.
+Rejected: changes to `docs/api/` or `mock/`; the campaign contract remains the authority.
+By hand: `node --test test/campaign-write.test.js` had nine expected failures because the POST and PUT routes are not implemented yet (404); the missing-campaign case already returned its expected 404.
+
 #### 2026-12-04 — PA4 brief task/prompt format
 Tool: Copilot SDK in VS Code.
 Asked for: present the PA4 tasks in the existing Task/Prompt format, describing the substantive work naturally rather than copying short acknowledgements.
