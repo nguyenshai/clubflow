@@ -76,6 +76,13 @@ jobs:
         run: npm test
         working-directory: server
 
+      - name: Test application API integration
+        run: npm run test:integration
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://clubflow:clubflow@localhost:5432/clubflow_ci
+          JWT_SECRET: ci-test-only-not-a-secret
+
       - name: Build client
         run: npm run build
         working-directory: client

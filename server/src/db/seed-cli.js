@@ -6,7 +6,7 @@ const config = readConfig();
 const pool = createPool(config.databaseUrl);
 
 try {
-  await seedDatabase(pool);
+  await seedDatabase(pool, { uploadDir: config.uploadDir });
   console.log('Demo data is seeded.');
 } finally {
   await pool.end();

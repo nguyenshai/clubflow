@@ -385,7 +385,7 @@ export async function findApplicationRow(db, applicationId, forUpdate = false) {
   const result = await db.query(
     `SELECT a.id, a.campaign_id, a.applicant_id, a.position_id, a.full_name, a.student_id,
             a.email, a.phone, a.faculty, a.study_year, a.status, a.submitted_at,
-            a.statement, a.cv_original_name, a.cv_size_bytes, a.note,
+            a.statement, a.cv_original_name, a.cv_storage_name, a.cv_size_bytes, a.note,
             p.title AS position_title, d.name AS department_name
      FROM applications a
      JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id

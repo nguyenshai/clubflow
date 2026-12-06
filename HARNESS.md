@@ -58,6 +58,9 @@ $env:JWT_SECRET = "local-check-only-not-a-real-secret"
 npm --prefix server run migrate
 npm --prefix server run seed
 npm --prefix server run seed
+# The seed includes A01–A12 and writes their demo PDFs under UPLOAD_DIR (default: server/uploads).
+$env:TEST_DATABASE_URL = $env:DATABASE_URL
+npm --prefix server run test:integration
 
 # 5. Production client bundle verification
 npm --prefix client run build

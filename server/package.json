@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
+    "test:integration": "node --test integration/*.integration.js",
     "migrate": "node src/db/migrate-cli.js",
     "seed": "node src/db/seed-cli.js"
   },
