@@ -249,9 +249,11 @@ export function createApplicationsRouter({ pool, jwtSecret, uploadDir }) {
     const [itemsResult, countResult, statsResult] = await Promise.all([
       pool.query(
         `SELECT a.id, a.applicant_id, a.full_name, a.student_id, a.status, a.submitted_at,
+                ar.decision AS result_decision, ar.published_at AS result_published_at,
                 p.id AS position_id, p.title AS position_title
          FROM applications a
          JOIN positions p ON p.campaign_id = a.campaign_id AND p.id = a.position_id
+         LEFT JOIN application_results ar ON ar.application_id = a.id
          WHERE ${where}
          ORDER BY ${parsed.value.orderBy}, a.id ${parsed.value.order}
          LIMIT $${limitParam} OFFSET $${offsetParam}`,
@@ -280,6 +282,12 @@ export function createApplicationsRouter({ pool, jwtSecret, uploadDir }) {
         position: { id: row.position_id, title: row.position_title },
         status: row.status,
         submittedAt: toVietnamIso(row.submitted_at),
+        result: row.result_decision
+          ? {
+              decision: row.result_decision,
+              publishedAt: toVietnamIso(row.result_published_at),
+            }
+          : null,
       })),
       page: parsed.value.page,
       pageSize: parsed.value.pageSize,

@@ -103,6 +103,10 @@ after(async () => {
       'DELETE FROM interviews WHERE application_id IN (SELECT id FROM applications WHERE applicant_id = $1)',
       [applicantId],
     );
+    await pool.query(
+      'DELETE FROM application_results WHERE application_id IN (SELECT id FROM applications WHERE applicant_id = $1)',
+      [applicantId],
+    );
     await pool.query('DELETE FROM applications WHERE applicant_id = $1', [applicantId]);
     await pool.query('DELETE FROM users WHERE id = $1', [applicantId]);
     if (setupStatus) {
@@ -133,6 +137,10 @@ test('application API validates submissions, enforces ownership and supports rev
     shortlisted: 4,
     rejected: 3,
   });
+
+  const setup = await request('/api/interview-setup', { token: executiveToken });
+  assert.equal(setup.response.status, 200);
+  assert.equal(setup.data.setup.interviewDate, '2026-12-16');
 
   const seededDetail = await request('/api/applications/A01', { token: executiveToken });
   assert.equal(seededDetail.response.status, 200);
@@ -256,11 +264,23 @@ test('application API validates submissions, enforces ownership and supports rev
     token: executiveToken,
   });
   assert.equal(list.response.status, 200);
-  assert.ok(
-    list.data.items.some((item) => item.id === application.id),
-    JSON.stringify(list.data),
-  );
+  const listedApplication = list.data.items.find((item) => item.id === application.id);
+  assert.ok(listedApplication, JSON.stringify(list.data));
+  assert.equal(listedApplication.result, null);
   assert.ok(list.data.stats.applications >= 1);
+
+  await pool.query('INSERT INTO application_results (application_id, decision, published_at) VALUES ($1, $2, NULL)', [
+    application.id,
+    'pass',
+  ]);
+  const listWithDraftResult = await request('/api/applications?status=shortlisted&pageSize=50', {
+    token: executiveToken,
+  });
+  const listedDraft = listWithDraftResult.data.items.find((item) => item.id === application.id);
+  assert.deepEqual(listedDraft.result, { decision: 'pass', publishedAt: null });
+  const applicantView = await request(`/api/me/applications/${application.id}`, { token: applicantToken });
+  assert.equal(applicantView.data.application.result, null);
+
   const csv = await request('/api/applications/export?status=shortlisted', { token: executiveToken });
   assert.equal(csv.response.status, 200);
   assert.match(csv.data, /id,applicant,studentId,position,status,submittedAt/);

@@ -40,7 +40,10 @@ export default function ResultsPage() {
     try {
       const res = await setApplicationResult(appId, decision);
       setResults((prev) => ({ ...prev, [appId]: res.application.result }));
-      setNotice({ tone: 'success', text: `Saved result (${decision.toUpperCase()}) for ${appId}. Not visible to applicant until published.` });
+      setNotice({
+        tone: 'success',
+        text: `Saved result (${decision.toUpperCase()}) for ${appId}. Not visible to applicant until published.`,
+      });
     } catch (err) {
       setNotice({ tone: 'danger', text: err.message });
     } finally {
@@ -100,7 +103,8 @@ export default function ResultsPage() {
               isEmpty={(d) => (d.items ?? []).length === 0}
               emptyText="No shortlisted applications to evaluate."
             >
-              {() => {
+              {(appsData) => {
+                const applicationResults = new Map((appsData.items ?? []).map((app) => [app.id, app.result]));
                 const rows = schedule.items ?? [];
                 if (rows.length === 0) {
                   return <p className="text-body-secondary py-3">No confirmed interviews found.</p>;
@@ -111,7 +115,7 @@ export default function ResultsPage() {
                     {rows.map((iv) => {
                       const appId = iv.applicationId;
                       const asmt = assessments[iv.id];
-                      const res = results[appId];
+                      const res = results[appId] ?? applicationResults.get(appId) ?? null;
                       const published = Boolean(res?.publishedAt);
                       const selectedDecision = decisions[appId] ?? res?.decision ?? 'pass';
 
@@ -125,11 +129,14 @@ export default function ResultsPage() {
                                     {appId} — {iv.applicant.name} ({iv.applicant.studentId})
                                   </h2>
                                   <div className="small text-body-secondary">
-                                    {iv.position.title} · {formatZonedTime(iv.start)}–{formatZonedTime(iv.end)} · {iv.room?.name} · Interviewer: {iv.interviewer?.name}
+                                    {iv.position.title} · {formatZonedTime(iv.start)}–{formatZonedTime(iv.end)} ·{' '}
+                                    {iv.room?.name} · Interviewer: {iv.interviewer?.name}
                                   </div>
                                 </div>
                                 {published ? (
-                                  <span className={`badge ${res.decision === 'pass' ? 'text-bg-success' : 'text-bg-danger'}`}>
+                                  <span
+                                    className={`badge ${res.decision === 'pass' ? 'text-bg-success' : 'text-bg-danger'}`}
+                                  >
                                     Published: {res.decision.toUpperCase()} ({formatDateTime(res.publishedAt)})
                                   </span>
                                 ) : res ? (
@@ -151,17 +158,19 @@ export default function ResultsPage() {
                                     Load Interviewer Assessment
                                   </button>
                                 )}
-                                {asmt?.status === 'loading' && <span className="small text-body-secondary">Loading assessment…</span>}
+                                {asmt?.status === 'loading' && (
+                                  <span className="small text-body-secondary">Loading assessment…</span>
+                                )}
                                 {asmt?.status === 'empty' && (
-                                  <span className="small text-body-secondary">No interviewer assessment submitted yet.</span>
+                                  <span className="small text-body-secondary">
+                                    No interviewer assessment submitted yet.
+                                  </span>
                                 )}
-                                {asmt?.status === 'error' && (
-                                  <span className="small text-danger">{asmt.error}</span>
-                                )}
+                                {asmt?.status === 'error' && <span className="small text-danger">{asmt.error}</span>}
                                 {asmt?.status === 'ready' && asmt.data && (
                                   <div className="p-3 bg-light rounded border small">
-                                    <strong>Assessment ({asmt.data.interviewer.name}):</strong> Score {asmt.data.score}/10 · Recommendation:{' '}
-                                    <strong>{asmt.data.recommendation.toUpperCase()}</strong>
+                                    <strong>Assessment ({asmt.data.interviewer.name}):</strong> Score {asmt.data.score}
+                                    /10 · Recommendation: <strong>{asmt.data.recommendation.toUpperCase()}</strong>
                                     <div className="mt-1">{asmt.data.comments}</div>
                                   </div>
                                 )}
