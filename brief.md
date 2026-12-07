@@ -857,3 +857,36 @@ làm phần của Huy có quy định trong PA4-PA6
 - Red test-first run before `d359fa3`: 55 existing server tests passed and all 17 new R5–R8/S4 tests failed with 404 as expected.
 - Green implementation & full gate suite: `format:check` passed, `lint` passed, `client test` passed 58/58, `mock test` passed 114/114, `server test` passed 73/73, and `client build` succeeded; `git diff -- docs/api mock server/test` after implementation remained empty.
 - PostgreSQL 17 `migrate` + double `seed` and `checks/ci-runs.png` are noted honestly for execution on the integrated `main` branch and GitHub Actions (`postgres:17` service) since this Windows machine has no local PostgreSQL daemon.
+
+## PA#6 — Hải: integration and recorded demo
+
+### Task 1: Integrate the remaining backend work and verify Huy's C8–C11 demo
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Integrate the compatible Huy and Trung branch work on the current main base, publish it safely, and deliver a real C8–C11 demo if a recording is missing.
+
+**Prompt text:**
+
+```text
+Đọc các nhánh của Huy và Trung, đối chiếu với kế hoạch PA4–PA6 và tiếp tục phần tích hợp còn lại. Nếu an toàn thì đẩy lên main; kiểm tra phần demo C8–C11 của Huy và tạo bản ghi thực tế nếu còn thiếu. Sau đó cập nhật AI-LOG.md và các tài liệu trực tiếp phục vụ việc nộp, giữ nguyên những nội dung đã có.
+```
+
+#### Completed work
+
+- Integrated Trung's applications/CV APIs, demo data and PostgreSQL integration test into the current server without merging his older-base branch wholesale; included Huy's schedule, assessment and results work.
+- Fixed two issues found in the real browser run: PostgreSQL `DATE` values were displayed one day early in Vietnam, and persisted Executive result decisions were not reloaded after navigation or refresh.
+- Pushed the integration as `e80efd6` and the date/result fixes as `c9b3e40` to both `main` and `hai-pa6-integration`.
+- Recorded Huy's actual schedule-to-published-result walkthrough in a 49-second WebM; the complete Playwright script is retained separately as a session artifact.
+
+#### Verification
+
+- Server tests: 73/73; PostgreSQL integration: 1/1 on an isolated migrated and seeded regression database; client tests: 58/58.
+- Prettier, ESLint and the production client build passed.
+- The browser run verified schedule generation (six shortlisted applications), conflict resolution, assignment, reload persistence, confirmation, assessment submission, unpublished-result privacy, and the published applicant result and notification.
+- GitHub Actions [run #6](https://github.com/nguyenshai/clubflow/actions/runs/47686111002) for `c9b3e40` succeeded.
+
+#### Handoff
+
+- Root `BACKEND.md` remains Trung's assigned write-up; this integration did not replace or claim completion of that deliverable. The existing PA#3 self-assessment is also left intact rather than being rewritten without the PA#6 rubric and team agreement.

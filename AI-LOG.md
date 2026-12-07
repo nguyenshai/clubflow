@@ -627,3 +627,15 @@ Kept: strict evidence rules from the work plan (no invented CI history or synthe
 Changed: wrote `HARNESS.md` covering the team, gate table, fresh-copy instructions (including Windows `core.autocrlf=false` so Prettier's LF check matches Linux CI), the five-commit `AGENTS.md` timeline (`3f23256` to `598a9c3`), four real PA#3/PA#4 incidents (`27e6eca`, `27bff9c`, `cb07eee`/`0b3225a`, `148c0d1`), human gates, and retrospective improvements; captured all six Node/Vite gates verbatim in `checks/gates-final.txt` (`7b9bf68`); added `docs/plans/2026-12-06-huy-pa6-demo-guide.md` (`fc40df0`).
 Rejected: weakening Prettier's `endOfLine` rule in `.prettierrc.json` when `core.autocrlf=true` caused CRLF warnings on Windows, or fabricating `checks/ci-runs.png` before pushing to GitHub Actions.
 By hand: set local `core.autocrlf=false`, refreshed working tree to exact Git LF blobs, and verified `format:check`, `lint`, `client test` (58/58), `mock test` (114/114), `server test` (73/73) and `client build` all exited 0.
+
+## PA#6
+
+### Hải
+
+#### 2026-12-07 — Application API integration and Huy's C8–C11 demo
+Tool: Copilot SDK in VS Code.
+Asked for: review Huy's and Trung's branches against the remaining team plan, integrate the compatible work on the current main base, push when safe, and create Huy's real demo recording if one was still missing.
+Kept: the current `main` base, the existing application and scheduling contracts, Huy's C8–C11 routes and tests, and the repository's existing demo seed conventions.
+Changed: selectively integrated the applications/CV API work, demo records and PostgreSQL integration test from Trung's older branch rather than merging that branch wholesale. Pushed `e80efd6` to `main`. The real UI dry-run exposed two integration defects: PostgreSQL `DATE` values were parsed as local-midnight timestamps and displayed one day early in Vietnam, and the Executive results page did not reload saved results. Added a PostgreSQL DATE type parser, returned saved result state in the Executive applications list, updated the results screen to render that persisted state, and added regression assertions; pushed the fixes as `c9b3e40`. Recorded Huy's C8–C11 flow as a 49-second WebM and retained the complete Playwright script as session artifacts.
+Rejected: merging Trung's entire branch, which was based on an older project revision; changing the API contract or mock; force-pushing; and treating the pre-generation empty schedule as an API failure.
+By hand: server tests passed 73/73, PostgreSQL integration passed 1/1 on a separate migrated and seeded regression database, client tests passed 58/58, and Prettier, ESLint and the production build passed. The browser demo verified the six-row schedule, conflict resolution, assignments, persistence after reload, schedule confirmation, interviewer assessment, unpublished-result privacy and the applicant's published PASS notification. GitHub Actions run [#6](https://github.com/nguyenshai/clubflow/actions/runs/47686111002) for `c9b3e40` succeeded. Both `main` and `hai-pa6-integration` point to `c9b3e40`.
