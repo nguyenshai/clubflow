@@ -589,6 +589,24 @@ Changed: organized the PA4 foundation, R1 publication and campaign-read work und
 Rejected: rewriting earlier PA3 entries or inventing PA5 task prompts; no standalone PA5 task section exists in the current brief or AI-LOG.
 By hand: checked that the diff is confined to the newly written PA4 brief section and does not change `docs/api/` or `mock/`.
 
+### Huy
+
+#### 2026-12-06 — Red HTTP tests for R5–R8 and S4 (schedule and assessments)
+Tool: Antigravity (Gemini 4 Carbon).
+Asked for: implement Huy's assigned PA#4–PA#6 work following the team work plan, starting test-first with HTTP rule and ownership tests for C8–C11.
+Kept: the existing PA#3 contracts (`05-schedule.md`, `06-assessments-results.md`, `07-after-confirm.md`), mock server, and Hải's 55 server tests on `main`.
+Changed: fast-forwarded `huy` onto `origin/main` (`598a9c3`) and added `server/test/helpers/schedule-test-pool.js` (strictly verb-dispatched SQL test pool per the PA#5 rule) plus 17 HTTP tests across `r5-schedule-generate.test.js`, `r6-schedule-conflicts.test.js`, `r7-schedule-confirm.test.js`, `r8-assessments-results.test.js` and `s4-schedule-assessments.test.js`, committed red in `5578ce9`.
+Rejected: combining tests and implementation in one commit, editing `docs/api/` or `mock/`, or skipping rule ID prefixes on test names.
+By hand: ran `npm --prefix server test` before committing `5578ce9`; confirmed all 55 existing tests passed and all 17 new tests failed with 404 because the C8–C11 routes were not mounted yet.
+
+#### 2026-12-06 — Schedule, interviews, assessments, results and notifications APIs (C8–C11)
+Tool: Antigravity (Gemini 4 Carbon).
+Asked for: implement the Express/PostgreSQL endpoints for C8–C11 so the committed R5–R8 and S4 HTTP tests pass without altering contracts, mock or test files, and prepare Huy's `BACKEND.md` handoff.
+Kept: all contract status codes, field error messages, `+07:00` timestamps, parameterized SQL queries, and `interview_setups.schedule_status = 'confirmed'` lock compatibility with Hải's campaign and setup routes.
+Changed: added `saved_at`/`confirmed_at` on `interview_setups` and `type`/`application_id`/`title` on `notifications` in `server/db/schema.sql`; implemented `server/src/services/schedule-rules.js`, `server/src/data/schedule.js`, `server/src/routes/schedule.js` and `server/src/routes/assessments.js`; mounted both routers in `server/src/app.js` (`d359fa3`); wrote `docs/plans/2026-12-06-huy-backend-handoff.md` with verbatim test names and Appendix A walkthroughs (`fc40df0`).
+Rejected: editing any committed test in `server/test/`, adding extra npm dependencies, or adding a second `.sql` file in `server/db/` that would break `migrations.test.js`'s single-`schema.sql` assertion.
+By hand: verified `npm --prefix server test` passed 73/73, `git diff -- docs/api mock server/test` was empty, and Prettier formatting passed on all new server modules.
+
 ## PA#5
 
 ### Hải
@@ -608,3 +626,13 @@ Kept: the existing PA3 and PA4 entries in `brief.md` and `AI-LOG.md`.
 Changed: added a replacement-update rule from the PA3 missing-`departments` incident (`27e6eca`), and a SQL-test-double rule from the PA4 `DELETE`/`SELECT` dispatch defect (`148c0d1`).
 Rejected: rewriting earlier entries, claiming a GitHub run that has not happened, or taking over Huy's `HARNESS.md`.
 By hand: checked both commit references against the repository history and verified `git diff --check`.
+
+### Huy
+
+#### 2026-12-06 — HARNESS.md, local gate verification and PA6 demo preparation
+Tool: Antigravity (Gemini 4 Carbon).
+Asked for: complete Huy's PA#5 and PA#6 deliverables from the work plan (`HARNESS.md`, `checks/gates-final.txt`, and Interviewer/assessment/results demo & viva preparation).
+Kept: strict evidence rules from the work plan (no invented CI history or synthetic incidents; honest statement that PA#2/PA#3 had no GitHub Actions and that local Windows verification lacked a local PostgreSQL daemon).
+Changed: wrote `HARNESS.md` covering the team, gate table, fresh-copy instructions (including Windows `core.autocrlf=false` so Prettier's LF check matches Linux CI), the five-commit `AGENTS.md` timeline (`3f23256` to `598a9c3`), four real PA#3/PA#4 incidents (`27e6eca`, `27bff9c`, `cb07eee`/`0b3225a`, `148c0d1`), human gates, and retrospective improvements; captured all six Node/Vite gates verbatim in `checks/gates-final.txt` (`7b9bf68`); added `docs/plans/2026-12-06-huy-pa6-demo-guide.md` (`fc40df0`).
+Rejected: weakening Prettier's `endOfLine` rule in `.prettierrc.json` when `core.autocrlf=true` caused CRLF warnings on Windows, or fabricating `checks/ci-runs.png` before pushing to GitHub Actions.
+By hand: set local `core.autocrlf=false`, refreshed working tree to exact Git LF blobs, and verified `format:check`, `lint`, `client test` (58/58), `mock test` (114/114), `server test` (73/73) and `client build` all exited 0.

@@ -828,3 +828,32 @@ Continue.
 
 - Checked the two incident references against the repository history.
 - `git diff --check` passed; the earlier milestone entries remain unchanged.
+
+
+# PA#4 & PA#5 — Huy (schedule, assessments, results, notifications & harness)
+
+### Task 1: PA#4 C8–C11 backend (R5–R8, S4), PA#5 `HARNESS.md` & gates, and PA#6 demo preparation
+
+#### Prompt #1
+> **Tool:** Antigravity (Gemini 4 Carbon)
+>
+> **Goal:** Execute Nguyễn Cát Huy's assigned PA#4, PA#5 and PA#6 tasks as specified in the team's `PA4-PA6-work-plan.docx`, following `AGENTS.md` test-first and evidence rules on top of `origin/main`.
+
+**Prompt text:**
+
+```text
+làm phần của Huy có quy định trong PA4-PA6
+```
+
+#### Completed work
+
+- **PA#4 test-first HTTP suite (`5578ce9`):** Synced branch `huy` onto `origin/main` (`598a9c3`) and committed 17 failing HTTP tests first across `server/test/r5-schedule-generate.test.js`, `r6-schedule-conflicts.test.js`, `r7-schedule-confirm.test.js`, `r8-assessments-results.test.js` and `s4-schedule-assessments.test.js`, backed by a verb-dispatched test pool (`server/test/helpers/schedule-test-pool.js`).
+- **PA#4 C8–C11 Express/PostgreSQL implementation (`d359fa3`):** Implemented all 13 endpoints from `05-schedule.md` and `06-assessments-results.md` in `server/src/services/schedule-rules.js`, `server/src/data/schedule.js`, `server/src/routes/schedule.js` and `server/src/routes/assessments.js`, wired into `server/src/app.js` with persistence columns for `saved_at`, `confirmed_at` and structured notifications in `server/db/schema.sql`.
+- **PA#5 harness dossier & local gate log (`7b9bf68`):** Authored `HARNESS.md` with the team split, gate table, fresh-copy run guide, five-commit `AGENTS.md` timeline, four verified PA#3/PA#4 incidents, human gates and retrospective; recorded real outputs of all local gates in `checks/gates-final.txt`.
+- **PA#4 `BACKEND.md` handoff & PA#6 demo/viva guide (`fc40df0`):** Added `docs/plans/2026-12-06-huy-backend-handoff.md` (exact test titles and Appendix A walkthroughs for Trung) and `docs/plans/2026-12-06-huy-pa6-demo-guide.md` (live C8–C11 script, R7/R8/S4 failure checks, and code defense notes).
+
+#### Verification
+
+- Red test-first run before `d359fa3`: 55 existing server tests passed and all 17 new R5–R8/S4 tests failed with 404 as expected.
+- Green implementation & full gate suite: `format:check` passed, `lint` passed, `client test` passed 58/58, `mock test` passed 114/114, `server test` passed 73/73, and `client build` succeeded; `git diff -- docs/api mock server/test` after implementation remained empty.
+- PostgreSQL 17 `migrate` + double `seed` and `checks/ci-runs.png` are noted honestly for execution on the integrated `main` branch and GitHub Actions (`postgres:17` service) since this Windows machine has no local PostgreSQL daemon.
