@@ -86,7 +86,7 @@ Files are under `server/src/`, tests under `server/test/`. The requests for each
 
 | Id | What | Where enforced | Test names (file) | Requests |
 |---|---|---|---|---|
-| R1 | A campaign publishes only when complete | `routes/campaigns.js` (`validateForPublish`, `POST /:id/publish`) | `r1-publish-campaign.test.js`:<br>`R1 publishes a complete campaign`<br>`R1 rejects a closing date before the opening date and leaves the campaign draft`<br>`R1 rejects missing campaign requirements and leaves the campaign draft`<br>`R1 rejects a position with an invalid quota and leaves the campaign draft`<br>`R1 validates all required department and position fields`<br>`R1 requires an executive and returns not found for an unknown campaign`<br>`R1 refuses an already-open campaign and leaves another draft unchanged`<br>`R1 refuses to publish a campaign that is no longer a draft` | [R1](#r1) |
+| R1 | A campaign publishes only when complete | `routes/campaigns.js` (`validateForPublish`, `POST /:id/publish`) | `r1-publish-campaign.test.js`:<br>`R1 publishes a complete campaign`<br>`R1 rejects a closing date before the opening date and leaves the campaign draft`<br>`R1 rejects missing campaign requirements and leaves the campaign draft`<br>`R1 rejects a position with an invalid quota and leaves the campaign draft`<br>`R1 validates all required department and position fields`<br>`R1 requires an executive and returns not found for an unknown campaign`<br>`R1 refuses an already-open campaign and leaves another draft unchanged`<br>`R1 refuses to publish a campaign that is no longer a draft`<br>`r1-campaign-ids.test.js`:<br>`R1 a campaign created on a fresh seed gets the contract ids c-draft-1, d-draft-1 and p-draft-1` | [R1](#r1) |
 | R2 | An application is checked before it is stored | `routes/applications.js` (`POST /applications`), `services/application-rules.js` (`checkForm`), `services/files.js` | `r2-apply.test.js`:<br>`R2 a complete application is stored and answered as the applicant sees it`<br>`R2 a CV over 5 MB, a statement over 300 words or a slot the club does not offer is refused and nothing is stored`<br>`R2 every field of the form is checked, with one message per field`<br>`R2 only applicants apply, and only while the campaign is open` | [R2](#r2) |
 | R3 | One application per position | `routes/applications.js` (duplicate check in the transaction); unique constraint in `db/schema.sql` | `r3-duplicate.test.js`:<br>`R3 second application for the same position returns 409 with the existing id`<br>`R3 applying for another position of the same campaign is allowed, once` | [R3](#r3) |
 | R4 | A decision changes one application | `routes/applications.js` (`POST /applications/:id/decision`, `PUT /applications/:id/note`, `WHERE id = $1`) | `r4-decision.test.js`:<br>`R4 shortlisting or rejecting A01 leaves A02 as it was`<br>`R4 the internal note stays with the application it was written on`<br>`R4 a decision or a note is checked and only the Executive may make it` | [R4](#r4) |
@@ -136,12 +136,11 @@ The team has **no product-owner post or answer** to link, so none is cited. The 
 
 Every endpoint of `docs/api/README.md` has a route, and every rule and flaw has tests that pass. What does not work, or is not shown yet:
 
-1. **A new campaign gets a random id** (`c-<uuid>`, `server/src/routes/campaigns.js`), while `docs/api/02-campaigns.md` and the [R1](#r1) check use `c-draft-1`, `d-draft-1`, `p-draft-1`. The examples after `POST /api/campaigns` that name `c-draft-1` answer 404 on our server. Publishing itself is checked in `r1-publish-campaign.test.js`, on campaigns the tests create.
-2. **S2 and S3 have tests, but their names do not start with the id:** `configuration refuses to start without a JWT secret` (`config.test.js`) and `auth database lookup parameterizes email and CORS is not enabled for arbitrary origins` (`auth.test.js`).
-3. The duplicate-application message differs from the contract example: the server says "You already applied for this position.", `04-applications.md` says "You have already applied for this position." Status, code and field names match.
-4. Every seeded CV is the same generated sample PDF, so the seeded `cv.size` does not match the file.
-5. `APP_TODAY` is read and checked at start-up but no rule uses it (see section 2).
-6. The C1–C11 browser walk has not been repeated on this commit. The last recorded walk covers C5–C7 on the applications server (`docs/evidence/c5-c7.md`, 46/46). The 401 after a restart with another `JWT_SECRET` is handled in the front end ("Your session has ended. Sign in again.") but not recorded on this commit.
+1. **S2 and S3 have tests, but their names do not start with the id:** `configuration refuses to start without a JWT secret` (`config.test.js`) and `auth database lookup parameterizes email and CORS is not enabled for arbitrary origins` (`auth.test.js`).
+2. The duplicate-application message differs from the contract example: the server says "You already applied for this position.", `04-applications.md` says "You have already applied for this position." Status, code and field names match.
+3. Every seeded CV is the same generated sample PDF, so the seeded `cv.size` does not match the file.
+4. `APP_TODAY` is read and checked at start-up but no rule uses it (see section 2).
+5. The C1–C11 browser walk has not been repeated on this commit. The last recorded walk covers C5–C7 on the applications server (`docs/evidence/c5-c7.md`, 46/46). The 401 after a restart with another `JWT_SECRET` is handled in the front end ("Your session has ended. Sign in again.") but not recorded on this commit.
 
 ## Appendix A: the checks, one rule at a time
 
@@ -179,7 +178,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION", "message": "The campaign cannot be published yet.", "fields": {"club": …, "description": …, "instructions": …, "closesAt": "Closing date must be after the opening date.", "departments.0.positions.0.quota": "Quota must be an integer from 1 to 999."}, "details": {}}}
+{"error": {"code": "VALIDATION", "message": "The campaign cannot be published yet.", "fields": {"club": …, "description": …, "instructions": …, "closesAt": "Closing date must be after the opening date."}, "details": {}}}
 ```
 
 ```http
@@ -194,7 +193,7 @@ Content-Type: application/json
 {"campaign": {"id": "c-draft-1", "status": "draft", …}}
 ```
 
-- **What it shows:** every missing field, the dates in the wrong order and a position with no quota are named in one 400, and the campaign stays a draft. The publish of a complete draft is in `docs/api/02-campaigns.md`.
+- **What it shows:** every missing field and the dates in the wrong order are named in one 400, and the campaign stays a draft. A wrong quota is refused when the draft is saved (`400` from `POST /api/campaigns`), and at publish in the test `R1 rejects a position with an invalid quota and leaves the campaign draft`. The publish of a complete draft is in `docs/api/02-campaigns.md`.
 
 ### R2
 
