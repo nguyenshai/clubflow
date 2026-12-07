@@ -97,6 +97,7 @@ function cloneState(state) {
 function createTestPool() {
   let state = createDatabase();
   let transactionSnapshot;
+  const sequences = {};
 
   async function query(text, values = []) {
     if (text === 'BEGIN') {
@@ -113,13 +114,12 @@ function createTestPool() {
       return { rows: [], rowCount: 0 };
     }
 
-    // New ids: c-draft-N, d-draft-N, p-draft-N after the highest stored one (docs/api/02-campaigns.md).
-    if (text.startsWith('LOCK TABLE')) return { rows: [], rowCount: 0 };
-    if (text.startsWith('SELECT COALESCE(MAX(substring(id')) {
-      const [, prefix, table] = text.match(/\^(\w)-draft-.* FROM (\w+)$/);
-      const pattern = new RegExp(`^${prefix}-draft-(\\d+)$`);
-      const numbers = [...state[table].keys()].map((id) => Number(pattern.exec(id)?.[1] ?? 0));
-      return { rows: [{ next: Math.max(0, ...numbers) + 1 }], rowCount: 1 };
+    // New ids: c-draft-N, d-draft-N, p-draft-N from the sequences of db/schema.sql (docs/api/02-campaigns.md).
+    // Like a real sequence, a counter only goes up and a ROLLBACK does not take it back.
+    if (text.startsWith('SELECT nextval(')) {
+      const [, sequence] = text.match(/nextval\('(\w+)'\)/);
+      sequences[sequence] = (sequences[sequence] ?? 0) + 1;
+      return { rows: [{ next: String(sequences[sequence]) }], rowCount: 1 };
     }
     if (text.includes('FROM campaigns') && text.includes('WHERE id = $1')) {
       const campaign = state.campaigns.get(values[0]);
