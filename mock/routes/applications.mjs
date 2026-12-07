@@ -72,6 +72,7 @@ const listItem = (db, a) => ({
   position: { id: a.positionId, title: positionOf(db, a).title },
   status: a.status,
   submittedAt: a.submittedAt,
+  result: a.result ?? null,
 });
 
 // No note; an unpublished result stays hidden from the applicant.

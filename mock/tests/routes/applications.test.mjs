@@ -13,7 +13,7 @@ test('seed stats are 12/11/5/4/3', async () => {
   assert.deepEqual(r.body.stats, { applications: 12, applicants: 11, submitted: 5, shortlisted: 4, rejected: 3 });
   assert.equal(r.body.total, 12);
   assert.equal(r.body.items.length, 10);
-  assert.deepEqual(Object.keys(r.body.items[0]).sort(), ['applicant', 'id', 'position', 'status', 'submittedAt']);
+  assert.deepEqual(Object.keys(r.body.items[0]).sort(), ['applicant', 'id', 'position', 'result', 'status', 'submittedAt']);
 });
 
 test('list in empty mode returns zero stats', async () => {
