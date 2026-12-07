@@ -973,3 +973,29 @@ Push the completed assessment changes to main, then list the remaining work in a
 - Mock tests passed 114/114; client tests passed 58/58; lint, build and CRLF-aware formatting passed.
 - The first GitHub Actions run passed server tests but failed integration because server tests had changed the shared seed; the isolated integration-job correction is pushed and its rerun is still pending.
 - The DOCX identifies incomplete fresh-final gates, full real-server contract and C1–C11 checks, PA5 evidence, final tag/archive checks, and PA6 slide/video and rehearsal work.
+
+### Task 5: Verify the integrated build and prepare the PA#4–PA#6 handoff
+
+#### Prompt #1
+> **Tool:** Codex in ChatGPT
+>
+> **Goal:** Prepare the integrated ClubFlow build and the evidence the team needs to turn in PA#4 and PA#5 and demonstrate the same application for PA#6.
+
+**Prompt text (paraphrased in Vietnamese):**
+
+```text
+Sau khi đối chiếu các bản làm việc của Trung và Hải, tôi giao Codex hoàn tất những phần còn thiếu trước khi nộp. Hãy kiểm tra lại quy trình chạy đồ án trên Express và PostgreSQL, xử lý phần ví dụ hợp đồng còn lệch với backend, ghi lại kết quả các gate và lấy bằng chứng thật từ GitHub Actions. Chuẩn bị slide cùng video cho buổi demo, rồi hướng dẫn nhóm tách hồ sơ PA4 và PA5 để gửi đúng mục bài tập. Bổ sung brief và AI-LOG theo mẫu hiện có, giữ nguyên toàn bộ các mục trước.
+```
+
+#### Completed work
+
+- Started from Hải's `28504a6`, which already includes Trung's `77c81c2`. Adapted the campaign ID and ordering changes from Trung's subsequent `7357881` on a local submission branch, with a forward PostgreSQL migration for existing databases.
+- Refreshed the gate transcript, captured the actual Actions history, and recorded the original checker output from the integrated Express server. The earlier main run #16 passed, while run #17 on `trung-work` failed its server gate.
+- Prepared the English PA#6 slides, a real browser recording on the verified application commit, and separate PA#4 and PA#5 packaging instructions.
+
+#### Verification
+
+- The supplied contract checker passed 104/104 examples and covered all 36 endpoints. A migration rehearsal on a database seeded by the previous build preserved all 12 existing applications.
+- Fresh-checkout formatting, lint and production build gates passed. Client, mock, Express and applications integration suites passed 58/58, 114/114, 103/103 and 7/7 respectively.
+- The browser recording exercised the published campaign, sign-in, draft and preview, interview setup, PDF application, private progress, review, scheduling, interview assessment and result publication. The drill also verified R1, R7 and applicant ownership refusals against the real API.
+- The team's sign-off on tag `final` and Classroom upload remain separate submission steps. GitHub Actions evidence shows the previous main commit, and the gate transcript identifies the new application commit tested locally.

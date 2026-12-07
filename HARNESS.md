@@ -48,18 +48,27 @@ npm --prefix server ci --ignore-scripts
 npm --prefix client run format:check
 npm --prefix client run lint
 
-# 3. Automated test suites: client, PA#3 mock, and PA#4 Express server
+# 3. Automated suites that do not require PostgreSQL
 npm --prefix client test
 node --test "mock/tests/**/*.test.mjs"
-npm --prefix server test
 
 # 4. PostgreSQL schema migration and double-seed idempotency check
 $env:DATABASE_URL = "postgres://clubflow:clubflow@localhost:5432/clubflow_ci"
 $env:JWT_SECRET = "local-check-only-not-a-real-secret"
+$env:UPLOAD_DIR = Join-Path ([System.IO.Path]::GetTempPath()) ("clubflow-server-" + [guid]::NewGuid())
 npm --prefix server run migrate
 npm --prefix server run seed
 npm --prefix server run seed
 # The seed includes A01–A12 and writes their demo PDFs under UPLOAD_DIR (default: server/uploads).
+npm --prefix server test
+
+# Use a second, empty disposable database and a separate scratch upload directory.
+# Replace the example upload paths with fresh directories on your machine.
+$env:DATABASE_URL = "postgres://clubflow:clubflow@localhost:5432/clubflow_integration"
+$env:UPLOAD_DIR = Join-Path ([System.IO.Path]::GetTempPath()) ("clubflow-integration-" + [guid]::NewGuid())
+npm --prefix server run migrate
+npm --prefix server run seed
+npm --prefix server run seed
 $env:TEST_DATABASE_URL = $env:DATABASE_URL
 npm --prefix server run test:integration
 
