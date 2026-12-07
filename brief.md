@@ -74,6 +74,16 @@ make a handoff document of @docs\ of our work
 what does this new branch cover, does it cover all the work marked as mine task in @docs/.instruction/PA4-PA6-work-plan.docx
 ```
 
+### 8. Code review of the campaign ids and its fixes (2026-12-07)
+
+```text
+/code-review high
+```
+
+```text
+go on from 1-8, no need to tell him, i approved
+```
+
 ## The constraints for my part
 
 These come from the plan the assistant proposed and I approved on 2026-11-30, cut down to what concerns the applications work.

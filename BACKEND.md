@@ -23,7 +23,8 @@ npm start
 npm test
 ```
 
-- `npm run seed` applies `server/db/schema.sql` if the tables are missing, empties every table, loads the story data and writes one sample CV per seeded application into `UPLOAD_DIR` (`demo-a01.pdf` … `demo-a12.pdf`). It gives the same state on an empty and on a used database (test `seed run again on a used database gives the same state as on an empty one`, `server/test/seed.test.js`). In `UPLOAD_DIR` it deletes only the CVs the server stored (`<uuid>.pdf`, `demo-*.pdf`); other files stay.
+- `npm run seed` applies `server/db/schema.sql` if the tables are missing, empties every table, loads the story data and writes one sample CV per seeded application into `UPLOAD_DIR` (`demo-a01.pdf` … `demo-a12.pdf`). It gives the same state on an empty and on a used database (test `seed run again on a used database gives the same state as on an empty one`, `server/test/seed.test.js`). In `UPLOAD_DIR` it deletes only the CVs the server stored (`<uuid>.pdf`, `demo-*.pdf`) that no application points to, so a CV sent while the seed runs stays (test `seed CV sweep keeps a CV an application points to and removes the unused ones`); other files stay.
+- `schema.sql` is applied once per database. A database set up before 2026-12-07 lacks the id sequences and `sort_order` columns: empty it once (`DROP SCHEMA public CASCADE; CREATE SCHEMA public;`), then run `npm run seed`.
 - `npm test` uses the database in `DATABASE_URL`; each test file resets it and seeds it again.
 - Front end: in `client/`, `npm ci`, `npm run build`, `npx vite preview`. It forwards `/api` to port 3001.
 
@@ -59,14 +60,14 @@ Screening: runs the faculty newsletter column; check the applicant can attend on
 
 ## 4. Data model
 
-PostgreSQL 17, defined in `server/db/schema.sql` and applied by `server/src/db/migrations.js`. Ids are text, except notification ids.
+PostgreSQL 17, defined in `server/db/schema.sql` and applied by `server/src/db/migrations.js`. Ids are text, except notification ids. New campaign, department and position ids (`c-draft-N`, `d-draft-N`, `p-draft-N`) take N from the sequences `campaign_draft_id_seq`, `department_draft_id_seq` and `position_draft_id_seq`, which only go up, like the mock; the seed starts them at 1 again.
 
 | Table | Main fields | Links |
 |---|---|---|
 | `users` | `id`, `name`, `role` (executive, applicant, interviewer), `email` (unique, case ignored), `password_hash` (bcrypt) | |
 | `campaigns` | `id`, `name`, `club`, `description`, `instructions`, `status` (draft, open, closed), `opens_at`, `closes_at`, `opened_at` | at most one `open` (unique index) |
-| `departments` | `id`, `name` | `campaign_id` → `campaigns` |
-| `positions` | `id`, `title`, `quota`, `description`, `requirements` | (`campaign_id`, `department_id`) → `departments` |
+| `departments` | `id`, `name`, `sort_order` (place in the body) | `campaign_id` → `campaigns` |
+| `positions` | `id`, `title`, `quota`, `description`, `requirements`, `sort_order` (place in the body) | (`campaign_id`, `department_id`) → `departments` |
 | `rooms` | `id`, `name` | |
 | `interview_setups` | `interview_date`, `window_start`, `window_end`, `slot_duration_minutes`, `schedule_status` (none, draft, confirmed), `saved_at`, `confirmed_at` | one per campaign: `campaign_id` is the key |
 | `interview_setup_rooms` | | `campaign_id` → `interview_setups`, `room_id` → `rooms` |
@@ -86,7 +87,7 @@ Files are under `server/src/`, tests under `server/test/`. The requests for each
 
 | Id | What | Where enforced | Test names (file) | Requests |
 |---|---|---|---|---|
-| R1 | A campaign publishes only when complete | `routes/campaigns.js` (`validateForPublish`, `POST /:id/publish`) | `r1-publish-campaign.test.js`:<br>`R1 publishes a complete campaign`<br>`R1 rejects a closing date before the opening date and leaves the campaign draft`<br>`R1 rejects missing campaign requirements and leaves the campaign draft`<br>`R1 rejects a position with an invalid quota and leaves the campaign draft`<br>`R1 validates all required department and position fields`<br>`R1 requires an executive and returns not found for an unknown campaign`<br>`R1 refuses an already-open campaign and leaves another draft unchanged`<br>`R1 refuses to publish a campaign that is no longer a draft`<br>`r1-campaign-ids.test.js`:<br>`R1 a campaign created on a fresh seed gets the contract ids c-draft-1, d-draft-1 and p-draft-1` | [R1](#r1) |
+| R1 | A campaign publishes only when complete | `routes/campaigns.js` (`validateForPublish`, `POST /:id/publish`) | `r1-publish-campaign.test.js`:<br>`R1 publishes a complete campaign`<br>`R1 rejects a closing date before the opening date and leaves the campaign draft`<br>`R1 rejects missing campaign requirements and leaves the campaign draft`<br>`R1 rejects a position with an invalid quota and leaves the campaign draft`<br>`R1 validates all required department and position fields`<br>`R1 requires an executive and returns not found for an unknown campaign`<br>`R1 refuses an already-open campaign and leaves another draft unchanged`<br>`R1 refuses to publish a campaign that is no longer a draft`<br>`r1-campaign-ids.test.js`:<br>`R1 a campaign created on a fresh seed gets the contract ids c-draft-1, d-draft-1 and p-draft-1`<br>`r1-campaign-ids-safety.test.js`:<br>`R1 department and position ids sent in a POST are ignored, so a huge or taken id cannot break later saves`<br>`R1 an id is never handed out again after its department is removed`<br>`R1 departments and positions come back in the order of the body, also past ten`<br>`R1 two campaigns saved at the same time both succeed (no deadlock on new ids)` | [R1](#r1) |
 | R2 | An application is checked before it is stored | `routes/applications.js` (`POST /applications`), `services/application-rules.js` (`checkForm`), `services/files.js` | `r2-apply.test.js`:<br>`R2 a complete application is stored and answered as the applicant sees it`<br>`R2 a CV over 5 MB, a statement over 300 words or a slot the club does not offer is refused and nothing is stored`<br>`R2 every field of the form is checked, with one message per field`<br>`R2 only applicants apply, and only while the campaign is open` | [R2](#r2) |
 | R3 | One application per position | `routes/applications.js` (duplicate check in the transaction); unique constraint in `db/schema.sql` | `r3-duplicate.test.js`:<br>`R3 second application for the same position returns 409 with the existing id`<br>`R3 applying for another position of the same campaign is allowed, once` | [R3](#r3) |
 | R4 | A decision changes one application | `routes/applications.js` (`POST /applications/:id/decision`, `PUT /applications/:id/note`, `WHERE id = $1`) | `r4-decision.test.js`:<br>`R4 shortlisting or rejecting A01 leaves A02 as it was`<br>`R4 the internal note stays with the application it was written on`<br>`R4 a decision or a note is checked and only the Executive may make it` | [R4](#r4) |

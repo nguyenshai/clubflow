@@ -485,6 +485,15 @@ Rejected: changing the test files' imports (I chose a `config` export in `config
 By hand: none. No fix prompt; I agree with the work.
 Checked: `npm test` 79/79 on a throwaway PostgreSQL 17 (Hải's 55, applications 24); seed run twice gives the same counts; `contract-check --only 04-applications.md` 26/26, 0 FAIL; browser walk 46/46 (record in `docs/evidence/c5-c7.md`); `git diff` since the merge shows no change in `docs/api`, `mock` or an existing test file. Still to tell Hải: CI's "Test server" step has no `DATABASE_URL`/`JWT_SECRET`, so the applications tests cannot pass there yet; his PA#4 entries in this file sit under `### Trung`.
 
+#### 2026-12-07 — Code review of the campaign ids (8372610) and its eight fixes
+Tool: Claude Code (Claude Opus 5.5), `/code-review high`, then the fixes.
+Asked for: `/code-review high` on `trung-work`; then "go on from 1-8, no need to tell him, i approved" (all eight findings; I approved the change to Hải's `schema.sql` and `campaigns.js`).
+Kept: `387ee02` red tests (`r1-campaign-ids-safety.test.js`: ids sent in a POST, an id handed out again, order past ten, two saves at once; `seed-cv-sweep.test.js`), all failing for their own reason, the deadlock reproduced (`40P01`). `472fbf5`: the fake database of `campaign-write.test.js` answers `nextval`, with no assertion changed. `7357881`: three sequences owned by the id columns (the seed's `TRUNCATE ... RESTART IDENTITY` resets them), no `MAX()+1` and no table locks, POST ignores child ids, `sort_order` on departments and positions, the seed's CV sweep keeps CVs an application points to. `BACKEND.md` updated (data model, seed, R1 tests).
+Changed: none of the review's findings was dropped. Finding 6 (in `8372610` the id checks of `campaign-write.test.js` were changed in the same commit as the code, against AGENTS.md) cannot be undone without rewriting history; it is reported here and in the message of `472fbf5`, whose test-double change is its own commit.
+Rejected: a counters table (a sequence needs no lock); a numbered migration file (`migrations.test.js` expects `schema.sql` alone), so a database set up before today must be emptied once (written in `BACKEND.md`). The mock still keeps child ids sent in a POST; not changed, since `mock/` was not part of the task.
+By hand: none.
+Checked: `npm test` 104/104 on a throwaway PostgreSQL 17, run three times; `npm run seed` on a used database; `git diff -- docs/api mock` empty. Not run: `contract-check` (the checker is not in the repository).
+
 #### 2026-12-01 — PA4 Express/PostgreSQL foundation
 Tool: Copilot SDK in VS Code.
 Asked for: implement the PA4 shared server foundation for the assigned backend work.
