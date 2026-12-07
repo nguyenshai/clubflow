@@ -294,3 +294,4 @@ application examples (which need an open campaign) and before `05-schedule.md`.
 - 2026-11-27: the current campaign is the open one (else the closed one that opened last), and publishing answers `409` `CAMPAIGN_ALREADY_OPEN` while another campaign is open. Before, an old closed campaign stayed current forever and a new campaign could never take applications.
 - 2026-11-27: `PUT /api/campaigns/:id` requires `departments` (`[]` clears them). Before, a body without them silently deleted every position.
 - 2026-11-27: `POSITION_IN_USE` also covers a position assigned to an interviewer in the interview setup, so the setup never points at a removed position.
+- 2026-12-07: Express now uses the draft ID format shown in these examples. The first POST on a fresh database returns `c-draft-1`, with generated `d-draft-N` and `p-draft-N` child IDs. Clients should use the returned IDs for subsequent requests.
