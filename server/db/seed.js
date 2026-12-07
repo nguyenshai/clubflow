@@ -1,12 +1,12 @@
 import bcrypt from 'bcryptjs';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { runMigrations } from '../src/db/migrations.js';
-import { seedApplications } from './seed-applications.js';
 
 const demoData = JSON.parse(await readFile(new URL('./seed-data/demo.json', import.meta.url), 'utf8'));
+const demoApplications = JSON.parse(await readFile(new URL('./seed-data/applications.json', import.meta.url), 'utf8'));
 const { users: demoUsers, campaign: demoCampaign, rooms } = demoData;
-const { interviewDate, windowStart, windowEnd, slotDuration, interviewers: interviewerSetup } =
-  demoData.interviewSetup;
+const { interviewDate, windowStart, windowEnd, slotDuration, interviewers: interviewerSetup } = demoData.interviewSetup;
 
 async function seedCampaign(client) {
   await client.query(
@@ -59,10 +59,10 @@ async function seedInterviewSetup(client) {
   );
 
   for (const room of rooms) {
-    await client.query(
-      'INSERT INTO rooms (id, name) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING',
-      [room.id, room.name],
-    );
+    await client.query('INSERT INTO rooms (id, name) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING', [
+      room.id,
+      room.name,
+    ]);
     await client.query(
       'INSERT INTO interview_setup_rooms (campaign_id, room_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
       [demoData.interviewSetup.campaignId, room.id],
@@ -107,7 +107,102 @@ async function seedInterviewSetup(client) {
   }
 }
 
-export async function seedDatabase(pool) {
+async function seedApplications(client) {
+  const applicantPasswordHash = await bcrypt.hash('applicant-demo', 10);
+  const applicants = new Map(
+    demoApplications.map((application) => [
+      application.applicantId,
+      {
+        id: application.applicantId,
+        name: application.fullName,
+        email: application.email,
+      },
+    ]),
+  );
+
+  for (const applicant of applicants.values()) {
+    await client.query(
+      `INSERT INTO users (id, name, role, email, password_hash)
+       VALUES ($1, $2, 'applicant', $3, $4)
+       ON CONFLICT (id) DO NOTHING`,
+      [applicant.id, applicant.name, applicant.email, applicantPasswordHash],
+    );
+  }
+
+  for (const application of demoApplications) {
+    const storageName = `demo-${application.id.toLowerCase()}.pdf`;
+    await client.query(
+      `INSERT INTO applications
+        (id, campaign_id, applicant_id, position_id, full_name, student_id, email, phone,
+         faculty, study_year, status, submitted_at, statement, cv_original_name, cv_storage_name,
+         cv_size_bytes, note)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        application.id,
+        demoCampaign.id,
+        application.applicantId,
+        application.positionId,
+        application.fullName,
+        application.studentId,
+        application.email,
+        application.phone,
+        application.faculty,
+        application.studyYear,
+        application.status,
+        application.submittedAt,
+        application.statement,
+        application.fileName,
+        storageName,
+        application.fileSize,
+        application.note,
+      ],
+    );
+
+    for (const slotId of application.availability) {
+      await client.query(
+        `INSERT INTO application_availability (application_id, campaign_id, slot_id)
+         VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+        [application.id, demoCampaign.id, slotId],
+      );
+    }
+  }
+}
+
+function demoPdf(label) {
+  const safeLabel = label.replace(/[^\x20-\x7e]/g, '?').replace(/[\\()]/g, '\\$&');
+  const stream = `BT /F1 14 Tf 72 720 Td (${safeLabel}) Tj ET\n`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}endstream`,
+  ];
+  let document = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const [index, object] of objects.entries()) {
+    offsets.push(Buffer.byteLength(document));
+    document += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  }
+  const xrefOffset = Buffer.byteLength(document);
+  document += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+  for (const offset of offsets.slice(1)) {
+    document += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  }
+  document += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  return Buffer.from(document, 'ascii');
+}
+
+async function writeDemoCvs(uploadDir) {
+  await mkdir(uploadDir, { recursive: true });
+  for (const application of demoApplications) {
+    const storageName = `demo-${application.id.toLowerCase()}.pdf`;
+    await writeFile(path.join(uploadDir, storageName), demoPdf(application.fileName));
+  }
+}
+
+export async function seedDatabase(pool, { uploadDir = path.resolve('./uploads') } = {}) {
   await runMigrations(pool);
   const client = await pool.connect();
 
@@ -133,4 +228,5 @@ export async function seedDatabase(pool) {
   } finally {
     client.release();
   }
+  await writeDemoCvs(uploadDir);
 }

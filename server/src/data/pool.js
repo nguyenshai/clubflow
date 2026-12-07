@@ -2,9 +2,16 @@ import pg from 'pg';
 
 export let pool;
 
+const pgTypes = {
+  getTypeParser(oid, format) {
+    if (oid === 1082 && format === 'text') return (value) => value;
+    return pg.types.getTypeParser(oid, format);
+  },
+};
+
 export function createPool(connectionString) {
   if (!connectionString) throw new Error('DATABASE_URL is required.');
-  return new pg.Pool({ connectionString });
+  return new pg.Pool({ connectionString, types: pgTypes });
 }
 
 export function setPool(databasePool) {

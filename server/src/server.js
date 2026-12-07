@@ -15,7 +15,7 @@ try {
   throw err;
 }
 
-const app = createApp({ pool, jwtSecret: config.jwtSecret });
+const app = createApp({ pool, jwtSecret: config.jwtSecret, uploadDir: config.uploadDir });
 const server = app.listen(config.port, () => {
   console.log(`ClubFlow API listening on port ${config.port}.`);
 });

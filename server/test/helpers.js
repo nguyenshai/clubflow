@@ -32,9 +32,9 @@ export async function startServer() {
   await lockClient.query('SELECT pg_advisory_lock($1)', [DATABASE_LOCK]);
   await lockClient.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
   await fs.rm(config.uploadDir, { recursive: true, force: true });
-  await seedDatabase(pool);
+  await seedDatabase(pool, { uploadDir: config.uploadDir });
 
-  const server = createApp({ pool, jwtSecret: config.jwtSecret }).listen(0);
+  const server = createApp({ pool, jwtSecret: config.jwtSecret, uploadDir: config.uploadDir }).listen(0);
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
   const tokens = {};

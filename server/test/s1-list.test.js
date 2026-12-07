@@ -18,7 +18,7 @@ test('The review list: newest first, ten per page, stats over the whole campaign
   assert.equal(r.status, 200);
   assert.equal(r.data.items.length, 10);
   assert.equal(r.data.items[0].id, 'A12');
-  assert.deepEqual(Object.keys(r.data.items[0]).sort(), ['applicant', 'id', 'position', 'status', 'submittedAt']);
+  assert.deepEqual(Object.keys(r.data.items[0]).sort(), ['applicant', 'id', 'position', 'result', 'status', 'submittedAt']);
   assert.deepEqual(r.data.items[0].applicant, { id: 'u-studentb', name: 'Student B', studentId: '24120012' });
   assert.deepEqual(r.data.items[0].position, { id: 'p-content', title: 'Content' });
   assert.deepEqual([r.data.page, r.data.pageSize, r.data.total], [1, 10, 12]);
