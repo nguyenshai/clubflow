@@ -682,3 +682,14 @@ Changed: brought the campaign sequences and ordering changes from Trung's `73578
 Rejected: replacing Hải's workflow with the red `trung-work` workflow, adopting Trung's separate destructive seed reset or upload cleanup, altering the supplied checker, replacing old log entries, and presenting earlier GitHub Actions runs as runs of the new local commit.
 By hand: the team had control of the GitHub repository visibility. After it became public, Codex verified the successful [main run #16](https://github.com/nguyenshai/clubflow/actions/runs/47740661002) and the failed [trung-work run #17](https://github.com/nguyenshai/clubflow/actions/runs/47744296238). Testing used disposable databases and sample accounts and CVs.
 Checked: the fresh-clone gate run passed 58 client, 114 mock, 103 Express and 7 application integration tests plus formatting, lint, migrate, repeated seed and build. The original course checker passed 104/104 examples against Express. The migration rehearsal preserved 12 previously seeded application rows. The browser walkthrough used the production bundle, with repeat loads of interview setup, schedule and published results. The failure drills checked invalid campaign publication (R1), premature schedule confirmation (R7) and cross-applicant access (S4).
+
+## PA#4 and PA#5 rubric audit follow-up
+
+#### 2026-12-07 — Independent contract examples and repeatable demo seed
+Tool: Codex in ChatGPT.
+Asked for: fix submission gaps identified by the rubric audit, keep an accurate history, and prepare separate PA4 and PA5 ZIP files under the deadline folder.
+Kept: the existing endpoint and response contracts, isolated CI jobs, earlier log entries and the existing production frontend.
+Changed: `27e6e11` added standalone API setup to the schedule, results and after-confirm contract files. `09e5e28` adapted Trung's seed regression, and `28a683a` adapted the transactional database reset and restart of identity sequences. The reset removes only discarded CVs recorded by that database. Updated the backend instructions, harness, evidence and self-assessment and captured the full Actions history.
+Rejected: carrying state from one API file to the next in the PA4 grading evidence, sweeping unrelated files out of the upload directory, rewriting earlier entries, and counting prior GitHub Actions runs as runs on the new local commit.
+By hand: the team uploads the archives to their respective Classroom assignments. The PA5 archive contains a local `final` tag in its included repository.
+Checked: all 130 independent contract examples passed with the unchanged course checker. Fresh-clone gates passed: 104 Express, 7 PostgreSQL application integration, 58 client and 114 mock tests, plus format, lint, migrate, repeated seed and build.

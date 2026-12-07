@@ -76,10 +76,17 @@ npm --prefix server run test:integration
 npm --prefix client run build
 ```
 
-When `contract-check.mjs` (supplied with the course materials outside the repository) is available, start a freshly seeded server (`npm --prefix server run seed` then `npm --prefix server start`) and run:
+The [ClubFlow Actions history](https://github.com/nguyenshai/clubflow/actions) shows real gate runs,
+including the failed [run 13](https://github.com/nguyenshai/clubflow/actions/runs/47740348306)
+and the successful [run 16](https://github.com/nguyenshai/clubflow/actions/runs/47740661002).
+The correction `28504a6` moved the application integration suite to a clean database in a separate job.
+
+For manual PA#4 contract verification, stop the server, reset a disposable database with
+`npm --prefix server run seed`, and start it with `npm --prefix server start` before each file.
+The checker is supplied with the course materials outside the repository:
 
 ```powershell
-node <path-to-contract-check.mjs> --base http://localhost:3001 --repo .
+node <path-to-contract-check.mjs> --base http://localhost:3001 --repo . --only <file>.md
 ```
 
 ---

@@ -43,10 +43,17 @@ a disposable database that has been migrated and seeded, `TEST_DATABASE_URL`, `J
 | `UPLOAD_DIR` | Folder for uploaded CVs; defaults to `./uploads` relative to the server process. |
 | `APP_TODAY` | Date used for campaign date checks; defaults to `2026-11-18` in `YYYY-MM-DD` form. |
 
-`npm run seed` runs migrations and inserts missing demo rows and CV files. It is idempotent, but it
-does not reset changed rows or delete extra data; use a newly created disposable database when a
-check requires a fresh seed. `npm run migrate` is also available on its own. The server scripts are
+`npm run seed` restores the full demo state, including application decisions, schedules, results,
+notification IDs and draft ID sequences. Stop the server before seeding and use a disposable
+database. The reset discards existing ClubFlow rows and removes uploaded CV files that belonged
+to those discarded rows. `npm run migrate` applies schema changes without resetting demo data. The server scripts are
 `start`, `test`, `test:integration`, `migrate`, and `seed`.
+
+For the PA#4 checker, stop Express, run `npm run seed`, and restart Express before each of
+`01-auth.md` through `07-after-confirm.md`. From the repository root run
+`node <path-to-contract-check.mjs> --base http://localhost:3001 --repo . --only <file>.md`.
+The numbered files include their own setup requests. Use the same fresh-seed procedure
+when trying each check below.
 
 ## 3. Demo accounts
 
@@ -293,7 +300,7 @@ Content-Type: application/json
 - **Where:** `src/routes/schedule.js`; confirmation locks are also enforced by the campaign,
   interview-setup and applications routes.
 - **Test:** `server/test/r7-schedule-confirm.test.js`.
-- **State needed:** Fresh seed; shortlist `A01` and `A02`, close applications and generate the draft.
+- **State needed:** Run [R5's setup and generation requests](#a-r5) on a fresh seed.
 - **Requests:**
 
 ```http
@@ -301,10 +308,10 @@ POST /api/schedule/confirm
 Authorization: Bearer {{token:exec}}
 ```
 
-On the initial generated schedule, expected: `409 SCHEDULE_INCOMPLETE`, with unreviewed,
-unassigned or conflicting application IDs in `details`. Resolve the conflicts and finish screening
-through the API, then repeat the request; it returns a confirmed schedule. A later schedule edit
-returns `409 SCHEDULE_CONFIRMED`.
+On the initial generated schedule, expect `409 SCHEDULE_INCOMPLETE` with unreviewed,
+unassigned or conflicting IDs in `details`. For the successful confirmation, start from a fresh
+seed and run the requests under [Prepare from a fresh seed](docs/api/07-after-confirm.md#prepare-from-a-fresh-seed).
+The following mutation examples in that file verify `409 SCHEDULE_CONFIRMED`.
 
 - **What it shows:** A schedule cannot be confirmed until all prerequisites are satisfied, and
   confirmation makes subsequent edits read-only.
@@ -314,7 +321,8 @@ returns `409 SCHEDULE_CONFIRMED`.
 
 - **Where:** `src/routes/assessments.js`, `src/data/schedule.js`.
 - **Test:** `server/test/r8-assessments-results.test.js`.
-- **State needed:** A confirmed schedule with `A01` assigned to `int-content` (prepare it as in R7).
+- **State needed:** On a fresh seed, run [the setup requests](docs/api/06-assessments-results.md#prepare-from-a-fresh-seed)
+  to confirm the schedule with `A01` assigned to `int-content`.
 - **Requests:**
 
 ```http
@@ -490,10 +498,8 @@ claimed here. The following are documented as **team decisions**, not Product Ow
 
 ## 9. Not done
 
-- The full C5–C7 browser walkthrough has not been repeated on the integrated server. This task
-  checked only the Executive review path for finding A01 and displaying its internal note; it did
-  not recheck C5, C6 or every C7 interaction. The older record in
-  [`docs/evidence/c5-c7.md`](docs/evidence/c5-c7.md) is explicitly from the earlier `trung` base.
+- The [integrated browser walk](docs/evidence/2026-12-07-pa6-browser-walk.md) covers C5, C6
+  and representative C7 review. It does not repeat every C7 interaction or every invalid request.
 - The older C7 browser walk reported accent-insensitive search, narrow drawer layout, slot IDs in
   place of times, delayed read-only messaging and identical sample CV content. Those observations
   have not been rechecked on the integrated base and are not presented as current defects.

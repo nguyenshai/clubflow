@@ -999,3 +999,30 @@ Sau khi đối chiếu các bản làm việc của Trung và Hải, tôi giao C
 - Fresh-checkout formatting, lint and production build gates passed. Client, mock, Express and applications integration suites passed 58/58, 114/114, 103/103 and 7/7 respectively.
 - The browser recording exercised the published campaign, sign-in, draft and preview, interview setup, PDF application, private progress, review, scheduling, interview assessment and result publication. The drill also verified R1, R7 and applicant ownership refusals against the real API.
 - The team's sign-off on tag `final` and Classroom upload remain separate submission steps. GitHub Actions evidence shows the previous main commit, and the gate transcript identifies the new application commit tested locally.
+
+## PA#4 and PA#5 follow-up — independent marking checks
+
+### Task 6: Close the gaps found in the rubric audit
+
+#### Prompt #1
+> **Tool:** Codex in ChatGPT
+>
+> **Goal:** Improve the submission where the rubric audit found fixable gaps and prepare both hand-in archives.
+
+**Prompt text (English paraphrase):**
+
+```text
+Use the rubric audit to identify changes that would improve the submission. Make the PA4 checks reproducible under the marker's fresh-seed procedure, rerun the gates, update the brief, AI log and self-assessment to match the evidence, and place the PA4 and PA5 ZIP files in the deadline folder.
+```
+
+#### Completed work
+
+- Added API setup requests to the schedule, results and confirmed-state example files so each can run from a fresh seed.
+- Adapted Trung's seed reset for the integrated PostgreSQL schema. Reseeding now restores the demo state and removes discarded CVs referenced by the old application rows.
+- Updated the backend and harness instructions, preserved the earlier prompt records and prepared the two separately named submission archives.
+
+#### Verification
+
+- Ran the course checker separately for each numbered API file after reseeding the same disposable database and restarting Express. All 130 examples passed.
+- Ran all fresh-checkout gates. The Express suite passed 104/104, including the used-database reset regression. Application integration, client and mock tests passed 7/7, 58/58 and 114/114 respectively.
+- The dossier uses the real Actions history through run 17. This follow-up was verified locally.
