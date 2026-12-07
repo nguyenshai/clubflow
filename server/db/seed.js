@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { runMigrations } from '../src/db/migrations.js';
 
@@ -7,6 +7,26 @@ const demoData = JSON.parse(await readFile(new URL('./seed-data/demo.json', impo
 const demoApplications = JSON.parse(await readFile(new URL('./seed-data/applications.json', import.meta.url), 'utf8'));
 const { users: demoUsers, campaign: demoCampaign, rooms } = demoData;
 const { interviewDate, windowStart, windowEnd, slotDuration, interviewers: interviewerSetup } = demoData.interviewSetup;
+
+// Every table of db/schema.sql (not schema_migrations), emptied before the seed is loaded.
+const APP_TABLES = [
+  'notifications',
+  'application_results',
+  'assessments',
+  'interviews',
+  'application_availability',
+  'applications',
+  'interviewer_availability',
+  'interviewer_position_qualifications',
+  'interview_slots',
+  'interview_setup_rooms',
+  'interview_setups',
+  'rooms',
+  'positions',
+  'departments',
+  'campaigns',
+  'users',
+];
 
 async function seedCampaign(client) {
   await client.query(
@@ -194,8 +214,17 @@ function demoPdf(label) {
   return Buffer.from(document, 'ascii');
 }
 
+// The names the server gives stored CVs: a random UUID (src/routes/applications.js) or a demo CV of the seed.
+const SERVER_CV_NAME =
+  /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|demo-[a-z0-9-]+)\.pdf$/i;
+
 async function writeDemoCvs(uploadDir) {
   await mkdir(uploadDir, { recursive: true });
+  // The reset removed the applications of earlier runs, so their CVs go too: only files directly in
+  // uploadDir with a name the server makes. Anything else stays.
+  for (const entry of await readdir(uploadDir, { withFileTypes: true })) {
+    if (entry.isFile() && SERVER_CV_NAME.test(entry.name)) await rm(path.join(uploadDir, entry.name));
+  }
   for (const application of demoApplications) {
     const storageName = `demo-${application.id.toLowerCase()}.pdf`;
     await writeFile(path.join(uploadDir, storageName), demoPdf(application.fileName));
@@ -208,6 +237,9 @@ export async function seedDatabase(pool, { uploadDir = path.resolve('./uploads')
 
   try {
     await client.query('BEGIN');
+    // Start from empty tables, so a run on a used database gives the same state as on an empty one.
+    // RESTART IDENTITY gives notifications the same ids as on an empty database.
+    await client.query(`TRUNCATE TABLE ${APP_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
     for (const user of demoUsers) {
       const passwordHash = await bcrypt.hash(user.password, 10);
       await client.query(
