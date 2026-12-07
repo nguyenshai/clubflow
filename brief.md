@@ -964,11 +964,12 @@ Push the completed assessment changes to main, then list the remaining work in a
 #### Completed work
 
 - Integrated the latest `origin/main` with Hải's assessment branch without force-pushing or dropping either side's changes.
-- Fixed the server-test CI step to receive the PostgreSQL 17 test database URL and test-only JWT secret; aligned `HARNESS.md` with the database-backed test requirements.
+- Fixed the server-test CI environment, then isolated the API integration suite in its own PostgreSQL 17 job after the first Actions run exposed shared-seed contamination; aligned `HARNESS.md` with both gates.
 - Prepared a prioritized remaining-work DOCX with owners, evidence requirements and the submission deadline.
 
 #### Verification and remaining work
 
 - PostgreSQL 17 migration and repeated seed passed; server tests passed 98/98 and PostgreSQL integration tests 7/7.
 - Mock tests passed 114/114; client tests passed 58/58; lint, build and CRLF-aware formatting passed.
+- The first GitHub Actions run passed server tests but failed integration because server tests had changed the shared seed; the isolated integration-job correction is pushed and its rerun is still pending.
 - The DOCX identifies incomplete fresh-final gates, full real-server contract and C1–C11 checks, PA5 evidence, final tag/archive checks, and PA6 slide/video and rehearsal work.
