@@ -890,3 +890,35 @@ làm phần của Huy có quy định trong PA4-PA6
 #### Handoff
 
 - Root `BACKEND.md` remains Trung's assigned write-up; this integration did not replace or claim completion of that deliverable. The existing PA#3 self-assessment is also left intact rather than being rewritten without the PA#6 rubric and team agreement.
+
+### Task 2: Complete the PA#4 backend handoff and submission evidence
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Finish Hải's remaining PA#4 backend submission work: document the integrated server, close the application-rule evidence gaps, preserve the existing history and verify the deliverables on the separate submission branch.
+
+**Prompt text:**
+
+```text
+Hoàn thiện phần backend PA#4 còn lại của Hải để nộp: cập nhật BACKEND.md, bổ sung và kiểm chứng bằng chứng cho các quy tắc ứng dụng, giữ nguyên lịch sử sẵn có trong AI-LOG.md và brief.md, rồi lưu tiến độ trên nhánh riêng.
+```
+
+#### Completed work
+
+- Wrote the root `BACKEND.md` with the server setup, seeded accounts, data model, rule/test mapping, representative checks and known evidence limits.
+- Added PostgreSQL integration checks for R2, R3, R4, S1, S4 and S5; added the S3 arbitrary-origin check and labeled the existing missing-secret check as S2.
+- Updated the application contract examples for screening-note visibility, PDF signature/storage behavior, independent seed state and the saved Executive result field; corrected the server architecture tree and README link.
+- Recorded a real C7 Executive application-review walkthrough as a WebM, with its Playwright script stored as a session artifact.
+- Appended this PA#4/PA#6 record without rewriting the earlier PA3–PA6 entries.
+
+#### Verification
+
+- `contract-check` passed all 26 examples in `04-applications.md` with no failures.
+- Server unit tests passed 74/74 and PostgreSQL integration tests passed 7/7 on a freshly migrated and seeded disposable database.
+- ESLint and the client production build passed. The configured Prettier check is affected by the Windows checkout's existing CRLF line endings (`core.autocrlf=true`); all checked client files pass when Prettier is told to expect CRLF, and no unrelated files were rewritten.
+- `git diff --check` passed. The C7 walkthrough verified the Executive can find A01 and see its internal note; it does not replace the historical full C5–C7 evidence.
+
+#### Updated handoff
+
+- The earlier Task 1 handoff above was accurate when written. This task now completes root `BACKEND.md`; the PA#3 self-assessment and all earlier history remain unchanged.

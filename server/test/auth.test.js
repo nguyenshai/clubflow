@@ -229,11 +229,19 @@ test('auth database lookup parameterizes email and CORS is not enabled for arbit
     },
     body: JSON.stringify({ email: "exec@clubflow.test' OR 1=1 --", password: 'anything' }),
   });
-
   assert.equal(response.status, 401);
   assert.equal(response.headers.get('access-control-allow-origin'), null);
   const query = pool.queries.slice(start).find((entry) => entry.text.includes('FROM users'));
   assert.ok(query);
   assert.match(query.text, /\$1/);
   assert.deepEqual(query.values, ["exec@clubflow.test' OR 1=1 --"]);
+});
+
+test('S3 an arbitrary origin is not allowed by the server', async () => {
+  const response = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { origin: 'https://attacker.example' },
+  });
+
+  assert.equal(response.status, 401);
+  assert.equal(response.headers.get('access-control-allow-origin'), null);
 });

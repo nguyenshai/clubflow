@@ -61,16 +61,16 @@ clubflow/
    ├─ package.json  package-lock.json  .env.example                                                                    Hải
    ├─ src/
    │  ├─ app.js  config.js  errors.js  validate.js                                                                     Hải
-   │  ├─ middleware/          auth.js (Hải), upload.js (Trung)
-   │  ├─ routes/              one file per contract file: applications.js (Trung), others by their owner
-   │  ├─ data/                SQL per area: pool.js, campaigns.js, setup.js (Hải); applications.js (Trung); schedule (Huy)
-   │  └─ services/            pure rules and helpers: application-rules, files, list-query, csv, time (Trung); slots (Hải)
+   │  ├─ middleware/          auth.js
+   │  ├─ routes/              applications.js, auth.js, campaigns.js, interview-setup.js, schedule.js, assessments.js
+   │  ├─ data/                pool.js and schedule.js (shared query helpers)
+   │  └─ services/            application-csv.js, application-rules.js, files.js, schedule-rules.js
    ├─ db/                     schema.sql, seed.js, seed-data/                                                          Hải
-   └─ test/                   one file per rule or flaw, named by its id (r2-apply.test.js, s5-upload.test.js);
-                              helpers.js, fixtures/                                                                    owner of the rule
+   ├─ test/                   campaign, auth, setup and schedule rule tests; Huy's schedule test pool helper             owners
+   └─ integration/            applications.integration.js: real HTTP requests against disposable PostgreSQL           Hải + Trung
 ```
 
-The server base files (Hải's) are listed by the names the applications code expects (`docs/plans/trung-handoff.md` section 6); correct them when the base is merged.
+The tree above describes the integrated server on `main`. Multer upload handling is configured inside `server/src/routes/applications.js`; the checked-in server does not have a separate `middleware/upload.js` or `data/applications.js`.
 Uploaded CVs go to the folder named by `UPLOAD_DIR`, outside `server/src/`, and are never committed.
 
 ## Rules for the tree

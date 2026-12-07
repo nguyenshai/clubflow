@@ -15,7 +15,7 @@ test('configuration parses required values and defaults', () => {
   assert.equal(Object.isFrozen(config), true);
 });
 
-test('configuration refuses to start without a JWT secret', () => {
+test('S2 configuration refuses to start without a JWT secret', () => {
   assert.throws(
     () => readConfig({ DATABASE_URL: 'postgres://localhost/clubflow' }),
     /JWT_SECRET is required/,

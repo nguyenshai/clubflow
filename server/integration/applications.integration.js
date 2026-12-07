@@ -16,6 +16,18 @@ const applicantToken =
     algorithm: 'HS256',
     expiresIn: '10m',
   });
+const studentAToken =
+  jwtSecret &&
+  jwt.sign({ sub: 'u-studenta', name: 'Student A', role: 'applicant' }, jwtSecret, {
+    algorithm: 'HS256',
+    expiresIn: '10m',
+  });
+const studentBToken =
+  jwtSecret &&
+  jwt.sign({ sub: 'u-studentb', name: 'Student B', role: 'applicant' }, jwtSecret, {
+    algorithm: 'HS256',
+    expiresIn: '10m',
+  });
 const executiveToken =
   jwtSecret &&
   jwt.sign({ sub: 'u-exec', name: 'Executive', role: 'executive' }, jwtSecret, {
@@ -118,6 +130,193 @@ after(async () => {
     await pool.end();
   }
   if (uploadDir) await rm(uploadDir, { recursive: true, force: true });
+});
+
+test('R2 validates application fields and accepts a complete application', async () => {
+  const filesBefore = (await readdir(uploadDir)).sort();
+  const rowsBefore = Number(
+    (await pool.query('SELECT count(*) FROM applications WHERE applicant_id = $1', [applicantId])).rows[0].count,
+  );
+
+  const badStudentId = applicationForm();
+  badStudentId.set('studentId', '123');
+  const invalidStudentId = await request('/api/applications', {
+    token: applicantToken,
+    method: 'POST',
+    body: badStudentId,
+  });
+  assert.equal(invalidStudentId.response.status, 400);
+  assert.ok(invalidStudentId.data.error.fields.studentId);
+
+  const longStatement = applicationForm();
+  longStatement.set('statement', Array.from({ length: 301 }, (_, index) => `word${index}`).join(' '));
+  const invalidStatement = await request('/api/applications', {
+    token: applicantToken,
+    method: 'POST',
+    body: longStatement,
+  });
+  assert.equal(invalidStatement.response.status, 400);
+  assert.ok(invalidStatement.data.error.fields.statement);
+
+  const invalidSlot = applicationForm();
+  invalidSlot.delete('availability');
+  invalidSlot.append('availability', 's-9999');
+  const invalidAvailability = await request('/api/applications', {
+    token: applicantToken,
+    method: 'POST',
+    body: invalidSlot,
+  });
+  assert.equal(invalidAvailability.response.status, 400);
+  assert.ok(invalidAvailability.data.error.fields.availability);
+  assert.deepEqual((await readdir(uploadDir)).sort(), filesBefore);
+  assert.equal(
+    Number(
+      (await pool.query('SELECT count(*) FROM applications WHERE applicant_id = $1', [applicantId])).rows[0].count,
+    ),
+    rowsBefore,
+  );
+
+  let createdId;
+  try {
+    const valid = await request('/api/applications', {
+      token: applicantToken,
+      method: 'POST',
+      body: applicationForm(),
+    });
+    createdId = valid.data.application?.id;
+    assert.equal(valid.response.status, 201, JSON.stringify(valid.data));
+    assert.equal(valid.data.application.status, 'submitted');
+    assert.equal('note' in valid.data.application, false);
+  } finally {
+    if (createdId) {
+      const stored = await pool.query('SELECT cv_storage_name FROM applications WHERE id = $1', [createdId]);
+      await pool.query('DELETE FROM applications WHERE id = $1', [createdId]);
+      if (stored.rows[0]) await rm(path.join(uploadDir, stored.rows[0].cv_storage_name), { force: true });
+    }
+  }
+});
+
+test('R3 duplicate applications return the existing application id without storing another CV', async () => {
+  const filesBefore = (await readdir(uploadDir)).sort();
+  const duplicate = await request('/api/applications', {
+    token: studentAToken,
+    method: 'POST',
+    body: applicationForm({ positionId: 'p-content' }),
+  });
+
+  assert.equal(duplicate.response.status, 409);
+  assert.equal(duplicate.data.error.code, 'DUPLICATE_APPLICATION');
+  assert.deepEqual(duplicate.data.error.details, { applicationId: 'A01' });
+  assert.deepEqual((await readdir(uploadDir)).sort(), filesBefore);
+});
+
+test('R4 a decision and note stay with the application they update', async () => {
+  const a01 = await pool.query('SELECT status, note FROM applications WHERE id = $1', ['A01']);
+  const a02 = await pool.query('SELECT status, note FROM applications WHERE id = $1', ['A02']);
+  const originalA01 = a01.rows[0];
+  const originalA02 = a02.rows[0];
+
+  try {
+    const note = await request('/api/applications/A01/note', {
+      token: executiveToken,
+      method: 'PUT',
+      body: { note: 'R4 integration check' },
+    });
+    assert.equal(note.response.status, 200);
+    const decision = await request('/api/applications/A01/decision', {
+      token: executiveToken,
+      method: 'POST',
+      body: { status: 'shortlisted' },
+    });
+    assert.equal(decision.response.status, 200);
+
+    const updatedA01 = await pool.query('SELECT status, note FROM applications WHERE id = $1', ['A01']);
+    const unchangedA02 = await pool.query('SELECT status, note FROM applications WHERE id = $1', ['A02']);
+    assert.deepEqual(updatedA01.rows[0], { status: 'shortlisted', note: 'R4 integration check' });
+    assert.deepEqual(unchangedA02.rows[0], originalA02);
+  } finally {
+    await pool.query('UPDATE applications SET status = $2, note = $3 WHERE id = $1', [
+      'A01',
+      originalA01.status,
+      originalA01.note,
+    ]);
+  }
+});
+
+test('S1 search treats SQL-looking text as data and rejects an unlisted sort', async () => {
+  const search = await request(`/api/applications?q=${encodeURIComponent("' OR '1'='1")}`, {
+    token: executiveToken,
+  });
+  assert.equal(search.response.status, 200);
+  assert.deepEqual(search.data.items, []);
+
+  const invalidSort = await request('/api/applications?sort=submitted_at%3BDROP%20TABLE%20users', {
+    token: executiveToken,
+  });
+  assert.equal(invalidSort.response.status, 400);
+  assert.ok(invalidSort.data.error.fields.sort);
+});
+
+test('S4 applicants see only their own applications and never receive the internal note', async () => {
+  const studentA = await request('/api/me/applications', { token: studentAToken });
+  assert.equal(studentA.response.status, 200);
+  assert.deepEqual(
+    studentA.data.items.map((item) => item.id),
+    ['A01', 'A02'],
+  );
+  assert.equal(JSON.stringify(studentA.data).includes('Screening:'), false);
+
+  const studentB = await request('/api/me/applications', { token: studentBToken });
+  assert.equal(studentB.response.status, 200);
+  assert.deepEqual(
+    studentB.data.items.map((item) => item.id),
+    ['A12'],
+  );
+
+  const otherApplication = await request('/api/me/applications/A12', { token: studentAToken });
+  assert.equal(otherApplication.response.status, 404);
+  assert.equal(otherApplication.data.error.code, 'NOT_FOUND');
+});
+
+test('S5 oversized and non-PDF CV uploads are refused without storing a file or application', async () => {
+  const filesBefore = (await readdir(uploadDir)).sort();
+  const rowsBefore = Number(
+    (await pool.query('SELECT count(*) FROM applications WHERE applicant_id = $1', [applicantId])).rows[0].count,
+  );
+
+  const oversizedForm = applicationForm();
+  oversizedForm.set(
+    'cv',
+    new Blob([Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(5 * 1024 * 1024)])], {
+      type: 'application/pdf',
+    }),
+    'oversized.pdf',
+  );
+  const oversized = await request('/api/applications', {
+    token: applicantToken,
+    method: 'POST',
+    body: oversizedForm,
+  });
+  assert.equal(oversized.response.status, 400);
+  assert.ok(oversized.data.error.fields.cv);
+
+  const htmlForm = applicationForm();
+  htmlForm.set('cv', new Blob(['<!doctype html>not a PDF'], { type: 'application/pdf' }), 'cv.pdf');
+  const html = await request('/api/applications', {
+    token: applicantToken,
+    method: 'POST',
+    body: htmlForm,
+  });
+  assert.equal(html.response.status, 400);
+  assert.ok(html.data.error.fields.cv);
+
+  assert.deepEqual((await readdir(uploadDir)).sort(), filesBefore);
+  assert.equal(
+    Number(
+      (await pool.query('SELECT count(*) FROM applications WHERE applicant_id = $1', [applicantId])).rows[0].count,
+    ),
+    rowsBefore,
+  );
 });
 
 test('application API validates submissions, enforces ownership and supports review, CV and schedule locks', async () => {

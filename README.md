@@ -10,7 +10,7 @@ Team: Nguyễn Sơn Hải (24127163), Châu Vũ Trung (24127256), Nguyễn Cát 
 |---|---|---|
 | `client/` | React + Vite front end (PA#3) | [FRONTEND.md](FRONTEND.md) |
 | `mock/` | Mock API on Node's built-in modules (PA#3) | [FRONTEND.md](FRONTEND.md) |
-| `server/` | Express + PostgreSQL server (PA#4) | `BACKEND.md` (being written) |
+| `server/` | Express + PostgreSQL server (PA#4) | [BACKEND.md](BACKEND.md) |
 | `docs/api/` | The API contract all three follow | [docs/api/README.md](docs/api/README.md) |
 
 ## Quick start (front end on the mock)
