@@ -123,17 +123,10 @@ Rows for `01`–`06` are final.
 
 ## How the examples are sent
 
-`contract-check.mjs` sends this README first, then the other files in alphabetical order, each from
-top to bottom, to one freshly started mock. So the files are numbered in the order of the flow, and an
-example may rely on what the examples before it created or changed. Order that matters:
-
-1. `02-campaigns.md` creates a second campaign (`c-draft-1`) and tries to publish it; it stays a
-   draft because `c-2026` is still open. The story campaign `c-2026` is not changed there.
-2. `04-applications.md` applies and screens while `c-2026` is still open, and ends by closing it.
-3. `05-schedule.md` builds and confirms the schedule on the closed campaign.
-4. `06-assessments-results.md` runs after the confirmation.
-5. Examples that need the confirmed state (edit a confirmed campaign or setup) are in
-   `07-after-confirm.md`.
+For PA#4, run `contract-check.mjs --only <file>.md` once per numbered file. Stop Express,
+reseed the disposable database, then start Express before each invocation. Each file runs
+from top to bottom and creates its own prerequisites through the API. The checker default
+keeps state across files, which was the PA#3 workflow.
 
 ## Changes
 
@@ -143,5 +136,6 @@ what changed, and why.
 - 2026-11-25: first version of the contract (Hải).
 - 2026-11-25: aligned with `04-applications.md`: error shape with `fields` and `details` and upper-case codes, list key `items`, campaign `status` (`draft`, `open`, `closed`), paths `/api/me/applications`, `/api/applications/:id/decision`, `/api/interview-setup`, `/api/interview-setup/slots`, `POST /api/campaigns/:id/close`, application status `submitted`.
 - 2026-11-25: added `CAMPAIGN_NOT_DRAFT` to the `409` codes (see `02-campaigns.md`).
+- 2026-12-07: documented independent PA#4 example runs from a fresh seed, matching the marking procedure.
 - 2026-11-30: added `CAMPAIGN_ALREADY_OPEN` and `SLOTS_IN_USE` to the `409` codes; updated the example sequence for the one-open-campaign rule.
 - 2026-12-03: the data story moved to `docs/design/data-story.md` (docs folder regrouped, agreed by the team). Path only; no endpoint or example changed.

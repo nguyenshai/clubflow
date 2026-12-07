@@ -4,6 +4,75 @@ Owner: Nguyễn Cát Huy. Base path, the auth header and the error shape are in 
 
 Step C8 builds a draft schedule for all `shortlisted` applications of the active campaign (`c-2026`), lets the Executive resolve time overlaps (`conflict`), assign slots to `unassigned` applications, save the draft and export it to CSV. Step C9 confirms the schedule (`confirmed`), locking the campaign, interview setup, applications and schedule against further edits (BR-14).
 
+## Prepare from a fresh seed
+
+Shortlist A01 and A02, submit A13 while applications are open, then close the campaign. A13 remains submitted so the refusal examples can exercise incomplete screening.
+
+```http
+POST /api/applications/A01/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status": "shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", "status": "shortlisted", …}}
+```
+
+```http
+POST /api/applications/A02/decision
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status": "shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A02", "status": "shortlisted", …}}
+```
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentA}}" \
+  -F positionId=p-events \
+  -F "fullName=Student A" \
+  -F studentId=24120001 \
+  -F email=studenta@clubflow.test \
+  -F phone=0901234567 \
+  -F "faculty=Information Technology" \
+  -F studyYear=2 \
+  -F "statement=I organised two orientation days for my faculty and want to help run SAB events on the ground." \
+  -F availability=s-0900 \
+  -F availability=s-1020 \
+  -F "cv=@{{file:student-a-cv.pdf:200KB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"application": {"id": "A13", "position": {"id": "p-events", "title": "Event Operations", "department": "Logistics & Events"}, "status": "submitted", "submittedAt": "…", "interview": null, "result": null}}
+```
+
+```http
+POST /api/campaigns/c-2026/close
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"campaign": {"id": "c-2026", "status": "closed", …}}
+```
+
 ## Objects
 
 **Schedule:**
@@ -490,9 +559,6 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Only interviewers and applicants can read their interviews.", "fields": {}, "details": {}}}
 ```
 
-State this file leaves for `06-assessments-results.md`:
-- Schedule is `confirmed` with 6 confirmed interviews: `I01` (A01, `int-content`), `I02` (A02, `int-comms`), `I03` (A03, `int-content`), `I04` (A05, `int-comms`), `I05` (A07, `int-content`), `I06` (A09, `int-comms`).
-- Applications `A04`, `A06`, `A08`, `A10`, `A11`, `A12`, `A13` are `rejected`.
 
 ## Changes
 
@@ -501,3 +567,4 @@ Once front-end code calls an endpoint in this file, every change to it gets a li
 | Date | Change | Why |
 |---|---|---|
 | 2026-11-30 | The generation response example now includes all row states and the matching `conflict`, `room`, and `interviewer` shapes. | Keep the sample aligned with the mock contract. |
+| 2026-12-07 | Added requests that prepare the closed campaign and its applications through the API. | Run this file on a fresh seed independently of other contract files. |
