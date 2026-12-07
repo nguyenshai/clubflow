@@ -922,3 +922,28 @@ Hoàn thiện phần backend PA#4 còn lại của Hải để nộp: cập nh�
 #### Updated handoff
 
 - The earlier Task 1 handoff above was accurate when written. This task now completes root `BACKEND.md`; the PA#3 self-assessment and all earlier history remain unchanged.
+
+### Task 3: PA#4 and PA#5 self-assessment report
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Assess the team's PA#4 backend and PA#5 harness work against the official rubrics, with evidence for every criterion and clear disclosure of any remaining submission gaps.
+
+**Prompt text:**
+
+```text
+Prepare the PA#4 and PA#5 self-assessment report from the official rubrics and the repository evidence, keeping the existing PA#3 assessment intact.
+```
+
+#### Completed work
+
+- Appended separate PA#4 and PA#5 criterion tables to `SELF_ASSESSMENT_REPORT.md`, proposing 87/100 for each milestone.
+- Cited the current backend tests, contract-check run, harness history and CI evidence, while distinguishing verified work from historical or incomplete evidence.
+- Preserved the existing PA#3 report unchanged.
+
+#### Verification and remaining evidence
+
+- Read the PA#4 and PA#5 rubric PDFs and the team's PA4–PA6 work plan.
+- Checked the 10 PA#4 and 6 PA#5 criterion rows and both score totals.
+- Recorded that the full integrated-server contract run and C1–C11 walkthrough are incomplete, `checks/gates-final.txt` is not from the current final commit, and `checks/ci-runs.png` is absent; these are not claimed as completed.

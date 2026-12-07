@@ -647,3 +647,11 @@ Kept: the current `hai-pa6-submission` base, the existing application/API behavi
 Changed: wrote the root `BACKEND.md`; added application integration checks for R2, R3, R4, S1, S4 and S5 plus the S3 CORS check and S2 test label; aligned the applications contract examples and architecture tree with the integrated server; linked `BACKEND.md` from `README.md`. Recorded a real C7 Executive review walkthrough as a WebM and retained its Playwright script in session storage.
 Rejected: rewriting earlier log entries, claiming that the historical C5–C7 evidence was repeated in full, or changing files outside the backend submission scope.
 By hand: `contract-check` passed all 26/26 application examples; server unit tests passed 74/74 and PostgreSQL integration tests 7/7; ESLint and the client production build passed. The repository's default Prettier check reports existing CRLF worktree line endings under global `core.autocrlf=true`; the same client files pass Prettier with CRLF specified, without mass-rewriting unrelated files. `git diff --check` passed.
+
+#### 2026-12-07 — PA#4 and PA#5 self-assessment
+Tool: Copilot SDK in VS Code.
+Asked for: write an evidence-based team self-assessment for PA#4 and PA#5 against their official rubrics, retaining the existing PA#3 assessment.
+Kept: the PA#3 report, the official criterion weights, the branch's test and CI evidence, and the requirement to state missing evidence rather than claim unverified work.
+Changed: appended separate PA#4 and PA#5 score tables to `SELF_ASSESSMENT_REPORT.md`, with evidence per criterion and proposed totals of 87/100 for each milestone; documented the incomplete full real-API walkthrough, full contract run and PA#5 final gate/screenshot artifacts.
+Rejected: treating PA#3's mock contract run as a full backend contract run, or claiming the stale `checks/gates-final.txt` and absent `checks/ci-runs.png` as current final-commit evidence.
+By hand: read both rubrics and the team work plan, checked the score arithmetic and preserved the original PA#3 section; `git diff --check` passed.

@@ -25,3 +25,45 @@ walkthrough.
   routes, while all 17 routes were checked for their normal, slow, error and empty-mode states.
 - The hand-in archive is named `21127300-24127163-24127256_87.zip`; it is created outside the
   repository so it does not contain itself.
+
+# ClubFlow PA#4 self-assessment
+
+**Assessment date: 2026-12-07. Proposed total: 87 / 100.** This is a team estimate against the
+PA#4 rubric, not a predicted lecturer's grade. Evidence points to the integrated `hai-pa6-submission`
+branch and its recorded checks.
+
+| # | Criterion | Marks | Evidence and basis |
+|---|---|---:|---|
+| 1 | The contract, served | 12 / 15 | `docs/api/04-applications.md` passed the supplied `contract-check` against the real Express server: 26/26 examples, 0 FAIL. The all-contract 104/104 result in `AI-LOG.md` is from the PA#3 mock; a full 01–07 run against the integrated server is not recorded, so the full band is not claimed. |
+| 2 | The rules R1–R8 | 14 / 15 | `server/test/` covers R1 and R5–R8; `server/integration/applications.integration.js` covers R2–R4. The server unit suite passed 74/74 and PostgreSQL integration passed 7/7. Representative API requests and state requirements are in `BACKEND.md` Appendix A. |
+| 3 | The whole flow on the real API | 6 / 10 | Huy's C8–C11 real-server walkthrough and persistence checks are recorded in `AI-LOG.md` and `docs/plans/2026-12-06-huy-pa6-demo-guide.md`. The integrated C7 review path was also checked for A01 and its Executive-only note. A complete C1–C11 cold-start walk, including restart persistence and invalidated-token behavior, was not repeated. |
+| 4 | Structure, database and seed | 5 / 5 | `server/src/` separates routes, middleware, data and services; `server/db/schema.sql` and the migration test keep schema in the repository. PostgreSQL 17 migration and repeated seed checks are recorded in `HARNESS.md` and `AI-LOG.md`. |
+| 5 | Sign-in, JWT and roles | 9 / 10 | `server/test/auth.test.js`, `server/test/config.test.js` and `server/test/s4-schedule-assessments.test.js` cover JWT verification, expiry, roles and authentication failures; `BACKEND.md` §7 explains the client's localStorage choice and sign-out. The report does not claim a fresh full-route walk for every invalid-token variant. |
+| 6 | The five security flaws S1–S5 | 14 / 15 | The named S1–S5 tests in `server/test/` and `server/integration/applications.integration.js` cover parameterized search, startup without a JWT secret, arbitrary-origin CORS, ownership/note privacy and refused uploads. One point is withheld because the full rubric request matrix was not repeated manually against a fresh server. |
+| 7 | Tests | 9 / 10 | `npm test` passed 74/74 and `npm run test:integration` passed 7/7. Rule-specific red-test commits precede their implementations, including `73f5555` → `dd58842` (R1), `2298adc` → `3d3de51` (R3), and `5578ce9` → `d359fa3` (R5–R8/S4). The final integrated application evidence also includes later integration checks added after the API implementation. |
+| 8 | The brief and the rules file | 5 / 5 | `brief.md` preserves the earlier PA3 history and records PA4 tasks in Task/Prompt form. `AGENTS.md` states the current Express/PostgreSQL stack, test-first rules and security constraints. |
+| 9 | AI-LOG.md | 9 / 10 | `AI-LOG.md` has dated PA4/PA5/PA6 task records across all three members, with tools, requests, concrete changes and checks. Earlier PA3 content was retained. |
+| 10 | Commit history | 4 / 5 | `git log --all` shows separate red tests and implementation commits across the modules. The final integration/documentation work is grouped into a closing commit (`0524151`) rather than split into one commit per rule. |
+|   | **Total** | **87 / 100** | |
+
+# ClubFlow PA#5 self-assessment
+
+**Assessment date: 2026-12-07. Proposed total: 87 / 100.** This is a team estimate against the
+PA#5 rubric, not a predicted lecturer's grade.
+
+| # | Criterion | Marks | Evidence and basis |
+|---|---|---:|---|
+| 1 | The rules file and how it changed | 14 / 15 | `AGENTS.md` and `HARNESS.md` §4 trace the rules from PA2 through PA5, including rules grounded in the PA3 replacement-update incident and PA4 SQL test-double incident. The history includes `0a8951f`, `0065499` and `598a9c3`. |
+| 2 | Gates that run and can fail | 19 / 25 | `client/package.json`, `server/package.json` and `.github/workflows/ci.yml` provide formatting, lint, test, database and build gates; `HARNESS.md` names failure evidence and the successful GitHub Actions run linked from `AI-LOG.md`. However, `checks/gates-final.txt` identifies branch `huy` at `0ec2f50` and says it must be rerun on the integrated commit; the required `checks/ci-runs.png` is absent, so the fresh-final-copy evidence is incomplete. |
+| 3 | Self-review: what the harness caught | 24 / 25 | `HARNESS.md` §5 gives four traceable incidents across PA3 and PA4, their checks, fix commits (`27e6eca`, `27bff9c`, `cb07eee`/`0b3225a`, `148c0d1`) and resulting rules or reasons no new rule was needed. |
+| 4 | AI-LOG.md for the whole project | 18 / 20 | The root `AI-LOG.md` contains dated entries from PA2 through PA6 for Hải, Trung and Huy; `Changed` and `Rejected` record concrete work, and earlier milestone content remains intact. Some final integration evidence was appended in the closing task rather than recorded during each earlier step. |
+| 5 | Human gates | 8 / 10 | `HARNESS.md` §6 names database resets, merges/pushes, irreversible schedule/result transitions, secrets and submission as human-controlled steps, with supporting project rules and log entries. Some items are assigned to a role such as “the member running integration” rather than naming a person for every individual action. |
+| 6 | Commit history of the harness | 4 / 5 | Separate commits record formatter/linter setup, CI, rules updates, and the harness dossier (`0a8951f`, `0065499`, `598a9c3`, `7b9bf68`). Some related harness outputs were committed together, and the current final gates/screenshot evidence is incomplete. |
+|   | **Total** | **87 / 100** | |
+
+## What remains for submission
+
+- Run every `docs/api/` example and every `BACKEND.md` check against the integrated server from a fresh seed; the recorded real-server contract run covers `04-applications.md` only.
+- Repeat and record the full C1–C11 real-API walk, including restart persistence, a changed JWT secret, refusal messages and authorized CV access.
+- Refresh `checks/gates-final.txt` from a fresh copy of the exact submission commit, including the PostgreSQL 17 migration/seed gates; add a genuine `checks/ci-runs.png` showing the Actions history. Do not fabricate either artifact.
+- Confirm final archive contents and the zip filename total against the selected PA4 or PA5 score before uploading.
