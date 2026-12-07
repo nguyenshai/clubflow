@@ -476,6 +476,15 @@ Follow-up (same day): `npm run build` said `vite` was not recognized: `client/no
 By hand: (to fill in)
 Checked: no link in a Markdown file points to a missing file (script over 24 files); `git diff` shows only path text outside the new and rewritten files; mock tests 114/114 pass; client tests 58/58 pass; `npm run build` passes.
 
+#### 2026-12-04 — Applications on Hải's server base (merge, adaptation, contract-check, browser walk)
+Tool: Claude Code (Claude Opus 5.5).
+Asked for: "search other branch, Hai said he pushed"; then option 1 of three ("adapt in your own files") with "remove repeat helper if possible"; in the question dialogs, "I edit, you tell Hải" for the lines needed in his files and "Add export to config.js" rather than changing the tests' imports; then "Finish main→trung-work"; then "do 1 2 and 3" (this entry, contract-check, browser walk).
+Kept: merge of `origin/main` into `trung-work` (`96a01c6`, committed by me: the commit-check hook refused the assistant's commit because of a `console.log` in Hải's `migrate-cli.js`); the six conflicts were additions on one side only or Prettier reformatting of the same code, and `main`'s version was taken. `744aa98`: in Hải's files, a `config` export read on first use and `export` on `toIsoString` and `findCurrentCampaign`. `dc21926`: the applications router in his `createXRouter({ pool, jwtSecret })` pattern with an error handler for its own errors; queries on his schema (`cv_original_name`, `application_availability`, `application_results`, `interview_setups.schedule_status`); new ids as the highest + 1 under a table lock, since his schema has no sequence; seed of A01–A12 with the A01 note and a sample CV each (`db/seed-applications.js`); `test/helpers.js`; two wiring lines in his `app.js` and `seed.js`. Removed as repeats: the old `activeCampaignId`, `findSetup`/`slotsOf`, `isConfirmed`, `tx` and `services/time.js` (his helpers, or a direct read of `interview_slots` and `interview_setups`).
+Changed: the assistant first planned the two wiring lines as a separate commit for Hải; the commit-check hook refused commits that left the router and seed unwired, so they went into `dc21926`, named in its message. The first two browser-walk runs failed on the walk script, not the app (it read the session before the page loaded; it read the stats before they loaded); the third run had two failing checks, both from the script ("Clear filters" exists only when no row matches; the drawer loads the CV when it opens, before any click); after fixing the script, a fresh-seed run passed 46/46.
+Rejected: changing the test files' imports (I chose a `config` export in `config.js` instead); building into the tracked `client/dist/` for the walk (built into a temporary folder).
+By hand: none. No fix prompt; I agree with the work.
+Checked: `npm test` 79/79 on a throwaway PostgreSQL 17 (Hải's 55, applications 24); seed run twice gives the same counts; `contract-check --only 04-applications.md` 26/26, 0 FAIL; browser walk 46/46 (record in `docs/evidence/c5-c7.md`); `git diff` since the merge shows no change in `docs/api`, `mock` or an existing test file. Still to tell Hải: CI's "Test server" step has no `DATABASE_URL`/`JWT_SECRET`, so the applications tests cannot pass there yet; his PA#4 entries in this file sit under `### Trung`.
+
 #### 2026-12-01 — PA4 Express/PostgreSQL foundation
 Tool: Copilot SDK in VS Code.
 Asked for: implement the PA4 shared server foundation for the assigned backend work.
@@ -655,3 +664,12 @@ Kept: the PA#3 report, the official criterion weights, the branch's test and CI 
 Changed: appended separate PA#4 and PA#5 score tables to `SELF_ASSESSMENT_REPORT.md`, with evidence per criterion and proposed totals of 87/100 for each milestone; documented the incomplete full real-API walkthrough, full contract run and PA#5 final gate/screenshot artifacts.
 Rejected: treating PA#3's mock contract run as a full backend contract run, or claiming the stale `checks/gates-final.txt` and absent `checks/ci-runs.png` as current final-commit evidence.
 By hand: read both rubrics and the team work plan, checked the score arithmetic and preserved the original PA#3 section; `git diff --check` passed.
+
+#### 2026-12-07 — Publish the assessment and prepare the remaining-work checklist
+Tool: Copilot SDK in VS Code.
+Asked for: publish the completed assessment work on `main` and prepare a DOCX in the `deadline` folder listing the outstanding submission tasks.
+Kept: the newest `origin/main` changes, the existing separate submission branch, truthful evidence boundaries, and the team's 07/12 submission schedule.
+Changed: merged the latest `origin/main` into the assessment branch; supplied the PostgreSQL 17 CI service credentials to the server-test step and corrected the `HARNESS.md` description of database-backed tests; prepared a prioritized checklist DOCX with owners, evidence needed and deadlines.
+Rejected: force-pushing, treating the PA#3 mock contract result as a real-server run, or presenting missing final evidence as completed.
+By hand: used disposable PostgreSQL 17 for migration, repeatable seed, server tests and integration tests; confirmed the final tag is absent from both local and remote refs.
+Checked: server tests 98/98; PostgreSQL integration 7/7; mock 114/114; client tests 58/58; client lint/build pass; CRLF-aware Prettier passes. The default Windows Prettier check still reports CRLF-only differences. `git diff --check` passes. The DOCX records the remaining fresh-final gates, all-contract and C1–C11 checks, PA5 evidence, archive/tag checks, PA6 slides/video and demo rehearsal.

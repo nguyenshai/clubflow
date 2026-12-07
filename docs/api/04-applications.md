@@ -9,7 +9,7 @@ Each role gets its own **view** of an application:
 | View | Returned by | Fields |
 |---|---|---|
 | `ApplicantView` | `/api/me/applications…`, `POST /api/applications` | `id`, `position {id, title, department}`, `status`, `submittedAt`, `interview`, `result` |
-| `ListItem` | `GET /api/applications` | `id`, `applicant {id, name, studentId}`, `position {id, title}`, `status`, `submittedAt` |
+| `ListItem` | `GET /api/applications` | `id`, `applicant {id, name, studentId}`, `position {id, title}`, `status`, `submittedAt`, `result` |
 | `ExecView` | `GET /api/applications/:id`, note, decision | `id`, `campaignId`, `applicant {id, name, studentId, email, phone, faculty, studyYear}`, `position {id, title, department}`, `status`, `submittedAt`, `statement`, `availability [slotId]`, `cv {fileName, size}`, `note`, `interview`, `result` |
 
 The internal `note` never appears in an `ApplicantView`.
@@ -652,4 +652,4 @@ Once front-end code calls an endpoint in this file, every change to it gets a li
 | 2026-11-30 | The seed puts an internal screening note on `A01` (shown in the `GET /api/applications/A01` example) | PA#4: the seed has a note on A01, which no applicant or interviewer answer may contain (S4) |
 | 2026-11-30 | The CV check reads the file's first bytes (`%PDF-`) and its size; the name and the declared type are not trusted. The server stores the file under a name it makes up | PA#4 S5 |
 | 2026-11-30 | The file starts from the seed; the closing paragraph no longer describes a state for `05-schedule.md` | PA#4: the server is seeded again before each contract file |
-| 2026-12-07 | The Executive applications list includes saved `result` state (`null` until a result is recorded) | PA#6: the Executive results screen must recover saved decisions after reload; unpublished results remain hidden from applicants |
+| 2026-12-07 | The Executive applications list includes a `result` field: the saved result `{decision, publishedAt}`, or `null` until recorded | PA#6: the C11 Results screen recovers saved decisions after reload; unpublished results remain hidden from applicants |

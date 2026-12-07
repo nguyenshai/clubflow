@@ -947,3 +947,28 @@ Prepare the PA#4 and PA#5 self-assessment report from the official rubrics and t
 - Read the PA#4 and PA#5 rubric PDFs and the team's PA4–PA6 work plan.
 - Checked the 10 PA#4 and 6 PA#5 criterion rows and both score totals.
 - Recorded that the full integrated-server contract run and C1–C11 walkthrough are incomplete, `checks/gates-final.txt` is not from the current final commit, and `checks/ci-runs.png` is absent; these are not claimed as completed.
+
+### Task 4: Publish the assessment and list the remaining submission work
+
+#### Prompt #1
+> **Tool:** Copilot SDK in VS Code
+>
+> **Goal:** Publish the completed assessment changes on `main` and create an actionable DOCX inventory of remaining work in the `deadline` folder.
+
+**Prompt text:**
+
+```text
+Push the completed assessment changes to main, then list the remaining work in a DOCX file in the deadline folder.
+```
+
+#### Completed work
+
+- Integrated the latest `origin/main` with Hải's assessment branch without force-pushing or dropping either side's changes.
+- Fixed the server-test CI step to receive the PostgreSQL 17 test database URL and test-only JWT secret; aligned `HARNESS.md` with the database-backed test requirements.
+- Prepared a prioritized remaining-work DOCX with owners, evidence requirements and the submission deadline.
+
+#### Verification and remaining work
+
+- PostgreSQL 17 migration and repeated seed passed; server tests passed 98/98 and PostgreSQL integration tests 7/7.
+- Mock tests passed 114/114; client tests passed 58/58; lint, build and CRLF-aware formatting passed.
+- The DOCX identifies incomplete fresh-final gates, full real-server contract and C1–C11 checks, PA5 evidence, final tag/archive checks, and PA6 slide/video and rehearsal work.

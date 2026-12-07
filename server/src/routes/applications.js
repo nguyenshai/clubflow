@@ -43,6 +43,8 @@ async function loadApplication(db, id) {
 function cvDisposition(fileName) {
   const safeName = cleanOriginalName(fileName);
   const ascii = safeName
+    .replace(/Đ/g, 'D')
+    .replace(/đ/g, 'd')
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^\x20-\x7E]/g, '_');
@@ -354,6 +356,7 @@ export function createApplicationsRouter({ pool, jwtSecret, uploadDir }) {
       throw err;
     }
     res.set('Content-Type', 'application/pdf');
+    res.set('X-Content-Type-Options', 'nosniff');
     res.set('Content-Disposition', cvDisposition(row.cv_original_name));
     return res.send(file);
   });
