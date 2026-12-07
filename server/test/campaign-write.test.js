@@ -113,6 +113,14 @@ function createTestPool() {
       return { rows: [], rowCount: 0 };
     }
 
+    // New ids: c-draft-N, d-draft-N, p-draft-N after the highest stored one (docs/api/02-campaigns.md).
+    if (text.startsWith('LOCK TABLE')) return { rows: [], rowCount: 0 };
+    if (text.startsWith('SELECT COALESCE(MAX(substring(id')) {
+      const [, prefix, table] = text.match(/\^(\w)-draft-.* FROM (\w+)$/);
+      const pattern = new RegExp(`^${prefix}-draft-(\\d+)$`);
+      const numbers = [...state[table].keys()].map((id) => Number(pattern.exec(id)?.[1] ?? 0));
+      return { rows: [{ next: Math.max(0, ...numbers) + 1 }], rowCount: 1 };
+    }
     if (text.includes('FROM campaigns') && text.includes('WHERE id = $1')) {
       const campaign = state.campaigns.get(values[0]);
       return { rows: campaign ? [campaign] : [], rowCount: campaign ? 1 : 0 };
@@ -340,12 +348,12 @@ test('campaign POST creates a complete draft with server-generated child ids', a
   const body = await response.json();
 
   assert.equal(response.status, 201);
-  assert.match(body.campaign.id, /^c-[0-9a-f-]{36}$/);
+  assert.match(body.campaign.id, /^c-draft-\d+$/);
   assert.equal(body.campaign.status, 'draft');
   assert.equal(body.campaign.departments[0].name, 'Media & Communications');
-  assert.match(body.campaign.departments[0].id, /^d-[0-9a-f-]{36}$/);
+  assert.match(body.campaign.departments[0].id, /^d-draft-\d+$/);
   assert.equal(body.campaign.departments[0].positions[0].title, 'Content');
-  assert.match(body.campaign.departments[0].positions[0].id, /^p-[0-9a-f-]{36}$/);
+  assert.match(body.campaign.departments[0].positions[0].id, /^p-draft-\d+$/);
 });
 
 test('campaign POST accepts a name-only draft and initializes empty fields and lists', async () => {
@@ -434,8 +442,8 @@ test('campaign PUT replaces a draft while preserving supplied ids and allowing i
   assert.equal(body.campaign.club, '');
   assert.equal(body.campaign.departments[0].id, 'd-edit');
   assert.equal(body.campaign.departments[0].positions[0].id, 'p-keep');
-  assert.match(body.campaign.departments[0].positions[1].id, /^p-[0-9a-f-]{36}$/);
-  assert.match(body.campaign.departments[1].id, /^d-[0-9a-f-]{36}$/);
+  assert.match(body.campaign.departments[0].positions[1].id, /^p-draft-\d+$/);
+  assert.match(body.campaign.departments[1].id, /^d-draft-\d+$/);
   assert.deepEqual(
     [...pool.state.departments.values()]
       .filter((department) => department.campaign_id === 'c-draft')

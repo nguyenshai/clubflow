@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import express from 'express';
 import { withTransaction } from '../db/transaction.js';
 import { sendError } from '../errors.js';
@@ -297,16 +296,29 @@ function readableFields(body) {
   };
 }
 
+// New ids follow docs/api/02-campaigns.md and the mock: c-draft-N, d-draft-N, p-draft-N, numbered from 1
+// after the highest such id already stored. The table name comes from this fixed list, never from a request.
+const DRAFT_ID_TABLES = { c: 'campaigns', d: 'departments', p: 'positions' };
+
+async function nextDraftId(client, prefix) {
+  const table = DRAFT_ID_TABLES[prefix];
+  await client.query(`LOCK TABLE ${table} IN SHARE ROW EXCLUSIVE MODE`);
+  const result = await client.query(
+    `SELECT COALESCE(MAX(substring(id from '^${prefix}-draft-([0-9]+)$')::int), 0) + 1 AS next FROM ${table}`,
+  );
+  return `${prefix}-draft-${result.rows[0].next}`;
+}
+
 async function insertDepartmentGraph(client, campaignId, departments) {
   for (const department of departments) {
-    const departmentId = department.id || `d-${randomUUID()}`;
+    const departmentId = department.id || await nextDraftId(client, 'd');
     await client.query(
       'INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3)',
       [departmentId, campaignId, department.name],
     );
 
     for (const position of department.positions ?? []) {
-      const positionId = position.id || `p-${randomUUID()}`;
+      const positionId = position.id || await nextDraftId(client, 'p');
       await client.query(
         `INSERT INTO positions
            (id, campaign_id, department_id, title, quota, description, requirements)
@@ -332,7 +344,7 @@ async function replaceDepartmentGraph(client, campaignId, body, existingData) {
   const keptPositionIds = [];
 
   for (const department of body.departments) {
-    const departmentId = department.id || `d-${randomUUID()}`;
+    const departmentId = department.id || await nextDraftId(client, 'd');
     keptDepartmentIds.push(departmentId);
     if (existingDepartmentIds.has(departmentId)) {
       await client.query(
@@ -347,7 +359,7 @@ async function replaceDepartmentGraph(client, campaignId, body, existingData) {
     }
 
     for (const position of department.positions ?? []) {
-      const positionId = position.id || `p-${randomUUID()}`;
+      const positionId = position.id || await nextDraftId(client, 'p');
       keptPositionIds.push(positionId);
       if (existingPositionIds.has(positionId)) {
         await client.query(
@@ -484,7 +496,7 @@ export function createCampaignRouter({ pool, jwtSecret }) {
     }
 
     const campaign = await withTransaction(pool, async (client) => {
-      const campaignId = `c-${randomUUID()}`;
+      const campaignId = await nextDraftId(client, 'c');
       const values = readableFields(body);
       await client.query(
         `INSERT INTO campaigns
