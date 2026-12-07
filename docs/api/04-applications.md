@@ -9,7 +9,7 @@ Each role gets its own **view** of an application:
 | View | Returned by | Fields |
 |---|---|---|
 | `ApplicantView` | `/api/me/applications…`, `POST /api/applications` | `id`, `position {id, title, department}`, `status`, `submittedAt`, `interview`, `result` |
-| `ListItem` | `GET /api/applications` | `id`, `applicant {id, name, studentId}`, `position {id, title}`, `status`, `submittedAt` |
+| `ListItem` | `GET /api/applications` | `id`, `applicant {id, name, studentId}`, `position {id, title}`, `status`, `submittedAt`, `result` |
 | `ExecView` | `GET /api/applications/:id`, note, decision | `id`, `campaignId`, `applicant {id, name, studentId, email, phone, faculty, studyYear}`, `position {id, title, department}`, `status`, `submittedAt`, `statement`, `availability [slotId]`, `cv {fileName, size}`, `note`, `interview`, `result` |
 
 The internal `note` never appears in an `ApplicantView`.
@@ -90,7 +90,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "A12", "applicant": {"id": "u-studentb", "name": "Student B", "studentId": "24120012"}, "position": {"id": "p-content", "title": "Content"}, "status": "submitted", "submittedAt": "…"}, …], "page": 1, "pageSize": 10, "total": 12, "stats": {"applications": 12, "applicants": 11, "submitted": 5, "shortlisted": 4, "rejected": 3}}
+{"items": [{"id": "A12", "applicant": {"id": "u-studentb", "name": "Student B", "studentId": "24120012"}, "position": {"id": "p-content", "title": "Content"}, "status": "submitted", "submittedAt": "…", "result": null}, …], "page": 1, "pageSize": 10, "total": 12, "stats": {"applications": 12, "applicants": 11, "submitted": 5, "shortlisted": 4, "rejected": 3}}
 ```
 
 Example: search, filter, sort and page together.
@@ -104,7 +104,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001"}, "position": {"id": "p-content", "title": "Content"}, "status": "submitted", "submittedAt": "…"}, …], "page": 1, "pageSize": 10, "total": 3, "stats": {"applications": 12, "applicants": 11, "submitted": 5, "shortlisted": 4, "rejected": 3}}
+{"items": [{"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001"}, "position": {"id": "p-content", "title": "Content"}, "status": "submitted", "submittedAt": "…", "result": null}, …], "page": 1, "pageSize": 10, "total": 3, "stats": {"applications": 12, "applicants": 11, "submitted": 5, "shortlisted": 4, "rejected": 3}}
 ```
 
 Example: a page size over 50.
@@ -652,3 +652,4 @@ Once front-end code calls an endpoint in this file, every change to it gets a li
 | 2026-11-30 | The seed puts an internal screening note on `A01` (shown in the `GET /api/applications/A01` example) | PA#4: the seed has a note on A01, which no applicant or interviewer answer may contain (S4) |
 | 2026-11-30 | The CV check reads the file's first bytes (`%PDF-`) and its size; the name and the declared type are not trusted. The server stores the file under a name it makes up | PA#4 S5 |
 | 2026-11-30 | The file starts from the seed; the closing paragraph no longer describes a state for `05-schedule.md` | PA#4: the server is seeded again before each contract file |
+| 2026-12-07 | `ListItem` (the review list) has `result`: the saved result `{decision, publishedAt}`, or `null` | The C11 Results screen shows a result saved before a reload; the server sent it since `c9b3e40` |
