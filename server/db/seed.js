@@ -220,14 +220,24 @@ const SERVER_CV_NAME =
 
 async function writeDemoCvs(uploadDir) {
   await mkdir(uploadDir, { recursive: true });
-  // The reset removed the applications of earlier runs, so their CVs go too: only files directly in
-  // uploadDir with a name the server makes. Anything else stays.
-  for (const entry of await readdir(uploadDir, { withFileTypes: true })) {
-    if (entry.isFile() && SERVER_CV_NAME.test(entry.name)) await rm(path.join(uploadDir, entry.name));
-  }
   for (const application of demoApplications) {
     const storageName = `demo-${application.id.toLowerCase()}.pdf`;
     await writeFile(path.join(uploadDir, storageName), demoPdf(application.fileName));
+  }
+}
+
+/**
+ * Removes the CVs of earlier runs: only files directly in uploadDir with a name the server makes, and only
+ * those no application points to, so a CV sent while the seed runs stays. Anything else stays too.
+ */
+export async function removeUnusedCvs(pool, uploadDir) {
+  const entries = await readdir(uploadDir, { withFileTypes: true });
+  const { rows } = await pool.query('SELECT cv_storage_name FROM applications WHERE cv_storage_name IS NOT NULL');
+  const used = new Set(rows.map((row) => row.cv_storage_name));
+  for (const entry of entries) {
+    if (entry.isFile() && SERVER_CV_NAME.test(entry.name) && !used.has(entry.name)) {
+      await rm(path.join(uploadDir, entry.name), { force: true });
+    }
   }
 }
 
@@ -261,4 +271,5 @@ export async function seedDatabase(pool, { uploadDir = path.resolve('./uploads')
     client.release();
   }
   await writeDemoCvs(uploadDir);
+  await removeUnusedCvs(pool, uploadDir);
 }

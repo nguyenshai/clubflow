@@ -27,6 +27,7 @@ CREATE TABLE departments (
   id TEXT PRIMARY KEY,
   campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
   name TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
   UNIQUE (campaign_id, id)
 );
 
@@ -38,9 +39,17 @@ CREATE TABLE positions (
   quota INTEGER,
   description TEXT,
   requirements TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY (campaign_id, department_id) REFERENCES departments(campaign_id, id) ON DELETE CASCADE,
   UNIQUE (campaign_id, id)
 );
+
+-- New ids c-draft-N, d-draft-N, p-draft-N (docs/api/02-campaigns.md) come from these counters, which only
+-- go up, like the mock's db.seq. Owned by the id columns, so the seed's TRUNCATE ... RESTART IDENTITY starts
+-- them at 1 again.
+CREATE SEQUENCE campaign_draft_id_seq OWNED BY campaigns.id;
+CREATE SEQUENCE department_draft_id_seq OWNED BY departments.id;
+CREATE SEQUENCE position_draft_id_seq OWNED BY positions.id;
 
 CREATE TABLE rooms (
   id TEXT PRIMARY KEY,

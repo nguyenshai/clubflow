@@ -62,12 +62,12 @@ async function fetchCampaign(pool, id) {
 
   const [departmentResult, positionResult] = await Promise.all([
     pool.query(
-      'SELECT id, campaign_id, name FROM departments WHERE campaign_id = $1 ORDER BY id',
+      'SELECT id, campaign_id, name FROM departments WHERE campaign_id = $1 ORDER BY sort_order, id',
       [campaign.id],
     ),
     pool.query(
       `SELECT id, campaign_id, department_id, title, quota, description, requirements
-       FROM positions WHERE campaign_id = $1 ORDER BY department_id, id`,
+       FROM positions WHERE campaign_id = $1 ORDER BY sort_order, id`,
       [campaign.id],
     ),
   ]);
@@ -296,33 +296,36 @@ function readableFields(body) {
   };
 }
 
-// New ids follow docs/api/02-campaigns.md and the mock: c-draft-N, d-draft-N, p-draft-N, numbered from 1
-// after the highest such id already stored. The table name comes from this fixed list, never from a request.
-const DRAFT_ID_TABLES = { c: 'campaigns', d: 'departments', p: 'positions' };
+// New ids follow docs/api/02-campaigns.md and the mock: c-draft-N, d-draft-N, p-draft-N. N comes from a
+// sequence of db/schema.sql, so it only goes up (a removed id is never handed out again) and needs no table
+// lock. The sequence name comes from this fixed list, never from a request.
+const DRAFT_ID_SEQUENCES = {
+  c: 'campaign_draft_id_seq',
+  d: 'department_draft_id_seq',
+  p: 'position_draft_id_seq',
+};
 
 async function nextDraftId(client, prefix) {
-  const table = DRAFT_ID_TABLES[prefix];
-  await client.query(`LOCK TABLE ${table} IN SHARE ROW EXCLUSIVE MODE`);
-  const result = await client.query(
-    `SELECT COALESCE(MAX(substring(id from '^${prefix}-draft-([0-9]+)$')::int), 0) + 1 AS next FROM ${table}`,
-  );
+  const result = await client.query(`SELECT nextval('${DRAFT_ID_SEQUENCES[prefix]}') AS next`);
   return `${prefix}-draft-${result.rows[0].next}`;
 }
 
+// A POST body has no ids (docs/api/02-campaigns.md): every department and position gets a new one, so an id
+// sent by the client can never clash with a stored one. Rows keep the order of the body (sort_order).
 async function insertDepartmentGraph(client, campaignId, departments) {
-  for (const department of departments) {
-    const departmentId = department.id || await nextDraftId(client, 'd');
+  for (const [departmentIndex, department] of departments.entries()) {
+    const departmentId = await nextDraftId(client, 'd');
     await client.query(
-      'INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3)',
-      [departmentId, campaignId, department.name],
+      'INSERT INTO departments (id, campaign_id, name, sort_order) VALUES ($1, $2, $3, $4)',
+      [departmentId, campaignId, department.name, departmentIndex],
     );
 
-    for (const position of department.positions ?? []) {
-      const positionId = position.id || await nextDraftId(client, 'p');
+    for (const [positionIndex, position] of (department.positions ?? []).entries()) {
+      const positionId = await nextDraftId(client, 'p');
       await client.query(
         `INSERT INTO positions
-           (id, campaign_id, department_id, title, quota, description, requirements)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+           (id, campaign_id, department_id, title, quota, description, requirements, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
         [
           positionId,
           campaignId,
@@ -331,6 +334,7 @@ async function insertDepartmentGraph(client, campaignId, departments) {
           position.quota ?? 1,
           position.description ?? '',
           position.requirements ?? '',
+          positionIndex,
         ],
       );
     }
@@ -343,28 +347,28 @@ async function replaceDepartmentGraph(client, campaignId, body, existingData) {
   const keptDepartmentIds = [];
   const keptPositionIds = [];
 
-  for (const department of body.departments) {
+  for (const [departmentIndex, department] of body.departments.entries()) {
     const departmentId = department.id || await nextDraftId(client, 'd');
     keptDepartmentIds.push(departmentId);
     if (existingDepartmentIds.has(departmentId)) {
       await client.query(
-        'UPDATE departments SET name = $1 WHERE campaign_id = $2 AND id = $3',
-        [department.name, campaignId, departmentId],
+        'UPDATE departments SET name = $1, sort_order = $4 WHERE campaign_id = $2 AND id = $3',
+        [department.name, campaignId, departmentId, departmentIndex],
       );
     } else {
       await client.query(
-        'INSERT INTO departments (id, campaign_id, name) VALUES ($1, $2, $3)',
-        [departmentId, campaignId, department.name],
+        'INSERT INTO departments (id, campaign_id, name, sort_order) VALUES ($1, $2, $3, $4)',
+        [departmentId, campaignId, department.name, departmentIndex],
       );
     }
 
-    for (const position of department.positions ?? []) {
+    for (const [positionIndex, position] of (department.positions ?? []).entries()) {
       const positionId = position.id || await nextDraftId(client, 'p');
       keptPositionIds.push(positionId);
       if (existingPositionIds.has(positionId)) {
         await client.query(
           `UPDATE positions SET department_id = $1, title = $2, quota = $3,
-             description = $4, requirements = $5
+             description = $4, requirements = $5, sort_order = $8
            WHERE campaign_id = $6 AND id = $7`,
           [
             departmentId,
@@ -374,13 +378,14 @@ async function replaceDepartmentGraph(client, campaignId, body, existingData) {
             position.requirements ?? '',
             campaignId,
             positionId,
+            positionIndex,
           ],
         );
       } else {
         await client.query(
           `INSERT INTO positions
-             (id, campaign_id, department_id, title, quota, description, requirements)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+             (id, campaign_id, department_id, title, quota, description, requirements, sort_order)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
           [
             positionId,
             campaignId,
@@ -389,6 +394,7 @@ async function replaceDepartmentGraph(client, campaignId, body, existingData) {
             position.quota ?? 1,
             position.description ?? '',
             position.requirements ?? '',
+            positionIndex,
           ],
         );
       }
